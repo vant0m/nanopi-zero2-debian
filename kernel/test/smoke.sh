@@ -5,8 +5,7 @@
 #
 # 1. The packages hold what the board needs (Wi-Fi module, firmware loader
 #    path, device tree).
-# 2. The board's device tree has our patches: PCIe and its PHY enabled, the
-#    ramoops region.
+# 2. The board's device tree has our patch: PCIe and its PHY enabled.
 # 3. The kernel boots in QEMU on a Cortex-A53 and reaches userspace (a tiny
 #    static /init, kernel/test/init.c).
 #
@@ -66,7 +65,6 @@ if [[ -n $dtb_pkg ]]; then
 	}
 	check_dt /soc/pcie@fe000000 status okay "PCIe controller enabled (M.2 slot)"
 	check_dt /soc/phy@ffdc0000 status okay "PCIe combo PHY enabled"
-	check_dt /reserved-memory/ramoops@110000 compatible ramoops "ramoops region at 0x110000"
 	check_dt / model "FriendlyElec NanoPi Zero2" "model"
 fi
 

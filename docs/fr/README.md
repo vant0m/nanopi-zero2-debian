@@ -23,11 +23,10 @@ _Debian 13 sur un noyau Linux 7.3 officiel pour la NanoPi Zero2 de FriendlyElec 
 </div>
 
 > [!WARNING]
-> **En chantier : jalons J1 à J3 construits, pas encore testés sur une
-> carte.** U-Boot, les paquets du noyau et l'image se construisent, et la
-> Debian de l'image démarre dans QEMU ; les tests sur la carte viennent
-> ensuite ([mise au point](mise-au-point.md),
-> [feuille de route](feuille-de-route.md)).
+> **En chantier.** U-Boot fonctionne sur la carte (J1). L'image (J2, J3) se
+> construit et démarre dans QEMU ; sur la carte, le premier essai s'est
+> arrêté dans le noyau, et l'image corrigée est en test
+> ([mise au point](mise-au-point.md), [feuille de route](feuille-de-route.md)).
 
 <details>
 <summary><kbd>Sommaire</kbd></summary>
@@ -340,9 +339,9 @@ encore testé sur une carte. Détails et sources : [materiel.md](materiel.md).
 | Jalon | Objectif                                                                   | État          |
 | ----- | -------------------------------------------------------------------------- | ------------- |
 | J0    | Squelette du dépôt, décisions, inventaire du matériel                      | ✅ terminé    |
-| J1    | U-Boot démarre sur microSD ; vérifications sur la carte                    | 🔨 construit, test sur carte à faire |
-| J2    | Noyau 7.3.y en `.deb`, démarrage jusqu'au login Debian, matériel de base   | 🔨 construit, test sur carte à faire |
-| J3    | Image flashable, installation sur eMMC, premier démarrage                  | 🔨 construit, test sur carte à faire |
+| J1    | U-Boot démarre sur microSD ; vérifications sur la carte                    | ✅ testé sur la carte (eMMC à venir) |
+| J2    | Noyau 7.3.y en `.deb`, démarrage jusqu'au login Debian, matériel de base   | 🔧 corrigé après le premier test, à retester |
+| J3    | Image flashable, installation sur eMMC, premier démarrage                  | 🔨 démarre dans QEMU, test sur carte à faire |
 | J4    | Builds en CI et GitHub Releases                                            | 🚧 en cours   |
 | J5    | Patch M.2/PCIe, thermique, suivi de 7.3.y et des noyaux suivants           | ⏳            |
 

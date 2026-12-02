@@ -14,7 +14,7 @@ the repository for J0 and J4.
 - [x] Lint workflow (ShellCheck)
 - [x] Repository created on GitHub, first push
 
-## J1 — U-Boot 🚧
+## J1 — U-Boot ✅
 
 - [x] `u-boot/build.sh`: fetches U-Boot `v2026.10` (checked against
   `UBOOT_COMMIT`) and the two rkbin blobs at `RKBIN_COMMIT` (checked by
@@ -25,7 +25,10 @@ the repository for J0 and J4.
   console; U-Boot runs the checks itself and writes `j1-result.txt` to the
   card (script checked in U-Boot's sandbox).
 - [x] Test procedure: [bring-up.md](bring-up.md)
-- [ ] Tested on a board
+- [x] Tested on a board: U-Boot starts from microSD, runs the test, sees
+  the microSD, starts USB and gets a DHCP address
+  (`j1_dhcp=ok`, `j1_mmc1_sd=found`). The eMMC and the BootROM's order wait
+  for an eMMC module.
 
 **Done when** the board prints the U-Boot banner and prompt on the serial
 console, sees the microSD, the eMMC (`mmc list`) and the Ethernet link.
@@ -46,9 +49,11 @@ console, sees the microSD, the eMMC (`mmc list`) and the Ethernet link.
     `btrtl` if the slot carries the card's USB Bluetooth.
   - **Storage:** eMMC, SD, ext4, btrfs, zram.
   - **A console without a debug UART** ([ADR 0004](adr/0004-a-console-without-a-debug-uart.md)):
-    USB serial gadget on the USB-C port (`ttyGS0`), netconsole, pstore/ramoops.
-- [x] Patches: `0001` PCIe and the M.2 slot (`Upstream-Status: Pending`),
-  `0002` the ramoops region.
+    USB serial gadget on the USB-C port (`ttyGS0`), netconsole, `panic=10`.
+- [x] Patch: `0001` PCIe and the M.2 slot (`Upstream-Status: Pending`).
+- [x] First board test: the kernel stopped before the LED driver. The
+  likely cause, a ramoops region inside the memory BL31 keeps, was removed
+  (packages `7.3.7-2`).
 - [x] `kernel/test/smoke.sh`: package contents, device tree, boot to
   userspace in QEMU on a Cortex-A53.
 - [ ] Tested on a board, with the J3 image.
@@ -105,6 +110,7 @@ manual step.
 
 - Send the M.2/PCIe patch upstream.
 - Thermal: follow upstream `tsadc` work for RK3528, or carry a patch.
+- pstore/ramoops back, in a region of the RAM Linux owns (ADR 0004).
 - Follow 7.3.y stable releases, then move to the next kernel once it is
   tested.
 - Maybe: an apt repository so the boards get kernel updates with

@@ -177,10 +177,9 @@ scan | grep SSID` (the interface name is in the report, under `iw dev`).
 No heartbeat, no serial port and no network after three minutes:
 
 1. Test U-Boot alone with the J1 test image, above.
-2. If U-Boot works, boot the image again, wait three minutes, power off,
-   then boot it once more: if the second boot gets far enough for SSH or
-   the console, `ls /sys/fs/pstore` holds the first boot's last kernel
-   messages.
+2. If U-Boot works, the kernel stopped early: note what the LEDs do (a
+   board that restarts every few seconds means a kernel panic, as the image
+   boots with `panic=10`) and whether the computer saw a USB device appear.
 
 ## Notes
 

@@ -54,6 +54,13 @@ l'UART de debug.
 | Crypto et RNG matériels          | ❌ pas en amont                                                                                | ✅                     |
 | GPU, décodeur vidéo              | Sans objet : pas de sortie vidéo                                                               | ✅                     |
 
+## Testé sur une carte
+
+| Date       | Quoi                         | Résultat                                                                                       |
+| ---------- | ---------------------------- | ---------------------------------------------------------------------------------------------- |
+| 2026-12-02 | Image de test J1 (U-Boot)    | ✅ démarre depuis la microSD ; microSD vue ; USB démarré ; l'Ethernet obtient une adresse DHCP. Pas d'eMMC, pas de clé USB |
+| 2026-12-02 | Image, noyau `7.3.7-1`       | ❌ le noyau s'est arrêté avant le pilote des LEDs (LED rouge fixe, pas de réseau). Cause probable : la zone ramoops à 0x110000, retirée dans `7.3.7-2` |
+
 ## Chargeur d'amorçage
 
 | Élément      | État en amont                                                                                                  |

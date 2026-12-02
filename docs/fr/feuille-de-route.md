@@ -14,7 +14,7 @@ le dépôt pour J0 et J4.
 - [x] Workflow de lint (ShellCheck)
 - [x] Dépôt créé sur GitHub, premier push
 
-## J1 — U-Boot 🚧
+## J1 — U-Boot ✅
 
 - [x] `u-boot/build.sh` : récupère U-Boot `v2026.10` (vérifié contre
   `UBOOT_COMMIT`) et les deux binaires rkbin à `RKBIN_COMMIT` (vérifiés par
@@ -26,7 +26,10 @@ le dépôt pour J0 et J4.
   série ; U-Boot fait les vérifications lui-même et écrit `j1-result.txt`
   sur la carte (script vérifié dans le simulateur d'U-Boot).
 - [x] Procédure de test : [mise-au-point.md](mise-au-point.md)
-- [ ] Testé sur une carte
+- [x] Testé sur une carte : U-Boot démarre depuis la microSD, lance le test,
+  voit la microSD, démarre l'USB et obtient une adresse DHCP
+  (`j1_dhcp=ok`, `j1_mmc1_sd=found`). L'eMMC et l'ordre du BootROM attendent
+  un module eMMC.
 
 **Terminé quand** la carte affiche la bannière et le prompt d'U-Boot sur la
 console série, et voit la microSD, l'eMMC (`mmc list`) et le lien Ethernet.
@@ -48,9 +51,11 @@ console série, et voit la microSD, l'eMMC (`mmc list`) et le lien Ethernet.
     et `btrtl` si le port câble le Bluetooth USB de la carte.
   - **Stockage :** eMMC, SD, ext4, btrfs, zram.
   - **Une console sans UART de debug** ([ADR 0004](../adr/0004-a-console-without-a-debug-uart.md)) :
-    gadget série USB sur le port USB-C (`ttyGS0`), netconsole, pstore/ramoops.
-- [x] Patches : `0001` PCIe et port M.2 (`Upstream-Status: Pending`),
-  `0002` la zone ramoops.
+    gadget série USB sur le port USB-C (`ttyGS0`), netconsole, `panic=10`.
+- [x] Patch : `0001` PCIe et port M.2 (`Upstream-Status: Pending`).
+- [x] Premier test sur la carte : le noyau s'est arrêté avant le pilote des
+  LEDs. La cause probable, une zone ramoops dans la mémoire que garde BL31, a
+  été retirée (paquets `7.3.7-2`).
 - [x] `kernel/test/smoke.sh` : contenu des paquets, device tree, démarrage
   jusqu'à l'espace utilisateur dans QEMU sur un Cortex-A53.
 - [ ] Testé sur une carte, avec l'image de J3.
@@ -115,6 +120,8 @@ sans étape manuelle.
 - Proposer le patch M.2/PCIe en amont.
 - Thermique : suivre le travail amont sur le `tsadc` du RK3528, ou garder un
   patch.
+- Remettre pstore/ramoops, dans une zone de la RAM que possède Linux
+  (ADR 0004).
 - Suivre les versions stables 7.3.y, puis passer au noyau suivant une fois
   testé.
 - Peut-être : un dépôt apt pour que les cartes reçoivent les mises à jour du

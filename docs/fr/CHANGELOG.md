@@ -42,12 +42,11 @@ Les changements notables du projet sont consignés ici. Le format suit
   configuré depuis `defconfig` en coupant toutes les autres plateformes de
   SoC, plus `kernel/zero2.config` (carte, Docker, routeur, Wi-Fi RTL8822CE,
   stockage, console sans UART) ; chaque ligne du fragment est vérifiée.
-- Patches du noyau : PCIe pour le port M.2, et une zone ramoops pour que le
-  dernier log du noyau survive à un redémarrage.
+- Patch du noyau : PCIe pour le port M.2.
 - `kernel/test/smoke.sh` : vérifie les paquets et le device tree, et démarre
   le noyau dans QEMU.
 - [ADR 0004](../adr/0004-a-console-without-a-debug-uart.md) : une console
-  sans UART de debug (gadget série USB sur l'USB-C, netconsole, pstore).
+  sans UART de debug (gadget série USB sur l'USB-C, netconsole, panic=10).
 - `rootfs/build.sh` et `image/mk-image.sh` (jalon J3) : Debian 13 arm64 avec
   mmdebstrap, notre noyau, `systemd-networkd`, le firmware de la RTL8822CE,
   un swap zram, un service de premier démarrage qui agrandit le système de
@@ -80,6 +79,11 @@ Les changements notables du projet sont consignés ici. Le format suit
 
 ### Corrigé
 
+- La première image ne démarrait pas sur la carte : le noyau s'arrêtait
+  avant le pilote des LEDs. Retrait de la zone ramoops que le device tree
+  réservait à 0x110000, dans la mémoire que U-Boot garde pour BL31, la cause
+  la plus probable ; paquets du noyau `7.3.7-2`. Le noyau redémarre
+  maintenant 10 s après un plantage.
 - CI : `actions/checkout` 4 ne pouvait pas récupérer ce dépôt, dont les
   identifiants d'objets sont en SHA-256 ; les workflows utilisent la
   version 7.

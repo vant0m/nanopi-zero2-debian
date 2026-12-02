@@ -10,6 +10,6 @@ U_BOOT_ROOT="root=LABEL=rootfs"
 
 # No debug UART on the board: the console is the USB-C port (USB serial
 # gadget, ttyGS0). See docs/adr/0004-a-console-without-a-debug-uart.md.
-U_BOOT_PARAMETERS="rootwait console=ttyGS0,115200"
+U_BOOT_PARAMETERS="rootwait panic=10 console=ttyGS0,115200"
 
 U_BOOT_TIMEOUT="10"

@@ -182,10 +182,10 @@ wlan0 scan | grep SSID` (le nom de l'interface est dans le rapport, sous
 Ni heartbeat, ni port série, ni réseau au bout de trois minutes :
 
 1. Tester U-Boot seul avec l'image de test J1, plus haut.
-2. Si U-Boot fonctionne, redémarrer l'image, attendre trois minutes,
-   éteindre, puis la redémarrer encore une fois : si ce deuxième démarrage
-   va assez loin pour SSH ou la console, `ls /sys/fs/pstore` contient les
-   derniers messages du noyau du premier.
+2. Si U-Boot fonctionne, le noyau s'est arrêté tôt : noter ce que font les
+   LEDs (une carte qui redémarre toutes les quelques secondes signale un
+   plantage du noyau, l'image démarrant avec `panic=10`) et si l'ordinateur
+   a vu apparaître un périphérique USB.
 
 ## Remarques
 

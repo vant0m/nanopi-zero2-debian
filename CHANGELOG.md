@@ -39,12 +39,11 @@ All notable changes to this project are documented here. The format follows
   configured from `defconfig` with every other SoC platform turned off and
   `kernel/zero2.config` (board, Docker, router, RTL8822CE Wi-Fi, storage, a
   console without a UART); every line of the fragment is checked.
-- Kernel patches: PCIe for the M.2 slot, and a ramoops region so the last
-  kernel log survives a reboot.
+- Kernel patch: PCIe for the M.2 slot.
 - `kernel/test/smoke.sh`: checks the packages and the device tree, and boots
   the kernel in QEMU.
 - [ADR 0004](docs/adr/0004-a-console-without-a-debug-uart.md): a console
-  without a debug UART (USB serial gadget on USB-C, netconsole, pstore).
+  without a debug UART (USB serial gadget on USB-C, netconsole, panic=10).
 - `rootfs/build.sh` and `image/mk-image.sh` (milestone J3): Debian 13 arm64
   with mmdebstrap, our kernel, `systemd-networkd`, the RTL8822CE firmware,
   zram swap, a first-boot service that grows the root file system and creates
@@ -74,6 +73,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- The first image did not boot on the board: the kernel stopped before the
+  LED driver. Removed the ramoops region the device tree reserved at
+  0x110000, inside the memory U-Boot keeps for BL31, the most likely cause;
+  kernel packages `7.3.7-2`. The kernel now reboots 10 s after a panic.
 - CI: `actions/checkout` 4 could not check out this repository, whose
   object IDs are SHA-256; the workflows use version 7.
 

@@ -23,9 +23,9 @@ _Debian 13 on a mainline Linux 7.3 kernel for the FriendlyElec NanoPi Zero2 (RK3
 </div>
 
 > [!WARNING]
-> **Work in progress — milestones J1 to J3 built, not yet tested on a
-> board.** U-Boot, the kernel packages and the image build, and the image's
-> Debian boots in QEMU; the board tests come next
+> **Work in progress.** U-Boot works on the board (J1). The image (J2, J3)
+> builds and boots in QEMU; on the board, the first try stopped in the
+> kernel, and the fixed image is being tested
 > ([bring-up](docs/bring-up.md), [roadmap](docs/roadmap.md)).
 
 <details>
@@ -332,9 +332,9 @@ tested on a board yet. Details and sources: [docs/hardware.md](docs/hardware.md)
 | Milestone | Goal                                                                 | Status         |
 | --------- | -------------------------------------------------------------------- | -------------- |
 | J0        | Repository skeleton, decisions, hardware survey                      | ✅ done        |
-| J1        | U-Boot boots from microSD; checks run on the board                   | 🔨 built, board test pending |
-| J2        | Kernel 7.3.y as `.deb`, boots to a Debian login, core hardware works | 🔨 built, board test pending |
-| J3        | Flashable image, eMMC install, first-boot setup                      | 🔨 built, board test pending |
+| J1        | U-Boot boots from microSD; checks run on the board                   | ✅ tested on a board (eMMC to come) |
+| J2        | Kernel 7.3.y as `.deb`, boots to a Debian login, core hardware works | 🔧 fixed after the first board test, retest pending |
+| J3        | Flashable image, eMMC install, first-boot setup                      | 🔨 boots in QEMU, board test pending |
 | J4        | CI builds and GitHub Releases                                        | 🚧 in progress |
 | J5        | M.2/PCIe patch, thermal, following 7.3.y and the next kernels        | ⏳             |
 

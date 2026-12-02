@@ -53,6 +53,13 @@ Realtek RTL8822CE Wi-Fi card in the M.2 slot (PCIe ID seen as
 | Hardware crypto, RNG         | ❌ not upstream                                                                                  | ✅               |
 | GPU, video decoder           | Not relevant: no video output                                                                    | ✅               |
 
+## Tested on a board
+
+| Date       | What                     | Result                                                                                       |
+| ---------- | ------------------------ | -------------------------------------------------------------------------------------------- |
+| 2026-12-02 | J1 test image (U-Boot)   | ✅ starts from microSD; microSD seen; USB started; Ethernet gets a DHCP address. No eMMC fitted, no USB stick |
+| 2026-12-02 | Image, kernel `7.3.7-1`  | ❌ the kernel stopped before the LED driver (red LED steady, no network). Likely cause: the ramoops region at 0x110000, removed in `7.3.7-2` |
+
 ## Bootloader
 
 | Part        | Upstream status                                                                                               |
