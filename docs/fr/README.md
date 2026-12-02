@@ -126,9 +126,10 @@ n'importe quelle machine Debian.
   la console série.
 
 > [!IMPORTANT]
-> La mise au point demande la **console série de debug à 1 500 000 bauds**
-> (3,3 V). Beaucoup d'adaptateurs USB-série bon marché ne tiennent pas cette
-> vitesse : voir les [prérequis](#prerequis).
+> Les cartes de ce projet n'ont **pas de connecteur pour l'UART de debug** :
+> chaque test est conçu pour fonctionner sans console série
+> ([mise au point](mise-au-point.md)). Les cartes qui en ont un peuvent
+> l'utiliser à 1 500 000 bauds, 3,3 V.
 
 <div align="right">
 
@@ -146,9 +147,9 @@ n'importe quelle machine Debian.
 | --------------------------- | ------------------------------------------------------------------------------------------------- |
 | NanoPi Zero2                | Module eMMC en option, pour installer dessus                                                      |
 | Carte microSD               | 8 Go ou plus, A1/A2                                                                               |
-| Adaptateur USB-série, 3,3 V | Doit tenir **1 500 000 bauds** : CP2102N, FT232R/FT232H ou CH343. Pas l'ancien CP2102 ni les clones PL2303 |
 | Alimentation USB-C          | 5 V / 2 A                                                                                         |
-| Câble USB-C de données      | Pour installer sur l'eMMC (stockage USB depuis U-Boot) ou pour le dépannage Maskrom               |
+| Câble USB-C de données      | Pour les tests (résultats lus par l'USB), l'installation sur eMMC, le dépannage Maskrom           |
+| Adaptateur USB-série, 3,3 V _(option)_ | Seulement pour les cartes avec UART de debug ; doit tenir **1 500 000 bauds** : CP2102N, FT232R/FT232H ou CH343 |
 | Carte M.2 2230 Key-E _(option)_ | Wi-Fi/Bluetooth en PCIe 2.1                                                                   |
 
 **Machine de build** : Linux x86_64 (Debian 13 ou Ubuntu 24.04) ou Docker,
@@ -177,7 +178,8 @@ xzcat nanopi-zero2-debian13-linux7.3.7-AAAAMMJJ.img.xz | sudo dd of=/dev/sdX bs=
 ```sh
 git clone https://github.com/vant0m/nanopi-zero2-debian.git
 cd nanopi-zero2-debian
-./u-boot/build.sh     # → out/u-boot/ : u-boot-rockchip.bin, u-boot-sd.img.xz
+./u-boot/build.sh       # → out/u-boot/ : u-boot-rockchip.bin, u-boot-sd.img.xz
+./u-boot/test-image.sh  # → out/u-boot/j1-test-sd.img.xz (test sans console série)
 ```
 
 Viennent ensuite le noyau (J2), puis le système de fichiers et l'image (J3).

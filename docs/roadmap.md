@@ -21,6 +21,9 @@ the repository for J0 and J4.
   SHA-256), builds `nanopi-zero2-rk3528_defconfig`. Repeatable: two builds
   give the same SHA-256.
 - [x] `out/u-boot/u-boot-sd.img.xz`: microSD test image, U-Boot at sector 64.
+- [x] `u-boot/test-image.sh`: test image for boards without a serial
+  console; U-Boot runs the checks itself and writes `j1-result.txt` to the
+  card (script checked in U-Boot's sandbox).
 - [x] Test procedure: [bring-up.md](bring-up.md)
 - [ ] Tested on a board
 
@@ -36,9 +39,13 @@ console, sees the microSD, the eMMC (`mmc list`) and the Ethernet link.
   - **Docker:** cgroups v2, namespaces, overlayfs, veth, bridge, seccomp.
   - **Router / firewall:** nftables, conntrack, NAT, 802.1Q VLAN, bridge
     filtering, WireGuard, traffic control.
-  - **Wi-Fi/Bluetooth:** PCIe, cfg80211/mac80211, the driver for the chosen
-    M.2 card, firmware from Debian's `firmware-*` packages.
+  - **Wi-Fi/Bluetooth:** PCIe, cfg80211/mac80211, `rtw88_8822ce` for the
+    RTL8822CE card, firmware from Debian's `firmware-realtek`; `btusb` and
+    `btrtl` if the slot carries the card's USB Bluetooth.
   - **Storage:** eMMC, SD, ext4, btrfs.
+  - **A console without a debug UART:** USB serial gadget on the USB-C port
+    (a getty on `ttyGS0`), `netconsole`, and pstore/ramoops so the last
+    kernel log survives a reboot.
 - First patch: enable PCIe and the M.2 slot in `rk3528-nanopi-zero2.dts`.
 
 **Done when** a hand-made microSD boots to a Debian login and every line of
@@ -77,9 +84,10 @@ manual step.
 
 ## Open questions
 
-- Which M.2 Wi-Fi/Bluetooth card will be used? It decides the driver and
-  firmware.
-- Where are the debug UART pins? (To read on the board or the FriendlyElec
-  wiki.)
-- How much RAM do the boards have, and do they have eMMC modules?
 - `systemd-networkd` or `ifupdown` for networking, given the router use?
+- Does the BootROM try the eMMC or the microSD first? (The J1 test tells.)
+- Does the M.2 slot carry USB, for the RTL8822CE's Bluetooth?
+- Is the 8-pin debug connector some spec sheets mention fitted on the board?
+
+Answered: the boards have 2 GB of RAM and a 64 GB eMMC module; the Wi-Fi
+card is a Realtek RTL8822CE; there is no debug UART header.

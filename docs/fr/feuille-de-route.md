@@ -22,6 +22,9 @@ le dépôt pour J0 et J4.
   builds donnent le même SHA-256.
 - [x] `out/u-boot/u-boot-sd.img.xz` : image de test pour microSD, U-Boot au
   secteur 64.
+- [x] `u-boot/test-image.sh` : image de test pour les cartes sans console
+  série ; U-Boot fait les vérifications lui-même et écrit `j1-result.txt`
+  sur la carte (script vérifié dans le simulateur d'U-Boot).
 - [x] Procédure de test : [mise-au-point.md](mise-au-point.md)
 - [ ] Testé sur une carte
 
@@ -38,9 +41,13 @@ console série, et voit la microSD, l'eMMC (`mmc list`) et le lien Ethernet.
   - **Docker :** cgroups v2, namespaces, overlayfs, veth, bridge, seccomp.
   - **Routeur / pare-feu :** nftables, conntrack, NAT, VLAN 802.1Q, filtrage
     sur bridge, WireGuard, contrôle de trafic.
-  - **Wi-Fi/Bluetooth :** PCIe, cfg80211/mac80211, le pilote de la carte M.2
-    choisie, firmwares des paquets Debian `firmware-*`.
+  - **Wi-Fi/Bluetooth :** PCIe, cfg80211/mac80211, `rtw88_8822ce` pour la
+    carte RTL8822CE, firmware du paquet Debian `firmware-realtek` ; `btusb`
+    et `btrtl` si le port câble le Bluetooth USB de la carte.
   - **Stockage :** eMMC, SD, ext4, btrfs.
+  - **Une console sans UART de debug :** gadget série USB sur le port USB-C
+    (un getty sur `ttyGS0`), `netconsole`, et pstore/ramoops pour que le
+    dernier log du noyau survive à un redémarrage.
 - Premier patch : activer le PCIe et le port M.2 dans
   `rk3528-nanopi-zero2.dts`.
 
@@ -82,9 +89,13 @@ sans étape manuelle.
 
 ## Questions ouvertes
 
-- Quelle carte Wi-Fi/Bluetooth M.2 sera utilisée ? Elle décide du pilote et
-  du firmware.
-- Où sont les broches de l'UART de debug ? (À lire sur la carte ou sur le
-  wiki FriendlyElec.)
-- Combien de RAM ont les cartes, et ont-elles un module eMMC ?
 - `systemd-networkd` ou `ifupdown` pour le réseau, vu l'usage routeur ?
+- Le BootROM essaie-t-il l'eMMC ou la microSD en premier ? (Le test J1 le
+  dira.)
+- Le port M.2 câble-t-il l'USB, pour le Bluetooth de la RTL8822CE ?
+- Le connecteur de debug à 8 broches cité par certaines fiches techniques
+  est-il monté sur la carte ?
+
+Réponses obtenues : les cartes ont 2 Go de RAM et un module eMMC de 64 Go ;
+la carte Wi-Fi est une Realtek RTL8822CE ; il n'y a pas de connecteur pour
+l'UART de debug.

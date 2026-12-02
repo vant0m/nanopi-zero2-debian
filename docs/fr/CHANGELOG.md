@@ -27,7 +27,19 @@ Les changements notables du projet sont consignés ici. Le format suit
   U-Boot et le SHA-256 des binaires (`UBOOT_COMMIT`, `RKBIN_*_SHA256` dans
   `versions.env`). Produit `u-boot-rockchip.bin` et une image de test de
   16 Mio pour microSD ; deux builds donnent les mêmes octets.
-- [mise-au-point.md](mise-au-point.md) : console série et test d'U-Boot sur
-  la carte.
+- [mise-au-point.md](mise-au-point.md) : comment tester U-Boot sur la carte,
+  avec ou sans console série.
+- `u-boot/test-image.sh` : image de test J1 pour les cartes sans UART de
+  debug. Un script U-Boot (`u-boot/test/j1-boot.cmd`) vérifie l'eMMC, la
+  microSD, l'USB et l'Ethernet, écrit `j1-result.txt` sur la carte et la
+  présente par l'USB-C.
+- Inventaire du matériel : les cartes du projet (2 Go, eMMC 64 Go, carte
+  Wi-Fi RTL8822CE, pas de connecteur UART de debug) ; le pilote amont et le
+  firmware de la RTL8822CE.
+
+### Modifié
+
+- L'adaptateur série devient optionnel : les cartes n'ont pas de connecteur
+  UART de debug.
 
 [Non publié]: https://github.com/vant0m/nanopi-zero2-debian/commits/main

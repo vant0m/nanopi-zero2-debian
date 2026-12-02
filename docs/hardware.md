@@ -27,6 +27,10 @@ line turns into ✅ / ❌ "tested" during J2.
 
 Sources: [CNX Software][cnx], the device trees above.
 
+**The boards this project runs on:** 2 GB of RAM, a 64 GB eMMC module, a
+Realtek RTL8822CE Wi-Fi card in the M.2 slot (PCIe ID seen as
+`01:00.0 Network controller: Realtek RTL8822CE`), and no debug UART header.
+
 ## Support by kernel
 
 | Function                     | Linux 7.3 (mainline)                                                                            | Vendor 6.1 (BSP) |
@@ -43,6 +47,8 @@ Sources: [CNX Software][cnx], the device trees above.
 | CPU frequency scaling        | ✅ OPP table, `vdd_arm` PWM regulator                                                            | ✅               |
 | Watchdog                     | ✅ in `rk3528.dtsi`                                                                              | ✅               |
 | M.2 Key-E (PCIe)             | 🩹 the SoC's PCIe controller works upstream (ArmSoM Sige1, Radxa E20C, ROCK 2) but is not enabled for the Zero2; we carry a DTS patch (reset on GPIO1_A2, as in the vendor tree) | ✅ |
+| Wi-Fi RTL8822CE (M.2)        | Upstream driver `rtw88_8822ce`, firmware `rtw88/rtw8822c_fw.bin` from Debian's `firmware-realtek`; needs the PCIe patch above | ✅ |
+| Bluetooth of the RTL8822CE   | ❔ goes over USB on M.2 cards; whether the Zero2's slot wires USB is not known | ❔ |
 | Temperature sensor, throttling | ❌ no `tsadc` node or thermal zones upstream, still missing in 7.4-rc5                        | ✅               |
 | Hardware crypto, RNG         | ❌ not upstream                                                                                  | ✅               |
 | GPU, video decoder           | Not relevant: no video output                                                                    | ✅               |
@@ -59,10 +65,12 @@ See [ADR 0003](adr/0003-rockchip-binaries-for-ddr-init-and-bl31.md).
 
 ## Not known yet
 
-- Where the debug UART pins are on the board (the FriendlyElec wiki was not
-  reachable when this page was written).
-- Whether the 1,500,000 baud console needs anything special on the adapter
-  side beyond supporting the speed.
+- The debug UART: the boards in hand have no header for it. Spec summaries
+  mention an 8-pin debug connector; whether it is fitted, and where, is not
+  known. Until then, tests run without a console
+  ([bring-up.md](bring-up.md)).
+- Which the BootROM tries first, eMMC or microSD (the J1 test tells).
+- Whether the M.2 slot carries USB, for the RTL8822CE's Bluetooth.
 - How hot the board runs under load without throttling.
 
 [cnx]: https://www.cnx-software.com/2024/09/13/nanopi-zero2-tiny-headless-arm-linux-computer-with-gigabit-ethernet-usb-port-and-m-2-key-e-socket/

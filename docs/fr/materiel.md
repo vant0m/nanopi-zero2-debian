@@ -27,6 +27,11 @@ sur une carte** ; chaque ligne deviendra ✅ / ❌ « testé » pendant J2.
 
 Sources : [CNX Software][cnx], les device trees ci-dessus.
 
+**Les cartes de ce projet :** 2 Go de RAM, un module eMMC de 64 Go, une
+carte Wi-Fi Realtek RTL8822CE dans le port M.2 (vue en PCIe comme
+`01:00.0 Network controller: Realtek RTL8822CE`), et pas de connecteur pour
+l'UART de debug.
+
 ## Prise en charge par noyau
 
 | Fonction                         | Linux 7.3 (officiel)                                                                          | Constructeur 6.1 (BSP) |
@@ -43,6 +48,8 @@ Sources : [CNX Software][cnx], les device trees ci-dessus.
 | Fréquence CPU variable           | ✅ table OPP, régulateur PWM `vdd_arm`                                                         | ✅                     |
 | Watchdog                         | ✅ dans `rk3528.dtsi`                                                                          | ✅                     |
 | M.2 Key-E (PCIe)                 | 🩹 le contrôleur PCIe du SoC fonctionne en amont (ArmSoM Sige1, Radxa E20C, ROCK 2) mais n'est pas activé pour la Zero2 ; nous gardons un patch DTS (reset sur GPIO1_A2, comme dans l'arbre constructeur) | ✅ |
+| Wi-Fi RTL8822CE (M.2)            | Pilote amont `rtw88_8822ce`, firmware `rtw88/rtw8822c_fw.bin` du paquet Debian `firmware-realtek` ; demande le patch PCIe ci-dessus | ✅ |
+| Bluetooth de la RTL8822CE        | ❔ passe par l'USB sur les cartes M.2 ; on ne sait pas si le port de la Zero2 câble l'USB | ❔ |
 | Sonde de température, bridage    | ❌ pas de nœud `tsadc` ni de zones thermiques en amont, toujours absent en 7.4-rc5            | ✅                     |
 | Crypto et RNG matériels          | ❌ pas en amont                                                                                | ✅                     |
 | GPU, décodeur vidéo              | Sans objet : pas de sortie vidéo                                                               | ✅                     |
@@ -60,10 +67,13 @@ Voir l'[ADR 0003](../adr/0003-rockchip-binaries-for-ddr-init-and-bl31.md)
 
 ## Encore inconnu
 
-- L'emplacement des broches de l'UART de debug sur la carte (le wiki
-  FriendlyElec n'était pas joignable quand cette page a été écrite).
-- Si la console à 1 500 000 bauds demande autre chose côté adaptateur que de
-  tenir la vitesse.
+- L'UART de debug : les cartes du projet n'ont pas de connecteur pour lui.
+  Des fiches techniques mentionnent un connecteur de debug à 8 broches ; on
+  ne sait pas s'il est monté, ni où. En attendant, les tests se font sans
+  console ([mise-au-point.md](mise-au-point.md)).
+- Ce que le BootROM essaie en premier, l'eMMC ou la microSD (le test J1 le
+  dira).
+- Si le port M.2 câble l'USB, pour le Bluetooth de la RTL8822CE.
 - La température de la carte en charge, sans bridage thermique.
 
 [cnx]: https://www.cnx-software.com/2024/09/13/nanopi-zero2-tiny-headless-arm-linux-computer-with-gigabit-ethernet-usb-port-and-m-2-key-e-socket/

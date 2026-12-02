@@ -123,9 +123,10 @@ Debian packages, so the board is maintained like any other Debian machine.
   serial console.
 
 > [!IMPORTANT]
-> Bring-up needs the **debug serial console at 1,500,000 baud** (3.3 V). Many
-> cheap USB-serial adapters cannot do that speed: see
-> [Prerequisites](#prerequisites).
+> The boards this project uses have **no debug UART header**: every test is
+> designed to work without a serial console
+> ([bring-up](docs/bring-up.md)). Boards that have one can use it at
+> 1,500,000 baud, 3.3 V.
 
 <div align="right">
 
@@ -143,9 +144,9 @@ Debian packages, so the board is maintained like any other Debian machine.
 | ------------------------ | ----------------------------------------------------------------------------------------- |
 | NanoPi Zero2             | Optional eMMC module to install on                                                        |
 | microSD card             | 8 GB or more, A1/A2                                                                       |
-| USB-serial adapter, 3.3 V | Must do **1,500,000 baud**: CP2102N, FT232R/FT232H or CH343. Not the old CP2102 or PL2303 clones |
 | USB-C power supply       | 5 V / 2 A                                                                                 |
-| USB-C data cable         | To install on eMMC (USB mass storage from U-Boot) or for Maskrom recovery                |
+| USB-C data cable         | For the tests (results read over USB), to install on eMMC, for Maskrom recovery          |
+| USB-serial adapter, 3.3 V _(optional)_ | Only for boards with a debug UART; must do **1,500,000 baud**: CP2102N, FT232R/FT232H or CH343 |
 | M.2 2230 Key-E card _(optional)_ | Wi-Fi/Bluetooth over PCIe 2.1                                                    |
 
 **Build host** — Linux x86_64 (Debian 13 or Ubuntu 24.04) or Docker, about
@@ -174,7 +175,8 @@ xzcat nanopi-zero2-debian13-linux7.3.7-YYYYMMDD.img.xz | sudo dd of=/dev/sdX bs=
 ```sh
 git clone https://github.com/vant0m/nanopi-zero2-debian.git
 cd nanopi-zero2-debian
-./u-boot/build.sh     # → out/u-boot/: u-boot-rockchip.bin, u-boot-sd.img.xz
+./u-boot/build.sh       # → out/u-boot/: u-boot-rockchip.bin, u-boot-sd.img.xz
+./u-boot/test-image.sh  # → out/u-boot/j1-test-sd.img.xz (test without serial console)
 ```
 
 The kernel (J2), then the root filesystem and the image (J3) come next. To

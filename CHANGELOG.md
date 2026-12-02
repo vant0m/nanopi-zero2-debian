@@ -26,7 +26,16 @@ All notable changes to this project are documented here. The format follows
   commit and the binaries' SHA-256 (`UBOOT_COMMIT`, `RKBIN_*_SHA256` in
   `versions.env`). Produces `u-boot-rockchip.bin` and a 16 MiB microSD test
   image; two builds give the same bytes.
-- [docs/bring-up.md](docs/bring-up.md): serial console and how to test U-Boot
-  on the board.
+- [docs/bring-up.md](docs/bring-up.md): how to test U-Boot on the board,
+  with or without a serial console.
+- `u-boot/test-image.sh`: J1 test image for boards without a debug UART. A
+  U-Boot script (`u-boot/test/j1-boot.cmd`) checks the eMMC, microSD, USB and
+  Ethernet, writes `j1-result.txt` to the card and shows the card over USB-C.
+- Hardware survey: the project's boards (2 GB, 64 GB eMMC, RTL8822CE Wi-Fi
+  card, no debug UART header); the RTL8822CE's upstream driver and firmware.
+
+### Changed
+
+- The serial adapter is optional: the boards have no debug UART header.
 
 [Unreleased]: https://github.com/vant0m/nanopi-zero2-debian/commits/main

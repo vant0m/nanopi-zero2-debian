@@ -2,80 +2,111 @@
 
 French: [docs/fr/mise-au-point.md](fr/mise-au-point.md).
 
-How to test each milestone on a NanoPi Zero2, and what to send back. Every
-test needs the serial console: without it, a board that does not boot shows
-nothing.
+How to test each milestone on a NanoPi Zero2, and what to send back. The
+boards this project uses have **no debug UART header**, so every test works
+without a serial console; the serial-console way is kept for boards that
+have one.
 
-## Serial console
+## J1 — U-Boot, without a serial console
 
-- **Adapter:** 3.3 V, able to do **1,500,000 baud** (CP2102N, FT232R/FT232H,
-  CH343). Settings: 1500000 8N1, no flow control.
-- **Wiring:** GND to GND, adapter TX to the board's UART0 RX, adapter RX to
-  the board's UART0 TX. Leave the adapter's VCC unconnected: the board is
-  powered by its USB-C port.
-- **Where:** _to be filled in_ — the debug UART's position on the board is
-  not known to this project yet (see [hardware.md](hardware.md)).
-- **Terminal:**
-
-  ```sh
-  tio -b 1500000 /dev/ttyUSB0          # Linux; macOS: /dev/tty.usbserial-*
-  picocom -b 1500000 /dev/ttyUSB0      # alternative
-  ```
-
-  On Windows: PuTTY, connection type Serial, speed 1500000.
-
-Start the terminal **before** powering the board, so the first lines are
-captured.
-
-## J1 — U-Boot
+A test image runs the checks on its own and leaves the results on the card.
 
 ### 1. Build or get the test image
 
 ```sh
-./u-boot/build.sh          # → out/u-boot/u-boot-sd.img.xz and SHA256SUMS
+./u-boot/build.sh && ./u-boot/test-image.sh   # → out/u-boot/j1-test-sd.img.xz
 ```
 
-The build prints a warning about a missing `tee-os` blob: OP-TEE is not
-used, U-Boot works without it.
+The image holds U-Boot and a small FAT partition, `J1TEST`, with `boot.scr`
+(the script: [u-boot/test/j1-boot.cmd](../u-boot/test/j1-boot.cmd)). U-Boot
+finds the script, checks the eMMC, the microSD, USB and Ethernet, writes
+`j1-result.txt` to that partition, then shows the microSD to the computer on
+the USB-C cable as a USB drive.
 
 ### 2. Write it to a microSD card
 
-This erases the card. The image is 16 MiB: U-Boot at sector 64, nothing else.
+This erases the card.
 
 ```sh
-xzcat out/u-boot/u-boot-sd.img.xz | sudo dd of=/dev/sdX bs=4M conv=fsync status=progress
+xzcat out/u-boot/j1-test-sd.img.xz | sudo dd of=/dev/sdX bs=4M conv=fsync status=progress
 ```
 
 On macOS use `/dev/rdiskN` and `bs=4m`; on Windows, balenaEtcher or Raspberry
 Pi Imager take the `.img.xz` as it is.
 
-> [!NOTE]
-> If an eMMC module holding a system is fitted, the board may start from it
-> instead of the card. For this test, take the eMMC module out, or check the
-> banner: this build says `U-Boot SPL 2026.10-g5508406582f6`.
-
 ### 3. Boot
 
-Card in, terminal open, then power. Expected, in this order:
+- Ethernet cable on a network with DHCP; a USB stick in the Type-A port if
+  you have one.
+- Power the board **from a computer**, with a USB-C data cable: that is the
+  cable the card shows up on at the end.
+
+| LEDs                       | Meaning                                         |
+| -------------------------- | ----------------------------------------------- |
+| green on, red off          | the test script is running (up to a minute)     |
+| green and red on           | finished, `j1-result.txt` written               |
+| red blinking for 20 s      | the script ran but could not write the file     |
+
+At the end the computer sees a drive named `J1TEST` with `j1-result.txt`. If
+it does not (a charger instead of a computer, for instance), power off and
+read the microSD in the computer.
+
+**With the eMMC module fitted**, two things can happen, and both are worth
+knowing:
+
+- the LEDs above, and `j1_mmc0_emmc=found` in the file: the board tries the
+  microSD before the eMMC;
+- FriendlyElec's system starts as usual: the board tries the eMMC first.
+  Take the eMMC module out and boot again.
+
+No green LED and no drive after two minutes means U-Boot did not start: send
+what the LEDs did.
+
+### 4. Send back
+
+The content of `j1-result.txt`, and whether the eMMC was fitted. A good run
+looks like this:
+
+```text
+j1_dhcp=ok
+j1_from=mmc 1:1
+j1_mmc0_emmc=found        (missing if the eMMC module is out)
+j1_mmc1_sd=found
+j1_script=ran
+j1_usb_start=ok
+j1_usb_storage=found      (none without a USB stick)
+ipaddr=192.168.x.y
+...
+```
+
+**J1 is done when** the script runs, `j1_mmc1_sd=found` and `j1_dhcp=ok`;
+the eMMC is checked as well if the board starts from the microSD with the
+module in.
+
+## J1 — U-Boot, with a serial console
+
+For boards with a debug UART.
+
+- **Adapter:** 3.3 V, able to do **1,500,000 baud** (CP2102N, FT232R/FT232H,
+  CH343). Settings: 1500000 8N1, no flow control. GND to GND, adapter TX to
+  the board's UART0 RX, adapter RX to UART0 TX; leave VCC unconnected.
+- **Terminal:** `tio -b 1500000 /dev/ttyUSB0` (or `picocom`; PuTTY on
+  Windows), started before powering the board.
+- **Image:** `out/u-boot/u-boot-sd.img.xz` (U-Boot only), written like the
+  test image above.
+
+Expected banner, then the prompt after pressing a key:
 
 ```text
 U-Boot SPL 2026.10-g5508406582f6 (Oct 05 2026 - 21:35:33 +0000)
 ...
 U-Boot 2026.10-g5508406582f6 (Oct 05 2026 - 21:35:33 +0000)
-...
 Model: FriendlyElec NanoPi Zero2
-DRAM:  ...
 ...
 Hit any key to stop autoboot:  2
 ```
 
-Press a key to get the `=>` prompt. If nothing is pressed, U-Boot looks for a
-system, finds none on this card, and stops at the prompt anyway.
-
-### 4. Run these commands
-
-With a USB stick in the Type-A port and the Ethernet cable on a network with
-DHCP:
+Commands to run, and send back the whole log:
 
 ```text
 version
@@ -93,13 +124,12 @@ led list
 button list
 ```
 
-`mmc dev 1` is the microSD card, `mmc dev 0` the eMMC (it fails if no eMMC
-module is fitted).
+`mmc dev 1` is the microSD card, `mmc dev 0` the eMMC.
 
-### 5. Send back
+## Notes
 
-The **whole log**, from power-on to the last command, and the board's RAM
-size and whether an eMMC module is fitted.
-
-**J1 is done when** the banner and prompt appear, `mmc list` shows the cards
-that are fitted, and `dhcp` gets an address.
+- The U-Boot build warns about a missing `tee-os` blob: OP-TEE is not used,
+  U-Boot works without it.
+- From J2 on, without a serial console, Linux gets a console on the USB-C
+  port (USB serial gadget) and over the network; see the
+  [roadmap](roadmap.md).
