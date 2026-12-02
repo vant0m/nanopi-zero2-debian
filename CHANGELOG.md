@@ -83,5 +83,7 @@ All notable changes to this project are documented here. The format follows
   kernel packages `7.3.7-2`. The kernel now reboots 10 s after a panic.
 - CI: `actions/checkout` 4 could not check out this repository, whose
   object IDs are SHA-256; the workflows use version 7.
+- CI: package installs retry while the Ubuntu mirror is being updated
+  (`scripts/ci-apt-install.sh`), instead of failing on its 404s.
 
 [Unreleased]: https://github.com/vant0m/nanopi-zero2-debian/commits/main

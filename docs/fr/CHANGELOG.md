@@ -91,5 +91,7 @@ Les changements notables du projet sont consignés ici. Le format suit
 - CI : `actions/checkout` 4 ne pouvait pas récupérer ce dépôt, dont les
   identifiants d'objets sont en SHA-256 ; les workflows utilisent la
   version 7.
+- CI : l'installation des paquets réessaie pendant la mise à jour du miroir
+  Ubuntu (`scripts/ci-apt-install.sh`), au lieu d'échouer sur ses 404.
 
 [Non publié]: https://github.com/vant0m/nanopi-zero2-debian/commits/main

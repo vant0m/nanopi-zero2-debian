@@ -39,8 +39,7 @@ jobs:
           persist-credentials: false
       - name: Install build tools
         run: |
-          sudo apt-get update -qq
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
+          ./scripts/ci-apt-install.sh \
             build-essential bison flex bc python3-pyelftools python3-setuptools swig \
             device-tree-compiler libgnutls28-dev uuid-dev libssl-dev xz-utils \
             fdisk dosfstools mtools
@@ -69,8 +68,7 @@ jobs:
           persist-credentials: false
       - name: Install build tools
         run: |
-          sudo apt-get update -qq
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
+          ./scripts/ci-apt-install.sh \
             build-essential bison flex bc libssl-dev libelf-dev dwarves cpio kmod rsync \
             dpkg-dev debhelper ccache device-tree-compiler qemu-system-arm
       # The compiler cache survives between runs: only what changed is
@@ -112,8 +110,7 @@ jobs:
           persist-credentials: false
       - name: Install build tools
         run: |
-          sudo apt-get update -qq
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
+          ./scripts/ci-apt-install.sh \
             mmdebstrap debian-archive-keyring fdisk e2fsprogs xz-utils qemu-system-arm
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
