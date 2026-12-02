@@ -58,6 +58,8 @@ image/test/qemu-boot.sh     # the image's Debian boots in QEMU, first boot, SSH
 Build trees go in `build/`, results in `out/`; both are ignored by git.
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org/).
+Commit messages and pull request descriptions never contain a
+`Claude-Session:` line or a link to a Claude session.
 
 ## Releasing (from J4)
 
