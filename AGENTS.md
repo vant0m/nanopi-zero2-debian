@@ -44,6 +44,8 @@ changed.
 ```sh
 find . -name '*.sh' -not -path './.git/*' -not -path './build/*' -print0 | xargs -0 -r shellcheck -x
 shellcheck versions.env rootfs/overlay/usr/local/sbin/*
+actionlint                  # the workflows (pip install actionlint-py)
+python3 -I scripts/check-links.py
 ```
 
 Tests that need no board, after the matching build:

@@ -1,11 +1,17 @@
 name: Build
 
-# Builds U-Boot, the kernel packages and the image on a native arm64 runner,
-# runs the tests that need no board, and keeps the results as artifacts.
-# On a v* tag, release.yml runs this workflow and publishes the results.
+# Builds and tests everything that needs no board, on GitHub's native arm64
+# runners (free for public repositories): no cross-compiling, no emulation of
+# the root file system's programs.
+#
+#   u-boot ──┐
+#            ├── image (root file system, image, boot test)
+#   kernel ──┘
+#
+# Each job keeps its results as an artifact; release.yml publishes them on a
+# v* tag. Runs on every branch, so work is checked before it reaches main.
 on:
   push:
-    branches: [main]
   pull_request:
   workflow_dispatch:
   workflow_call:
@@ -15,59 +21,131 @@ permissions:
 
 concurrency:
   group: build-${{ github.ref }}
-  cancel-in-progress: true
+  # Keep every run on main; on other branches, a new push replaces the old run.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+defaults:
+  run:
+    shell: bash
 
 jobs:
-  build:
-    # Free arm64 runners for public repositories: no cross-compiling, no
-    # emulation for the root file system.
+  u-boot:
+    name: U-Boot
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 240
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Install build tools
         run: |
           sudo apt-get update -qq
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
-            build-essential make bison flex bc python3-pyelftools python3-setuptools swig \
+            build-essential bison flex bc python3-pyelftools python3-setuptools swig \
             device-tree-compiler libgnutls28-dev uuid-dev libssl-dev xz-utils \
-            debhelper libelf-dev rsync kmod cpio dwarves u-boot-tools \
-            fdisk dosfstools mtools e2fsprogs \
-            mmdebstrap debian-archive-keyring qemu-system-arm
-
-      - name: U-Boot
+            fdisk dosfstools mtools
+      - name: Build U-Boot
         run: ./u-boot/build.sh
-
-      - name: U-Boot test image (J1)
+      - name: Build the J1 test image
         run: ./u-boot/test-image.sh
-
-      - name: Kernel
-        run: ./kernel/build.sh
-
-      - name: Kernel smoke test
-        run: ./kernel/test/smoke.sh
-
-      - name: Root file system
-        run: sudo -E ./rootfs/build.sh
-
-      - name: Image
-        run: sudo -E ./image/mk-image.sh
-
-      - name: Image boot test
-        run: sudo -E ./image/test/qemu-boot.sh
-
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: nanopi-zero2-debian
+          name: u-boot
+          path: out/u-boot/
+          if-no-files-found: error
+          retention-days: 30
+
+  kernel:
+    name: Kernel
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 150
+    env:
+      CCACHE: ccache
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_MAXSIZE: 2G
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install build tools
+        run: |
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
+            build-essential bison flex bc libssl-dev libelf-dev dwarves cpio kmod rsync \
+            dpkg-dev debhelper ccache device-tree-compiler qemu-system-arm
+      # The compiler cache survives between runs: only what changed is
+      # compiled again. A new kernel version or configuration starts a new one.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .ccache
+          key: ccache-kernel-${{ hashFiles('versions.env', 'kernel/zero2.config', 'kernel/patches/**') }}-${{ github.run_id }}
+          restore-keys: |
+            ccache-kernel-${{ hashFiles('versions.env', 'kernel/zero2.config', 'kernel/patches/**') }}-
+            ccache-kernel-
+      - name: Build the kernel packages
+        run: |
+          ccache --zero-stats
+          ./kernel/build.sh
+          ccache --show-stats
+      - name: Smoke test (packages, device tree, boot in QEMU)
+        run: ./kernel/test/smoke.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kernel
+          path: out/kernel/
+          if-no-files-found: error
+          retention-days: 30
+
+  image:
+    name: Image
+    needs: [u-boot, kernel]
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install build tools
+        run: |
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
+            mmdebstrap debian-archive-keyring fdisk e2fsprogs xz-utils qemu-system-arm
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: u-boot
+          path: out/u-boot
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: kernel
+          path: out/kernel
+      - name: Check the downloaded files
+        run: |
+          (cd out/u-boot && sha256sum -c SHA256SUMS)
+          (cd out/kernel && sha256sum -c SHA256SUMS)
+      - name: Build the root file system
+        run: sudo -E ./rootfs/build.sh
+      - name: Build the image
+        run: sudo -E ./image/mk-image.sh
+      - name: Boot test (first boot, login, SSH in QEMU)
+        run: ./image/test/qemu-boot.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: image
           path: |
-            out/image/*.img.xz
-            out/image/SHA256SUMS
-            out/kernel/*.deb
-            out/kernel/SHA256SUMS
-            out/u-boot/u-boot-rockchip.bin
-            out/u-boot/j1-test-sd.img.xz
-            out/u-boot/SHA256SUMS
+            out/image/
             out/rootfs/packages.txt
           if-no-files-found: error
           retention-days: 30
+      - name: Summary
+        run: |
+          {
+            echo "## NanoPi Zero2 Debian"
+            echo
+            echo "| File | Size | SHA-256 |"
+            echo "| --- | --- | --- |"
+            for f in out/image/*.img.xz out/kernel/*.deb out/u-boot/u-boot-rockchip.bin out/u-boot/j1-test-sd.img.xz; do
+              echo "| \`$(basename "$f")\` | $(du -h "$f" | cut -f1) | \`$(sha256sum "$f" | cut -c1-16)…\` |"
+            done
+            echo
+            echo "$(wc -l < out/rootfs/packages.txt) Debian packages in the image."
+          } >> "$GITHUB_STEP_SUMMARY"

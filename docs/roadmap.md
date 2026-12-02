@@ -78,16 +78,27 @@ manual step.
 
 ## J4 — CI and releases 🚧
 
-- [x] `.github/workflows/build.yml`: on every push to `main` and every pull
-  request, builds U-Boot, the J1 test image, the kernel, the root file
-  system and the image on GitHub's native arm64 runner (free for public
-  repositories: no cross-compiling, no emulation), runs the kernel smoke test
-  and the image boot test, and keeps the results as artifacts for 30 days.
+- [x] `.github/workflows/build.yml`: on every push, to any branch, and every
+  pull request, on GitHub's native arm64 runners (free for public
+  repositories: no cross-compiling, no emulation). Three jobs: `u-boot`
+  (U-Boot and the J1 test image) and `kernel` (packages, smoke test, with a
+  ccache kept between runs) in parallel, then `image` (root file system,
+  image, boot test in QEMU). Each keeps its results as an artifact for 30
+  days; the run's summary lists the files and their SHA-256.
+- [x] `.github/workflows/lint.yml`: ShellCheck, actionlint on the workflows,
+  relative links in the documentation (`scripts/check-links.py`).
+- [x] Hardening: actions pinned to a commit and updated by Dependabot,
+  read-only permissions except where the release writes, a time limit on
+  every job. `actions/checkout` 7, which handles this repository's SHA-256
+  object IDs (older versions fail to check it out).
 - [x] `.github/workflows/release.yml`: on a `v*` tag, runs the build and
   publishes a GitHub Release with the image, the kernel packages, U-Boot,
   the J1 test image, the package list and their SHA-256, with the version's
   notes from CHANGELOG.md (`scripts/release-notes.sh`).
 - [ ] First green run on GitHub.
+- [x] The whole chain built and tested in the development container: U-Boot,
+  kernel (smoke test passes), root file system (198 packages), image
+  (104 MB compressed), boot test in QEMU (first boot, login, SSH).
 - [ ] First release (`v0.1.0`), once the board tests pass.
 
 ## J5 — Gaps and upkeep

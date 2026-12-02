@@ -83,17 +83,30 @@ sans étape manuelle.
 
 ## J4 — CI et releases 🚧
 
-- [x] `.github/workflows/build.yml` : à chaque push sur `main` et à chaque
-  pull request, compile U-Boot, l'image de test J1, le noyau, le système de
-  fichiers et l'image sur la machine arm64 native de GitHub (gratuite pour
-  les dépôts publics : ni compilation croisée, ni émulation), lance le test
-  du noyau et le test de démarrage de l'image, et garde les résultats comme
-  artefacts pendant 30 jours.
+- [x] `.github/workflows/build.yml` : à chaque push, sur n'importe quelle
+  branche, et à chaque pull request, sur les machines arm64 natives de
+  GitHub (gratuites pour les dépôts publics : ni compilation croisée, ni
+  émulation). Trois jobs : `u-boot` (U-Boot et l'image de test J1) et
+  `kernel` (paquets, test du noyau, avec un ccache conservé entre les
+  passages) en parallèle, puis `image` (système de fichiers, image, test de
+  démarrage dans QEMU). Chacun garde ses résultats en artefact pendant
+  30 jours ; le résumé du passage liste les fichiers et leurs SHA-256.
+- [x] `.github/workflows/lint.yml` : ShellCheck, actionlint sur les
+  workflows, liens relatifs de la documentation (`scripts/check-links.py`).
+- [x] Durcissement : actions épinglées sur un commit et mises à jour par
+  Dependabot, permissions en lecture seule sauf là où la release écrit, une
+  limite de temps sur chaque job. `actions/checkout` 7, qui gère les
+  identifiants SHA-256 de ce dépôt (les versions plus anciennes échouent à
+  le récupérer).
 - [x] `.github/workflows/release.yml` : sur un tag `v*`, lance le build et
   publie une GitHub Release avec l'image, les paquets du noyau, U-Boot,
   l'image de test J1, la liste des paquets et leurs SHA-256, avec les notes
   de la version tirées de CHANGELOG.md (`scripts/release-notes.sh`).
 - [ ] Premier passage au vert sur GitHub.
+- [x] Toute la chaîne construite et testée dans le conteneur de
+  développement : U-Boot, noyau (le test du noyau passe), système de
+  fichiers (198 paquets), image (104 Mo compressée), test de démarrage dans
+  QEMU (premier démarrage, login, SSH).
 - [ ] Première version publiée (`v0.1.0`), une fois les tests sur la carte
   réussis.
 

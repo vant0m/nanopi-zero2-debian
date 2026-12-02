@@ -16,7 +16,9 @@
 #   SHA256SUMS
 #
 # Environment: BUILD_DIR (default build/), OUT_DIR (default out/), JOBS,
-# CROSS_COMPILE (default aarch64-linux-gnu- on hosts other than arm64).
+# CROSS_COMPILE (default aarch64-linux-gnu- on hosts other than arm64),
+# CCACHE (e.g. "ccache": compile through it, so unchanged files are not
+# compiled again).
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
@@ -53,7 +55,12 @@ export KBUILD_BUILD_HOST=build
 # stops the kernel adding "+" because our patches make the git tree dirty.
 export LOCALVERSION=
 
-kmake() { make -C "$SRC" O="$OBJ" -s "$@"; }
+make_args=()
+if [[ -n ${CCACHE:-} ]]; then
+	need_tools "$CCACHE"
+	make_args+=("CC=$CCACHE ${CROSS_COMPILE}gcc")
+fi
+kmake() { make -C "$SRC" O="$OBJ" -s "${make_args[@]}" "$@"; }
 
 # Configuration: defconfig, other SoC platforms off, then our fragment.
 log "Configuring Linux $LINUX_VERSION"

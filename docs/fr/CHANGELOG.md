@@ -59,14 +59,29 @@ Les changements notables du projet sont consignés ici. Le format suit
 - `nanopi-report`, dans l'image : rassemble les résultats du test sur la
   carte dans un fichier.
 - `lib/common.sh` : fonctions communes aux scripts de build.
-- GitHub Actions (jalon J4) : `build.yml` compile et teste tout sur une
-  machine arm64 native à chaque push et pull request ; `release.yml` publie
-  une GitHub Release avec l'image et les paquets du noyau sur un tag `v*`,
-  avec ses notes tirées du CHANGELOG (`scripts/release-notes.sh`).
+- GitHub Actions (jalon J4) : `build.yml` compile et teste tout sur des
+  machines arm64 natives, à chaque push sur n'importe quelle branche et à
+  chaque pull request, en trois jobs (U-Boot et noyau en parallèle, puis
+  l'image), avec un ccache du noyau conservé entre les passages et un résumé
+  des fichiers ; `release.yml` publie une GitHub Release avec l'image et les
+  paquets du noyau sur un tag `v*`, avec ses notes tirées du CHANGELOG
+  (`scripts/release-notes.sh`).
+- Lint : actionlint sur les workflows et `scripts/check-links.py` sur la
+  documentation, en plus de ShellCheck.
+- Dependabot pour les GitHub Actions, épinglées sur un commit.
+- Le logo redessiné suit la vraie carte.
+- `kernel/build.sh` : `CCACHE=ccache` compile à travers ccache. Les tests
+  QEMU utilisent KVM quand la machine est arm64 et le permet.
 
 ### Modifié
 
 - L'adaptateur série devient optionnel : les cartes n'ont pas de connecteur
   UART de debug.
+
+### Corrigé
+
+- CI : `actions/checkout` 4 ne pouvait pas récupérer ce dépôt, dont les
+  identifiants d'objets sont en SHA-256 ; les workflows utilisent la
+  version 7.
 
 [Non publié]: https://github.com/vant0m/nanopi-zero2-debian/commits/main

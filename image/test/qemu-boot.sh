@@ -5,7 +5,8 @@
 #
 # QEMU cannot run the board's U-Boot, so this starts the image's own kernel
 # and initramfs (from /boot) on QEMU's "virt" machine with a Cortex-A53, the
-# image as its disk, 512 MiB larger than the image. It checks that:
+# image as its disk, 512 MiB larger than the image (KVM instead when the host
+# is arm64 and allows it). It checks that:
 #   - the root file system is found by its label and mounted,
 #   - the first-boot service grows it and creates the SSH host keys,
 #   - systemd reaches the login prompt,
@@ -40,7 +41,7 @@ log "Preparing $(basename "$IMAGE")"
 xz -dc "$IMAGE" >"$work/disk.img"
 truncate -s +512M "$work/disk.img"
 # Kernel and initramfs, read from partition 1 without mounting it.
-start=$(sfdisk -J "$work/disk.img" | python3 -c 'import json,sys; print(json.load(sys.stdin)["partitiontable"]["partitions"][0]["start"])')
+start=$(sfdisk -J "$work/disk.img" 2>/dev/null | python3 -c 'import json,sys; print(json.load(sys.stdin)["partitiontable"]["partitions"][0]["start"])')
 dd if="$work/disk.img" of="$work/part.ext4" bs=512 skip="$start" status=none
 vmlinuz=$(debugfs -R 'ls -p /boot' "$work/part.ext4" 2>/dev/null | tr '/' '\n' | grep -m1 '^vmlinuz-')
 initrd=$(debugfs -R 'ls -p /boot' "$work/part.ext4" 2>/dev/null | tr '/' '\n' | grep -m1 '^initrd.img-')
@@ -49,8 +50,9 @@ debugfs -R "dump /boot/$vmlinuz $work/vmlinuz" "$work/part.ext4" >/dev/null 2>&1
 debugfs -R "dump /boot/$initrd $work/initrd" "$work/part.ext4" >/dev/null 2>&1
 rm -f "$work/part.ext4"
 
-log "Booting $vmlinuz in QEMU (Cortex-A53, emulated: a few minutes)"
-qemu-system-aarch64 -M virt -cpu cortex-a53 -smp 4 -m 2048 -nographic -no-reboot \
+read -ra accel <<<"$(qemu_accel)"
+log "Booting $vmlinuz in QEMU (${accel[*]}; emulated, it takes a few minutes)"
+qemu-system-aarch64 -M virt "${accel[@]}" -smp 4 -m 2048 -nographic -no-reboot \
 	-kernel "$work/vmlinuz" -initrd "$work/initrd" \
 	-append "root=LABEL=rootfs rootwait console=ttyAMA0 panic=-1" \
 	-drive if=none,file="$work/disk.img",format=raw,id=disk -device virtio-blk-device,drive=disk \

@@ -70,12 +70,13 @@ if [[ -n $dtb_pkg ]]; then
 	check_dt / model "FriendlyElec NanoPi Zero2" "model"
 fi
 
-log "Boot in QEMU (Cortex-A53)"
+read -ra accel <<<"$(qemu_accel)"
+log "Boot in QEMU (${accel[*]})"
 "${CROSS_COMPILE}gcc" -static -Os -o "$work/init" "$ROOT/kernel/test/init.c"
 mkdir -p "$work/initramfs/proc" "$work/initramfs/sys" "$work/initramfs/dev"
 cp "$work/init" "$work/initramfs/init"
 (cd "$work/initramfs" && find . | cpio -o -H newc --quiet | gzip -9) >"$work/initrd.gz"
-timeout 180 qemu-system-aarch64 -M virt -cpu cortex-a53 -smp 2 -m 1024 \
+timeout 180 qemu-system-aarch64 -M virt "${accel[@]}" -smp 2 -m 1024 \
 	-nographic -no-reboot -nic none -kernel "$kernel" -initrd "$work/initrd.gz" \
 	-append "console=ttyAMA0 panic=-1 rdinit=/init" >"$work/qemu.log" 2>&1 || true
 grep -a '^SMOKE' "$work/qemu.log" | sed 's/^/       /' || true

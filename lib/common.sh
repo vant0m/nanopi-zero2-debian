@@ -71,3 +71,12 @@ reset_and_patch() {
 	done
 	shopt -u nullglob
 }
+
+# Use KVM when the host is arm64 and allows it, otherwise emulate a Cortex-A53.
+qemu_accel() {
+	if [[ $(uname -m) == aarch64 && -w /dev/kvm ]]; then
+		echo "-accel kvm -cpu host"
+	else
+		echo "-accel tcg -cpu cortex-a53"
+	fi
+}

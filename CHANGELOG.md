@@ -56,12 +56,25 @@ All notable changes to this project are documented here. The format follows
   file.
 - `lib/common.sh`: helpers shared by the build scripts.
 - GitHub Actions (milestone J4): `build.yml` builds and tests everything on
-  a native arm64 runner for every push and pull request; `release.yml`
+  native arm64 runners, for every push to any branch and every pull request,
+  in three jobs (U-Boot and kernel in parallel, then the image), with a
+  kernel ccache kept between runs and a summary of the files; `release.yml`
   publishes a GitHub Release with the image and the kernel packages on a
   `v*` tag, with its notes from this file (`scripts/release-notes.sh`).
+- Lint: actionlint on the workflows and `scripts/check-links.py` on the
+  documentation, besides ShellCheck.
+- Dependabot for the GitHub Actions, which are pinned to a commit.
+- The redrawn logo follows the real board.
+- `kernel/build.sh`: `CCACHE=ccache` compiles through ccache. The QEMU tests
+  use KVM when the host is arm64 and allows it.
 
 ### Changed
 
 - The serial adapter is optional: the boards have no debug UART header.
+
+### Fixed
+
+- CI: `actions/checkout` 4 could not check out this repository, whose
+  object IDs are SHA-256; the workflows use version 7.
 
 [Unreleased]: https://github.com/vant0m/nanopi-zero2-debian/commits/main

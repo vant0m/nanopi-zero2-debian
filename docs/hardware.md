@@ -65,9 +65,10 @@ See [ADR 0003](adr/0003-rockchip-binaries-for-ddr-init-and-bl31.md).
 
 ## Not known yet
 
-- The debug UART: the boards in hand have no header for it. Spec summaries
-  mention an 8-pin debug connector; whether it is fitted, and where, is not
-  known. Until then, tests run without a console
+- The debug UART: photos of the board show a 2 × 4 pin header marked
+  `CON28`, next to the USB-C port, which matches the "8-pin debug UART" of
+  spec summaries; its pinout is not known here. The boards in hand were
+  reported without debug pins, so tests run without a console
   ([bring-up.md](bring-up.md)).
 - Which the BootROM tries first, eMMC or microSD (the J1 test tells).
 - Whether the M.2 slot carries USB, for the RTL8822CE's Bluetooth.

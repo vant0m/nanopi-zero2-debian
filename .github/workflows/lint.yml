@@ -1,22 +1,54 @@
 name: Lint
 
 # One check per workflow, so the README shows one status badge for each.
+# Actions are pinned to a commit; Dependabot proposes updates
+# (.github/dependabot.yml). checkout >= 6.0.3 is needed: this repository uses
+# SHA-256 object IDs.
 on:
   push:
-    branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: lint-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   shellcheck:
+    name: ShellCheck
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: ShellCheck
         run: |
           shellcheck --version
-          shellcheck versions.env
+          shellcheck versions.env rootfs/overlay/usr/local/sbin/*
           find . -name '*.sh' -not -path './.git/*' -not -path './build/*' -print0 | xargs -0 -r shellcheck -x
-          shellcheck rootfs/overlay/usr/local/sbin/*
+
+  workflows:
+    name: Workflows (actionlint)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: actionlint
+        run: docker run --rm -v "$PWD:/repo" --workdir /repo rhysd/actionlint:1.7.12 -color
+
+  docs:
+    name: Documentation links
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Relative links and images
+        run: python3 -I scripts/check-links.py

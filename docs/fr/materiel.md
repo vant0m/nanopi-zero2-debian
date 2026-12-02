@@ -67,10 +67,11 @@ Voir l'[ADR 0003](../adr/0003-rockchip-binaries-for-ddr-init-and-bl31.md)
 
 ## Encore inconnu
 
-- L'UART de debug : les cartes du projet n'ont pas de connecteur pour lui.
-  Des fiches techniques mentionnent un connecteur de debug à 8 broches ; on
-  ne sait pas s'il est monté, ni où. En attendant, les tests se font sans
-  console ([mise-au-point.md](mise-au-point.md)).
+- L'UART de debug : les photos de la carte montrent un connecteur 2 × 4
+  broches marqué `CON28`, à côté du port USB-C, qui correspond au « debug
+  UART 8 broches » des fiches techniques ; son brochage n'est pas connu ici.
+  Les cartes du projet ont été signalées sans broches de debug : les tests
+  se font donc sans console ([mise-au-point.md](mise-au-point.md)).
 - Ce que le BootROM essaie en premier, l'eMMC ou la microSD (le test J1 le
   dira).
 - Si le port M.2 câble l'USB, pour le Bluetooth de la RTL8822CE.
