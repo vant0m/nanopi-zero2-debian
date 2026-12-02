@@ -60,6 +60,31 @@ une réponse `Tested-by:` sur ce fil, avec la carte et la version du noyau,
 plutôt qu'une deuxième série ; 0004 peut partir seul aux mêmes destinataires
 plus Ulf Hansson (`get_maintainer.pl` liste les mainteneurs pmdomain).
 
+### Deux correctifs candidats, comparés sur la carte
+
+Le fil amont ([linux-rockchip, avril 2026][thread]) propose deux façons
+d'éviter le plantage, toutes deux avec « ignorer les domaines qui doivent
+attendre » (notre 0003) :
+
+| Image | Patch 0002                                              | Proposé par     |
+| ----- | ------------------------------------------------------- | --------------- |
+| A     | `rockchip_pd_power()` laisse tranquilles les domaines « repos seulement » | Daniel Bozeman |
+| B     | `GENPD_FLAG_NO_STAY_ON` seulement sur les domaines avec interrupteur ou bit d'état, ce qui annule le changement de comportement du commit `2bc12a8199a0` | Jonas Karlman |
+
+A se construit depuis `kernel/patches/` ; B remplace par
+`kernel/patches-alt/no-stay-on/` :
+
+```sh
+mkdir -p out-b && cp -r out/u-boot out-b/
+KERNEL_PATCHES_ALT=kernel/patches-alt/no-stay-on OUT_DIR=out-b ./kernel/build.sh
+OUT_DIR=out-b ./rootfs/build.sh && sudo OUT_DIR=out-b ./image/mk-image.sh
+```
+
+Celle qui démarre (ou les deux) va dans le rapport sur le fil : la carte, la
+version du noyau, le plantage sans correctif, et le résultat de chacune.
+
+[thread]: https://ratatoskr.run/linux-rockchip/2026/04/3492434/t
+
 **Après l'envoi :** passer le `Upstream-Status:` du patch à
 `Submitted <lien vers le fil sur lore.kernel.org>` ; une fois intégré, à
 `Backport <commit>`, puis le supprimer quand `LINUX_VERSION` le contient.

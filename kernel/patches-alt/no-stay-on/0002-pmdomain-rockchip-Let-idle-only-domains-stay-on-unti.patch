@@ -1,0 +1,38 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 20:59:16 +0000
+Subject: [PATCH] pmdomain: rockchip: Let idle-only domains stay on until
+ sync_state
+
+Alternative to "Do not idle domains without a power switch", for
+comparison on the NanoPi Zero2. Jonas Karlman traced the RK3528 crash to
+commit 2bc12a8199a0 ("pmdomain: rockchip: Fix regulator dependency with
+GENPD_FLAG_NO_STAY_ON"): since then, genpd powers off unused domains
+without waiting, which idles PD_RKVENC, PD_VO and PD_VPU at boot and
+makes the next PMU read fault. He proposed on linux-rockchip (April
+2026) to set GENPD_FLAG_NO_STAY_ON only on domains that have a power
+switch or a status bit; Daniel Bozeman reported that it boots when
+combined with skipping domains that defer (our 0003).
+
+This is that diff, applied to Linux 7.3.7.
+
+Upstream-Status: Pending
+---
+ drivers/pmdomain/rockchip/pm-domains.c | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/pmdomain/rockchip/pm-domains.c b/drivers/pmdomain/rockchip/pm-domains.c
+index e193f978d..0490c7564 100644
+--- a/drivers/pmdomain/rockchip/pm-domains.c
++++ b/drivers/pmdomain/rockchip/pm-domains.c
+@@ -918,7 +918,9 @@ static int rockchip_pm_add_one_domain(struct rockchip_pmu *pmu,
+ 	pd->genpd.power_on = rockchip_pd_power_on;
+ 	pd->genpd.attach_dev = rockchip_pd_attach_dev;
+ 	pd->genpd.detach_dev = rockchip_pd_detach_dev;
+-	pd->genpd.flags = GENPD_FLAG_PM_CLK | GENPD_FLAG_NO_STAY_ON;
++	pd->genpd.flags = GENPD_FLAG_PM_CLK;
++	if (pd->info->pwr_mask || pd->info->status_mask)
++		pd->genpd.flags |= GENPD_FLAG_NO_STAY_ON;
+ 	if (pd_info->active_wakeup)
+ 		pd->genpd.flags |= GENPD_FLAG_ACTIVE_WAKEUP;
+ 	pm_genpd_init(&pd->genpd, NULL,

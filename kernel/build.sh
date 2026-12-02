@@ -18,7 +18,9 @@
 # Environment: BUILD_DIR (default build/), OUT_DIR (default out/), JOBS,
 # CROSS_COMPILE (default aarch64-linux-gnu- on hosts other than arm64),
 # CCACHE (e.g. "ccache": compile through it, so unchanged files are not
-# compiled again).
+# compiled again), KERNEL_PATCHES_ALT (a directory whose patches replace the
+# ones of kernel/patches/ with the same number, to compare fixes; e.g.
+# kernel/patches-alt/no-stay-on).
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
@@ -43,7 +45,20 @@ mkdir -p "$BUILD" "$OUT"
 
 # Sources
 fetch "$SRC" "$LINUX_GIT" "refs/tags/v$LINUX_VERSION" "$LINUX_COMMIT"
-reset_and_patch "$SRC" "$ROOT/kernel/patches"
+patches=$BUILD/patches
+rm -rf "$patches"
+mkdir -p "$patches"
+cp "$ROOT"/kernel/patches/*.patch "$patches/"
+if [[ -n ${KERNEL_PATCHES_ALT:-} ]]; then
+	[[ -d $KERNEL_PATCHES_ALT ]] || die "KERNEL_PATCHES_ALT: no such directory: $KERNEL_PATCHES_ALT"
+	for alt in "$KERNEL_PATCHES_ALT"/*.patch; do
+		number=$(basename "$alt" | cut -d- -f1)
+		rm -f "$patches/$number"-*.patch
+		cp "$alt" "$patches/"
+		log "Using $(basename "$alt") instead of patch $number"
+	done
+fi
+reset_and_patch "$SRC" "$patches"
 
 # Repeatable builds: the date is the release's, the user and host are fixed.
 SOURCE_DATE_EPOCH=$(git -C "$SRC" log -1 --format=%ct)

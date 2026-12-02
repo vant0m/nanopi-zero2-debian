@@ -1,5 +1,6 @@
 # Build outputs and downloads (J1 onwards)
 /out/
+/out-*/
 /build/
 /downloads/
 /cache/

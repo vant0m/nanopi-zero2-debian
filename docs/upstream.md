@@ -57,6 +57,30 @@ reply on that thread, with the board and kernel version, rather than a
 second series; 0004 can go as a patch of its own to the same recipients
 plus Ulf Hansson (`get_maintainer.pl` lists the pmdomain maintainers).
 
+### Two candidate fixes, compared on the board
+
+The upstream thread ([linux-rockchip, April 2026][thread]) has two ways to
+stop the crash, both needing "skip domains that defer" (our 0003):
+
+| Image | Patch 0002                                              | Proposed by     |
+| ----- | ------------------------------------------------------- | --------------- |
+| A     | `rockchip_pd_power()` leaves idle-only domains alone    | Daniel Bozeman  |
+| B     | `GENPD_FLAG_NO_STAY_ON` only on domains with a power switch or status bit, undoing the behaviour change of commit `2bc12a8199a0` | Jonas Karlman |
+
+A is built from `kernel/patches/`; B swaps in
+`kernel/patches-alt/no-stay-on/`:
+
+```sh
+mkdir -p out-b && cp -r out/u-boot out-b/
+KERNEL_PATCHES_ALT=kernel/patches-alt/no-stay-on OUT_DIR=out-b ./kernel/build.sh
+OUT_DIR=out-b ./rootfs/build.sh && sudo OUT_DIR=out-b ./image/mk-image.sh
+```
+
+Whichever boots (or both) goes into the report on the thread: the board,
+the kernel version, the crash without the fix, and the result of each.
+
+[thread]: https://ratatoskr.run/linux-rockchip/2026/04/3492434/t
+
 **After sending:** set the patch's `Upstream-Status:` to
 `Submitted <link to the lore.kernel.org thread>`; once merged, to
 `Backport <commit>`, and drop it when `LINUX_VERSION` contains it.

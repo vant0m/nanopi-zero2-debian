@@ -75,6 +75,10 @@ Les changements notables du projet sont consignés ici. Le format suit
 - `kernel/test/dtbs-check.sh`, lancé aussi par la CI : le device tree de la
   carte confronté aux bindings du noyau.
 - [amont.md](amont.md) : comment envoyer le patch PCIe en amont.
+- `KERNEL_PATCHES_ALT` pour `kernel/build.sh` : construire avec les patches
+  d'un autre répertoire à la place de ceux de même numéro, pour comparer des
+  correctifs ; `kernel/patches-alt/no-stay-on/` contient l'autre correctif
+  des domaines d'alimentation, proposé en amont par le mainteneur du RK3528.
 - `image/mk-diag-image.sh` : une image de diagnostic pour une carte qui ne
   démarre pas, sans console série. Chaque démarrage lance la variante
   suivante du noyau sur quatre ; U-Boot note jusqu'où il est allé et, après

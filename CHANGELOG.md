@@ -70,6 +70,10 @@ All notable changes to this project are documented here. The format follows
 - `kernel/test/dtbs-check.sh`, also run by the CI: the board's device tree
   against the kernel's DT bindings.
 - [docs/upstream.md](docs/upstream.md): how to send the PCIe patch upstream.
+- `KERNEL_PATCHES_ALT` for `kernel/build.sh`: build with patches of another
+  directory in place of the same-numbered ones, to compare fixes;
+  `kernel/patches-alt/no-stay-on/` holds the alternative power-domain fix
+  proposed upstream by the RK3528 maintainer.
 - `image/mk-diag-image.sh`: a diagnostic image for a board that does not
   boot without a serial console. Each boot starts the next of four kernel
   variants; U-Boot records how far it got, and after a reset copies the
