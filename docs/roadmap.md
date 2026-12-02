@@ -57,7 +57,12 @@ console, sees the microSD, the eMMC (`mmc list`) and the Ethernet link.
 - [x] Diagnostic image ([bring-up.md](bring-up.md#the-diagnostic-image)):
   four variants, logs written to the card. Its U-Boot script was checked in
   U-Boot's sandbox, its Linux side in QEMU.
-- [ ] Diagnostic run on the board, then the fix.
+- [x] Diagnostic run on the board: the kernel log, copied from RAM after a
+  reset, shows the crash in the Rockchip power-domain driver (idling domains
+  that have no power switch). A known upstream bug on this board, with a
+  fix proposed in March 2026 and not merged yet: patches `0002`–`0004`
+  (packages `7.3.7-3`).
+- [ ] The fixed image tested on the board.
 - [x] `kernel/test/smoke.sh`: package contents, device tree, boot to
   userspace in QEMU on a Cortex-A53.
 - [ ] Tested on a board, with the J3 image.

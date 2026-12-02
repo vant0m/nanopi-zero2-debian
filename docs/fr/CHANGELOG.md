@@ -89,6 +89,13 @@ Les changements notables du projet sont consignés ici. Le format suit
 
 ### Corrigé
 
+- Le noyau mourait au démarrage sur la carte, dans le pilote des domaines
+  d'alimentation Rockchip : genpd mettait au repos des domaines du RK3528
+  sans interrupteur, et l'accès suivant au PMU échouait. Trouvé grâce à la
+  capture du log de l'image de diagnostic. `kernel/patches/0002`–`0004` : ces
+  domaines ne sont plus mis au repos, un domaine qui doit attendre ne fait
+  plus démonter les autres, et une horloge jamais obtenue n'est plus rendue.
+  Paquets du noyau `7.3.7-3`.
 - La première image ne démarrait pas sur la carte : le noyau s'arrêtait
   avant le pilote des LEDs. Retrait de la zone ramoops que le device tree
   réservait à 0x110000, dans la mémoire que U-Boot garde pour BL31, la cause

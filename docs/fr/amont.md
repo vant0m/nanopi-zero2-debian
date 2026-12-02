@@ -49,6 +49,17 @@ de Linux 7.3, d'après `get_maintainer.pl` : Heiko Stübner (Rockchip), Rob
 Herring, Krzysztof Kozlowski et Conor Dooley (device tree), et les listes
 ci-dessus.
 
+## Patches 0002–0004 : domaines d'alimentation Rockchip
+
+**État :** `Pending`. 0002 et 0003 suivent le correctif proposé sur
+linux-rockchip en mars 2026 pour le même plantage de la NanoPi Zero2 (série
+« pmdomain/rockchip: skip QoS ... », deux patches, pas intégrée à la date de
+Linux 7.4-rc5) ; 0004 corrige l'avertissement `clk_put` vu dans le même log.
+Une fois l'image corrigée démarrée sur la carte, le plus utile en amont est
+une réponse `Tested-by:` sur ce fil, avec la carte et la version du noyau,
+plutôt qu'une deuxième série ; 0004 peut partir seul aux mêmes destinataires
+plus Ulf Hansson (`get_maintainer.pl` liste les mainteneurs pmdomain).
+
 **Après l'envoi :** passer le `Upstream-Status:` du patch à
 `Submitted <lien vers le fil sur lore.kernel.org>` ; une fois intégré, à
 `Backport <commit>`, puis le supprimer quand `LINUX_VERSION` le contient.

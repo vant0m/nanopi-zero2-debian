@@ -83,6 +83,12 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- The kernel died at boot on the board, in the Rockchip power-domain
+  driver: genpd idled RK3528 domains that have no power switch, and the
+  next PMU access faulted. Found with the diagnostic image's log capture.
+  `kernel/patches/0002`–`0004`: such domains are no longer idled, a domain
+  that must wait no longer tears the others down, and a clock that was never
+  got is no longer put. Kernel packages `7.3.7-3`.
 - The first image did not boot on the board: the kernel stopped before the
   LED driver. Removed the ramoops region the device tree reserved at
   0x110000, inside the memory U-Boot keeps for BL31, the most likely cause;

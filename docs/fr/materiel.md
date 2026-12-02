@@ -61,6 +61,7 @@ l'UART de debug.
 | 2026-12-02 | Image de test J1 (U-Boot)    | ✅ démarre depuis la microSD ; microSD vue ; USB démarré ; l'Ethernet obtient une adresse DHCP. Pas d'eMMC, pas de clé USB |
 | 2026-12-02 | Image, noyau `7.3.7-1`       | ❌ le noyau s'est arrêté avant le pilote des LEDs (LED rouge fixe, pas de réseau) |
 | 2026-12-02 | Image, noyau `7.3.7-2` (sans ramoops) | ❌ pareil |
+| 2026-12-02 | Image de diagnostic, log du noyau capturé après RESET | 🔎 le noyau va loin (4 CPU, PSCI, mémoire, SCMI) et meurt dans le pilote des domaines d'alimentation Rockchip : mettre au repos PD_RKVENC/VO/VPU, qui n'ont pas d'interrupteur, fait échouer la lecture suivante du PMU (`synchronous external abort` dans `rockchip_pmu_set_idle_request`). Pareil avec toutes les variantes. Corrigé par `kernel/patches/0002`–`0004` (paquets `7.3.7-3`), à tester |
 | 2026-12-02 | Image de diagnostic, premier jeu de variantes | ❌ U-Boot a chargé noyau, initramfs et device tree et lancé le noyau dans les quatre (`diag_stage=booti`) ; aucune n'a atteint l'initramfs : ni notre patch du device tree, ni le gadget USB, la fréquence CPU, les horloges ou les domaines d'alimentation |
 
 ## Chargeur d'amorçage

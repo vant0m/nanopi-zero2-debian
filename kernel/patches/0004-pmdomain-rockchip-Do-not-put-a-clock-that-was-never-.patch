@@ -1,0 +1,35 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 20:46:55 +0000
+Subject: [PATCH 4/4] pmdomain: rockchip: Do not put a clock that was never got
+
+When of_clk_get() fails for a domain's clock, the error pointer stays in
+pd->clks[] and the error path's clk_bulk_put() passes it to clk_put(),
+which warns:
+
+  WARNING: drivers/clk/clk.c:4850 at __clk_put+0x11c/0x150
+   clk_put+0x10/0x1c
+   clk_bulk_put+0x3c/0x5c
+   rockchip_pm_domain_probe+0xfc/0x2e0
+
+Seen on the NanoPi Zero2, whose PD_GPU clock is often not ready at the
+first probe. Clear the entry before taking the error path.
+
+Upstream-Status: Pending
+---
+ drivers/pmdomain/rockchip/pm-domains.c | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/drivers/pmdomain/rockchip/pm-domains.c b/drivers/pmdomain/rockchip/pm-domains.c
+index 2ff1429d6..c76289083 100644
+--- a/drivers/pmdomain/rockchip/pm-domains.c
++++ b/drivers/pmdomain/rockchip/pm-domains.c
+@@ -860,6 +860,8 @@ static int rockchip_pm_add_one_domain(struct rockchip_pmu *pmu,
+ 		pd->clks[i].clk = of_clk_get(node, i);
+ 		if (IS_ERR(pd->clks[i].clk)) {
+ 			error = PTR_ERR(pd->clks[i].clk);
++			/* Not a clock: clk_bulk_put() must not put it. */
++			pd->clks[i].clk = NULL;
+ 			dev_err(pmu->dev,
+ 				"%pOFn: failed to get clk at index %d: %d\n",
+ 				node, i, error);

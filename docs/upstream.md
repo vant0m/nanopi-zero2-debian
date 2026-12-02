@@ -46,6 +46,17 @@ git send-email --to=heiko@sntech.de \
 7.3, from `get_maintainer.pl`: Heiko Stübner (Rockchip), Rob Herring,
 Krzysztof Kozlowski and Conor Dooley (device tree), and the lists above.
 
+## Patches 0002–0004: Rockchip power domains
+
+**Status:** `Pending`. 0002 and 0003 follow the fix proposed on
+linux-rockchip in March 2026 for the same NanoPi Zero2 crash (series
+"pmdomain/rockchip: skip QoS ...", two patches, not merged as of Linux
+7.4-rc5); 0004 fixes the `clk_put` warning seen in the same log. Once the
+fixed image boots on the board, the useful thing upstream is a `Tested-by:`
+reply on that thread, with the board and kernel version, rather than a
+second series; 0004 can go as a patch of its own to the same recipients
+plus Ulf Hansson (`get_maintainer.pl` lists the pmdomain maintainers).
+
 **After sending:** set the patch's `Upstream-Status:` to
 `Submitted <link to the lore.kernel.org thread>`; once merged, to
 `Backport <commit>`, and drop it when `LINUX_VERSION` contains it.

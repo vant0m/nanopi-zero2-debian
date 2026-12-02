@@ -59,7 +59,12 @@ console série, et voit la microSD, l'eMMC (`mmc list`) et le lien Ethernet.
 - [x] Image de diagnostic ([mise-au-point.md](mise-au-point.md#limage-de-diagnostic)) :
   quatre variantes, journaux écrits sur la carte. Son script U-Boot a été
   vérifié dans le simulateur d'U-Boot, sa partie Linux dans QEMU.
-- [ ] Passage du diagnostic sur la carte, puis la correction.
+- [x] Passage du diagnostic sur la carte : le log du noyau, copié depuis la
+  RAM après un reset, montre le plantage dans le pilote des domaines
+  d'alimentation Rockchip (mise au repos de domaines sans interrupteur). Un
+  bogue amont connu sur cette carte, avec un correctif proposé en mars 2026
+  et pas encore intégré : patches `0002`–`0004` (paquets `7.3.7-3`).
+- [ ] L'image corrigée testée sur la carte.
 - [x] `kernel/test/smoke.sh` : contenu des paquets, device tree, démarrage
   jusqu'à l'espace utilisateur dans QEMU sur un Cortex-A53.
 - [ ] Testé sur une carte, avec l'image de J3.
