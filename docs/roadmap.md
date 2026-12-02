@@ -14,11 +14,15 @@ the repository for J0 and J4.
 - [x] Lint workflow (ShellCheck)
 - [x] Repository created on GitHub, first push
 
-## J1 — U-Boot
+## J1 — U-Boot 🚧
 
-- `u-boot/build.sh`: fetches U-Boot `v2026.10` and the two rkbin blobs at
-  `RKBIN_COMMIT`, checks their SHA-256, builds `nanopi-zero2-rk3528_defconfig`.
-- Writes `u-boot-rockchip.bin` at sector 64 of a microSD card.
+- [x] `u-boot/build.sh`: fetches U-Boot `v2026.10` (checked against
+  `UBOOT_COMMIT`) and the two rkbin blobs at `RKBIN_COMMIT` (checked by
+  SHA-256), builds `nanopi-zero2-rk3528_defconfig`. Repeatable: two builds
+  give the same SHA-256.
+- [x] `out/u-boot/u-boot-sd.img.xz`: microSD test image, U-Boot at sector 64.
+- [x] Test procedure: [bring-up.md](bring-up.md)
+- [ ] Tested on a board
 
 **Done when** the board prints the U-Boot banner and prompt on the serial
 console, sees the microSD, the eMMC (`mmc list`) and the Ethernet link.

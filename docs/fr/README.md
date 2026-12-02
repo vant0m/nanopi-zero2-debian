@@ -22,9 +22,9 @@ _Debian 13 sur un noyau Linux 7.3 officiel pour la NanoPi Zero2 de FriendlyElec 
 </div>
 
 > [!WARNING]
-> **En chantier : jalon J0.** Le dépôt contient le plan, les décisions et
-> l'inventaire du matériel ; il n'y a encore rien à flasher. Voir la
-> [feuille de route](feuille-de-route.md).
+> **En chantier : jalon J1.** U-Boot compile et attend son premier test sur
+> une carte ([mise au point](mise-au-point.md)) ; il n'y a pas encore de
+> système à flasher. Voir la [feuille de route](feuille-de-route.md).
 
 <details>
 <summary><kbd>Sommaire</kbd></summary>
@@ -174,13 +174,14 @@ xzcat nanopi-zero2-debian13-linux7.3.7-AAAAMMJJ.img.xz | sudo dd of=/dev/sdX bs=
 
 ### <a name="compiler"></a>Compiler depuis les sources
 
-_Les scripts de build arrivent avec les jalons J1 (U-Boot), J2 (noyau) et J3
-(système de fichiers et image)._ Voir la [feuille de route](feuille-de-route.md).
-
 ```sh
 git clone https://github.com/vant0m/nanopi-zero2-debian.git
 cd nanopi-zero2-debian
+./u-boot/build.sh     # → out/u-boot/ : u-boot-rockchip.bin, u-boot-sd.img.xz
 ```
+
+Viennent ensuite le noyau (J2), puis le système de fichiers et l'image (J3).
+Pour tester U-Boot sur une carte : [mise-au-point.md](mise-au-point.md).
 
 ### <a name="versions-figees"></a>Versions figées
 
@@ -191,10 +192,14 @@ cd nanopi-zero2-debian
 | --------------- | ---------------------------------- | --------------------------------------------- |
 | `LINUX_VERSION` | `7.3.7`                            | Version du noyau, branche stable 7.3.y        |
 | `UBOOT_VERSION` | `v2026.10`                         | Tag d'U-Boot                                  |
+| `UBOOT_COMMIT`  | `55084065…`                        | Commit sur lequel le tag doit pointer         |
 | `RKBIN_COMMIT`  | `3e288fe8…`                        | Commit de rkbin d'où viennent les deux binaires |
 | `RKBIN_BL31`    | `rk3528_bl31_v1.21.elf`            | Arm Trusted Firmware (BL31)                   |
 | `RKBIN_DDR`     | `rk3528_ddr_1056MHz_v1.14.bin`     | Initialisation de la RAM (TPL)                |
 | `DEBIAN_SUITE`  | `trixie`                           | Version de Debian du système de fichiers      |
+
+Chaque binaire rkbin a aussi son SHA-256 (`RKBIN_BL31_SHA256`,
+`RKBIN_DDR_SHA256`) ; une différence arrête le build.
 
 </details>
 
@@ -244,7 +249,7 @@ flowchart LR
 
 | Position            | Contenu                                                                          |
 | ------------------- | -------------------------------------------------------------------------------- |
-| secteur 64 (32 Kio) | `u-boot-rockchip.bin` : init RAM, U-Boot SPL, puis BL31 + U-Boot (FIT)           |
+| secteur 64 (32 Kio) | `u-boot-rockchip.bin` (9,4 Mo) : init RAM et U-Boot SPL, puis BL31 + U-Boot (FIT) à partir du secteur 16384 (8 Mio) |
 | 16 Mio              | Partition 1, ext4, étiquette `rootfs` : Debian, avec `/boot/extlinux/extlinux.conf` |
 
 </details>
@@ -252,6 +257,7 @@ flowchart LR
 - **Démarrage :** U-Boot lit `extlinux.conf`, que `u-boot-menu` réécrit à
   chaque installation ou suppression d'un paquet noyau.
 - **Plus :** [matériel](materiel.md) ·
+  [tester sur la carte](mise-au-point.md) ·
   [décisions (ADR, en anglais)](../adr/README.md) ·
   [vocabulaire (en anglais)](../../CONTEXT.md)
 
@@ -286,7 +292,7 @@ encore testé sur une carte. Détails et sources : [materiel.md](materiel.md).
 | Jalon | Objectif                                                                   | État          |
 | ----- | -------------------------------------------------------------------------- | ------------- |
 | J0    | Squelette du dépôt, décisions, inventaire du matériel                      | ✅ terminé    |
-| J1    | U-Boot démarre sur microSD jusqu'à son prompt sur la console série         | ⏳            |
+| J1    | U-Boot démarre sur microSD jusqu'à son prompt sur la console série         | 🚧 en cours   |
 | J2    | Noyau 7.3.y en `.deb`, démarrage jusqu'au login Debian, matériel de base   | ⏳            |
 | J3    | Image flashable, installation sur eMMC, premier démarrage                  | ⏳            |
 | J4    | Builds en CI et GitHub Releases                                            | ⏳            |

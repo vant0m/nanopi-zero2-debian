@@ -22,5 +22,12 @@ Les changements notables du projet sont consignés ici. Le format suit
 - `versions.env` : Linux 7.3.7, U-Boot v2026.10, BL31 v1.21 et init RAM v1.14
   de rkbin à un commit fixe, Debian 13 « trixie ».
 - Workflow de lint avec ShellCheck.
+- `u-boot/build.sh` (jalon J1) : compile U-Boot v2026.10 pour la NanoPi Zero2
+  avec l'init RAM et BL31 de rkbin, après avoir vérifié le commit du tag
+  U-Boot et le SHA-256 des binaires (`UBOOT_COMMIT`, `RKBIN_*_SHA256` dans
+  `versions.env`). Produit `u-boot-rockchip.bin` et une image de test de
+  16 Mio pour microSD ; deux builds donnent les mêmes octets.
+- [mise-au-point.md](mise-au-point.md) : console série et test d'U-Boot sur
+  la carte.
 
 [Non publié]: https://github.com/vant0m/nanopi-zero2-debian/commits/main

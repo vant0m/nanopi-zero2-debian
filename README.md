@@ -22,9 +22,9 @@ _Debian 13 on a mainline Linux 7.3 kernel for the FriendlyElec NanoPi Zero2 (RK3
 </div>
 
 > [!WARNING]
-> **Work in progress — milestone J0.** The repository holds the plan, the
-> decisions and the hardware survey; there is nothing to flash yet. Follow
-> the [roadmap](docs/roadmap.md).
+> **Work in progress — milestone J1.** U-Boot builds and waits for its first
+> test on a board ([bring-up](docs/bring-up.md)); there is no system to flash
+> yet. Follow the [roadmap](docs/roadmap.md).
 
 <details>
 <summary><kbd>Table of contents</kbd></summary>
@@ -171,13 +171,14 @@ xzcat nanopi-zero2-debian13-linux7.3.7-YYYYMMDD.img.xz | sudo dd of=/dev/sdX bs=
 
 ### <a name="build-from-source"></a>Build from source
 
-_The build scripts arrive with milestones J1 (U-Boot), J2 (kernel) and J3
-(root filesystem and image)._ See the [roadmap](docs/roadmap.md).
-
 ```sh
 git clone https://github.com/vant0m/nanopi-zero2-debian.git
 cd nanopi-zero2-debian
+./u-boot/build.sh     # → out/u-boot/: u-boot-rockchip.bin, u-boot-sd.img.xz
 ```
+
+The kernel (J2), then the root filesystem and the image (J3) come next. To
+test U-Boot on a board: [docs/bring-up.md](docs/bring-up.md).
 
 ### <a name="pinned-versions"></a>Pinned versions
 
@@ -188,10 +189,14 @@ cd nanopi-zero2-debian
 | --------------- | ---------------------------------- | ------------------------------------------ |
 | `LINUX_VERSION` | `7.3.7`                            | Kernel release from the 7.3.y stable branch |
 | `UBOOT_VERSION` | `v2026.10`                         | U-Boot tag                                 |
+| `UBOOT_COMMIT`  | `55084065…`                        | Commit the tag must point to               |
 | `RKBIN_COMMIT`  | `3e288fe8…`                        | rkbin commit the two blobs come from       |
 | `RKBIN_BL31`    | `rk3528_bl31_v1.21.elf`            | Arm Trusted Firmware (BL31)                |
 | `RKBIN_DDR`     | `rk3528_ddr_1056MHz_v1.14.bin`     | DDR init (TPL)                             |
 | `DEBIAN_SUITE`  | `trixie`                           | Debian release of the root filesystem      |
+
+Each rkbin binary also has its SHA-256 (`RKBIN_BL31_SHA256`,
+`RKBIN_DDR_SHA256`); a mismatch stops the build.
 
 </details>
 
@@ -240,7 +245,7 @@ flowchart LR
 
 | Offset            | Content                                                                 |
 | ----------------- | ----------------------------------------------------------------------- |
-| sector 64 (32 KiB) | `u-boot-rockchip.bin`: DDR init, U-Boot SPL, then BL31 + U-Boot (FIT)  |
+| sector 64 (32 KiB) | `u-boot-rockchip.bin` (9.4 MB): DDR init and U-Boot SPL, then BL31 + U-Boot (FIT) from sector 16384 (8 MiB) |
 | 16 MiB            | Partition 1, ext4, label `rootfs`: Debian, with `/boot/extlinux/extlinux.conf` |
 
 </details>
@@ -248,6 +253,7 @@ flowchart LR
 - **Boot:** U-Boot reads `extlinux.conf`, which `u-boot-menu` rewrites
   every time a kernel package is installed or removed.
 - **More:** [hardware support](docs/hardware.md) ·
+  [testing on the board](docs/bring-up.md) ·
   [decisions (ADR)](docs/adr/README.md) · [vocabulary](CONTEXT.md)
 
 <div align="right">
@@ -281,7 +287,7 @@ tested on a board yet. Details and sources: [docs/hardware.md](docs/hardware.md)
 | Milestone | Goal                                                                 | Status         |
 | --------- | -------------------------------------------------------------------- | -------------- |
 | J0        | Repository skeleton, decisions, hardware survey                      | ✅ done        |
-| J1        | U-Boot boots from microSD to its prompt on the serial console        | ⏳             |
+| J1        | U-Boot boots from microSD to its prompt on the serial console        | 🚧 in progress |
 | J2        | Kernel 7.3.y as `.deb`, boots to a Debian login, core hardware works | ⏳             |
 | J3        | Flashable image, eMMC install, first-boot setup                      | ⏳             |
 | J4        | CI builds and GitHub Releases                                        | ⏳             |

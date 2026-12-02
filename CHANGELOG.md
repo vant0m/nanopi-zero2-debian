@@ -21,5 +21,12 @@ All notable changes to this project are documented here. The format follows
 - `versions.env`: Linux 7.3.7, U-Boot v2026.10, rkbin BL31 v1.21 and DDR init
   v1.14 at a fixed commit, Debian 13 "trixie".
 - Lint workflow running ShellCheck.
+- `u-boot/build.sh` (milestone J1): builds U-Boot v2026.10 for the NanoPi
+  Zero2 with the rkbin DDR init and BL31, after checking the U-Boot tag's
+  commit and the binaries' SHA-256 (`UBOOT_COMMIT`, `RKBIN_*_SHA256` in
+  `versions.env`). Produces `u-boot-rockchip.bin` and a 16 MiB microSD test
+  image; two builds give the same bytes.
+- [docs/bring-up.md](docs/bring-up.md): serial console and how to test U-Boot
+  on the board.
 
 [Unreleased]: https://github.com/vant0m/nanopi-zero2-debian/commits/main

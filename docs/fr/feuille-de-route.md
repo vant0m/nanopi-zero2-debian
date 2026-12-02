@@ -14,12 +14,16 @@ le dépôt pour J0 et J4.
 - [x] Workflow de lint (ShellCheck)
 - [x] Dépôt créé sur GitHub, premier push
 
-## J1 — U-Boot
+## J1 — U-Boot 🚧
 
-- `u-boot/build.sh` : récupère U-Boot `v2026.10` et les deux binaires rkbin
-  à `RKBIN_COMMIT`, vérifie leur SHA-256, compile
-  `nanopi-zero2-rk3528_defconfig`.
-- Écrit `u-boot-rockchip.bin` au secteur 64 d'une microSD.
+- [x] `u-boot/build.sh` : récupère U-Boot `v2026.10` (vérifié contre
+  `UBOOT_COMMIT`) et les deux binaires rkbin à `RKBIN_COMMIT` (vérifiés par
+  SHA-256), compile `nanopi-zero2-rk3528_defconfig`. Reproductible : deux
+  builds donnent le même SHA-256.
+- [x] `out/u-boot/u-boot-sd.img.xz` : image de test pour microSD, U-Boot au
+  secteur 64.
+- [x] Procédure de test : [mise-au-point.md](mise-au-point.md)
+- [ ] Testé sur une carte
 
 **Terminé quand** la carte affiche la bannière et le prompt d'U-Boot sur la
 console série, et voit la microSD, l'eMMC (`mmc list`) et le lien Ethernet.
