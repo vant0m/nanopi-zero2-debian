@@ -54,8 +54,12 @@ console série, et voit la microSD, l'eMMC (`mmc list`) et le lien Ethernet.
     gadget série USB sur le port USB-C (`ttyGS0`), netconsole, `panic=10`.
 - [x] Patch : `0001` PCIe et port M.2 (`Upstream-Status: Pending`).
 - [x] Premier test sur la carte : le noyau s'est arrêté avant le pilote des
-  LEDs. La cause probable, une zone ramoops dans la mémoire que garde BL31, a
-  été retirée (paquets `7.3.7-2`).
+  LEDs. Une zone ramoops dans la mémoire que garde BL31 a été retirée
+  (paquets `7.3.7-2`), mais le deuxième test s'est arrêté de la même façon.
+- [x] Image de diagnostic ([mise-au-point.md](mise-au-point.md#limage-de-diagnostic)) :
+  quatre variantes, journaux écrits sur la carte. Son script U-Boot a été
+  vérifié dans le simulateur d'U-Boot, sa partie Linux dans QEMU.
+- [ ] Passage du diagnostic sur la carte, puis la correction.
 - [x] `kernel/test/smoke.sh` : contenu des paquets, device tree, démarrage
   jusqu'à l'espace utilisateur dans QEMU sur un Cortex-A53.
 - [ ] Testé sur une carte, avec l'image de J3.

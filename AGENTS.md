@@ -54,6 +54,7 @@ Tests that need no board, after the matching build:
 kernel/test/smoke.sh        # packages, device tree, kernel boots in QEMU
 kernel/test/dtbs-check.sh   # the device tree against the DT bindings (pip install dtschema yamllint)
 image/test/qemu-boot.sh     # the image's Debian boots in QEMU, first boot, SSH
+image/test/qemu-diag.sh     # the diagnostic image writes its logs, then reboots
 ```
 
 Build trees go in `build/`, results in `out/`; both are ignored by git.

@@ -75,6 +75,13 @@ Les changements notables du projet sont consignés ici. Le format suit
 - `kernel/test/dtbs-check.sh`, lancé aussi par la CI : le device tree de la
   carte confronté aux bindings du noyau.
 - [amont.md](amont.md) : comment envoyer le patch PCIe en amont.
+- `image/mk-diag-image.sh` : une image de diagnostic pour une carte qui ne
+  démarre pas, sans console série. Chaque mise sous tension démarre la
+  variante suivante sur quatre (notre device tree ; l'officiel ; sans gadget
+  USB ni fréquence CPU variable ; en gardant allumés horloges et domaines
+  inutilisés) ; U-Boot note jusqu'où il est allé, l'initramfs et le système
+  écrivent leurs journaux sur une partition FAT `DIAG`.
+  `image/test/qemu-diag.sh` vérifie la partie Linux dans QEMU.
 
 ### Modifié
 

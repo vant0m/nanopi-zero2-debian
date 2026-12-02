@@ -51,9 +51,13 @@ console, sees the microSD, the eMMC (`mmc list`) and the Ethernet link.
   - **A console without a debug UART** ([ADR 0004](adr/0004-a-console-without-a-debug-uart.md)):
     USB serial gadget on the USB-C port (`ttyGS0`), netconsole, `panic=10`.
 - [x] Patch: `0001` PCIe and the M.2 slot (`Upstream-Status: Pending`).
-- [x] First board test: the kernel stopped before the LED driver. The
-  likely cause, a ramoops region inside the memory BL31 keeps, was removed
-  (packages `7.3.7-2`).
+- [x] First board test: the kernel stopped before the LED driver. A ramoops
+  region inside the memory BL31 keeps was removed (packages `7.3.7-2`), but
+  the second test stopped the same way.
+- [x] Diagnostic image ([bring-up.md](bring-up.md#the-diagnostic-image)):
+  four variants, logs written to the card. Its U-Boot script was checked in
+  U-Boot's sandbox, its Linux side in QEMU.
+- [ ] Diagnostic run on the board, then the fix.
 - [x] `kernel/test/smoke.sh`: package contents, device tree, boot to
   userspace in QEMU on a Cortex-A53.
 - [ ] Tested on a board, with the J3 image.

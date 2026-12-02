@@ -70,6 +70,13 @@ All notable changes to this project are documented here. The format follows
 - `kernel/test/dtbs-check.sh`, also run by the CI: the board's device tree
   against the kernel's DT bindings.
 - [docs/upstream.md](docs/upstream.md): how to send the PCIe patch upstream.
+- `image/mk-diag-image.sh`: a diagnostic image for a board that does not
+  boot without a serial console. Each power-on boots the next of four
+  variants (our device tree; upstream's; without the USB gadget and CPU
+  frequency scaling; keeping unused clocks and power domains on); U-Boot
+  records how far it got, the initramfs and the system write their logs to
+  a FAT partition `DIAG`. `image/test/qemu-diag.sh` checks the Linux side in
+  QEMU.
 
 ### Changed
 
