@@ -93,6 +93,9 @@ Les changements notables du projet sont consignés ici. Le format suit
 
 ### Corrigé
 
+- Un `OUT_DIR` relatif faisait échouer `rootfs/build.sh` : mmdebstrap lisait
+  le chemin du paquet noyau comme un nom de paquet. `OUT_DIR` et `BUILD_DIR`
+  sont maintenant rendus absolus.
 - Le noyau mourait au démarrage sur la carte, dans le pilote des domaines
   d'alimentation Rockchip : genpd mettait au repos des domaines du RK3528
   sans interrupteur, et l'accès suivant au PMU échouait. Trouvé grâce à la

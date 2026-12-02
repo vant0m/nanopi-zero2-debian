@@ -1,6 +1,12 @@
 # shellcheck shell=bash
 # Helpers shared by the build scripts. Source it after setting ROOT.
 
+# OUT_DIR and BUILD_DIR may be given relative to where the script is run:
+# make them absolute, since some tools (mmdebstrap) read a relative path to
+# a package as a package name.
+if [[ -n ${OUT_DIR:-} ]]; then OUT_DIR=$(realpath -m "$OUT_DIR"); fi
+if [[ -n ${BUILD_DIR:-} ]]; then BUILD_DIR=$(realpath -m "$BUILD_DIR"); fi
+
 log() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
 
 die() {

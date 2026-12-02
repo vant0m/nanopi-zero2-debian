@@ -87,6 +87,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- A relative `OUT_DIR` made `rootfs/build.sh` fail: mmdebstrap read the
+  kernel package's path as a package name. `OUT_DIR` and `BUILD_DIR` are now
+  made absolute.
 - The kernel died at boot on the board, in the Rockchip power-domain
   driver: genpd idled RK3528 domains that have no power switch, and the
   next PMU access faulted. Found with the diagnostic image's log capture.

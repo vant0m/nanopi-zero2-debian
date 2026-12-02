@@ -19,6 +19,9 @@ ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 # shellcheck source=versions.env source-path=SCRIPTDIR/..
 . "$ROOT/versions.env"
 
+# shellcheck source=lib/common.sh
+. "$ROOT/lib/common.sh"
+
 BUILD=${BUILD_DIR:-$ROOT/build}/u-boot
 OUT=${OUT_DIR:-$ROOT/out}/u-boot
 SRC=$BUILD/src
@@ -26,9 +29,6 @@ OBJ=$BUILD/obj
 RKBIN=$BUILD/rkbin
 DEFCONFIG=nanopi-zero2-rk3528_defconfig
 JOBS=${JOBS:-$(nproc)}
-
-# shellcheck source=lib/common.sh
-. "$ROOT/lib/common.sh"
 set_cross_compile
 need_tools git make "${CROSS_COMPILE}gcc" dtc swig xz sha256sum
 python3 -c 'import elftools' 2>/dev/null || die "missing Python module: pyelftools (python3-pyelftools)"

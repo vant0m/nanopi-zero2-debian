@@ -11,6 +11,8 @@
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+if [[ -n ${OUT_DIR:-} ]]; then OUT_DIR=$(realpath -m "$OUT_DIR"); fi
+if [[ -n ${BUILD_DIR:-} ]]; then BUILD_DIR=$(realpath -m "$BUILD_DIR"); fi
 OUT=${OUT_DIR:-$ROOT/out}/u-boot
 OBJ=${BUILD_DIR:-$ROOT/build}/u-boot/obj
 BIN=$OUT/u-boot-rockchip.bin
