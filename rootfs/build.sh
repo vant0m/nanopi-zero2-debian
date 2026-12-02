@@ -51,7 +51,10 @@ esac
 
 packages=$(sed -e 's/#.*//' -e '/^[[:space:]]*$/d' "$ROOT/rootfs/packages.list" | paste -sd, -)
 
-# Hooks run on the host, with the root file system's directory as $1.
+# Hooks run on the host, with the root file system's directory as $1. The
+# kernel package is installed with the others (--include); mmdebstrap's
+# file-mirror-automount hooks make its path visible to dpkg in the chroot.
+# MMDEBSTRAP_VERBOSE=1 shows mmdebstrap's full output.
 hooks=(
 	--customize-hook="sync-in $ROOT/rootfs/overlay /"
 	# The kernel was installed with the other packages, possibly before
@@ -84,11 +87,12 @@ hooks+=(
 mkdir -p "$OUT"
 rm -f "$OUT/rootfs.tar" "$OUT/packages.txt"
 log "Building Debian $DEBIAN_SUITE arm64 with Linux $RELEASE"
-mmdebstrap --quiet \
+mmdebstrap ${MMDEBSTRAP_VERBOSE:+--verbose} \
 	--architectures=arm64 \
 	--variant=minbase \
 	--include="$packages" \
 	--include="$KDEB" \
+	--hook-dir=/usr/share/mmdebstrap/hooks/file-mirror-automount \
 	"${hooks[@]}" \
 	"$DEBIAN_SUITE" "$OUT/rootfs.tar" "$ROOT/rootfs/debian.sources"
 
