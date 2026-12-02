@@ -299,6 +299,7 @@ flowchart LR
   every time a kernel package is installed or removed.
 - **More:** [hardware support](docs/hardware.md) ·
   [testing on the board](docs/bring-up.md) ·
+  [sending patches upstream](docs/upstream.md) ·
   [decisions (ADR)](docs/adr/README.md) · [vocabulary](CONTEXT.md)
 
 <div align="right">

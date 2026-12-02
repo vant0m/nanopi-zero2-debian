@@ -72,6 +72,10 @@ Les changements notables du projet sont consignés ici. Le format suit
 - `kernel/build.sh` : `CCACHE=ccache` compile à travers ccache. Les tests
   QEMU utilisent KVM quand la machine est arm64 et le permet.
 
+- `kernel/test/dtbs-check.sh`, lancé aussi par la CI : le device tree de la
+  carte confronté aux bindings du noyau.
+- [amont.md](amont.md) : comment envoyer le patch PCIe en amont.
+
 ### Modifié
 
 - L'adaptateur série devient optionnel : les cartes n'ont pas de connecteur

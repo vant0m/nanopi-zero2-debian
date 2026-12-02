@@ -89,6 +89,11 @@ jobs:
           ccache --show-stats
       - name: Smoke test (packages, device tree, boot in QEMU)
         run: ./kernel/test/smoke.sh
+      - name: Device tree against the DT bindings
+        run: |
+          python3 -m venv "$RUNNER_TEMP/dt"
+          "$RUNNER_TEMP/dt/bin/pip" install -q dtschema==2026.9 yamllint==1.38.0
+          PATH="$RUNNER_TEMP/dt/bin:$PATH" ./kernel/test/dtbs-check.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: kernel

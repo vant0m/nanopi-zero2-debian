@@ -107,7 +107,8 @@ sans étape manuelle.
   publie une GitHub Release avec l'image, les paquets du noyau, U-Boot,
   l'image de test J1, la liste des paquets et leurs SHA-256, avec les notes
   de la version tirées de CHANGELOG.md (`scripts/release-notes.sh`).
-- [ ] Premier passage au vert sur GitHub.
+- [x] Premier passage au vert sur GitHub : U-Boot 1 min, noyau 28 min sans
+  cache (quelques minutes avec), image et test de démarrage 3 min.
 - [x] Toute la chaîne construite et testée dans le conteneur de
   développement : U-Boot, noyau (le test du noyau passe), système de
   fichiers (198 paquets), image (104 Mo compressée), test de démarrage dans
@@ -115,9 +116,12 @@ sans étape manuelle.
 - [ ] Première version publiée (`v0.1.0`), une fois les tests sur la carte
   réussis.
 
-## J5 — Manques et entretien
+## J5 — Manques et entretien 🚧
 
-- Proposer le patch M.2/PCIe en amont.
+- [x] Le patch M.2/PCIe passe `checkpatch.pl --strict` et la vérification
+  des bindings du device tree (`kernel/test/dtbs-check.sh`, lancée par la
+  CI) ; les étapes pour l'envoyer sont dans [amont.md](amont.md).
+- [ ] L'envoyer, une fois testé sur une carte avec la carte Wi-Fi.
 - Thermique : suivre le travail amont sur le `tsadc` du RK3528, ou garder un
   patch.
 - Remettre pstore/ramoops, dans une zone de la RAM que possède Linux

@@ -1,0 +1,56 @@
+# Envoyer les patches en amont
+
+Version anglaise : [docs/upstream.md](../upstream.md).
+
+Chaque patch de `kernel/patches/` est destiné au noyau officiel, sauf si son
+`Upstream-Status` dit le contraire. Cette page est la liste des étapes pour
+en envoyer un.
+
+## Patch 0001 : PCIe pour le port M.2
+
+**État :** `Pending`. Il passe `checkpatch.pl --strict` (à part la ligne
+`Signed-off-by` manquante, voir plus bas) et la vérification des bindings du
+device tree (`kernel/test/dtbs-check.sh`, lancée aussi par la CI).
+
+**Avant d'envoyer :**
+
+1. **Le tester sur une carte**, avec une carte dans le port M.2 : `lspci` la
+   montre, son pilote se charge (`rtw88_8822ce` pour la RTL8822CE), et elle
+   fonctionne (un scan Wi-Fi). Les mainteneurs demandent sur quoi un patch a
+   été testé.
+2. **Le rebaser sur l'arbre Rockchip**, pas sur la 7.3 : dans Linux 7.4, les
+   parties communes des cartes NanoPi sont passées dans
+   `rk3528-nanopi.dtsi`. Le nœud PCIe reste dans `rk3528-nanopi-zero2.dts`
+   (les NanoPi NEO3 Plus et R28S utilisent le PCIe pour autre chose). Arbre :
+   `git://git.kernel.org/pub/scm/linux/kernel/git/mmind/linux-rockchip.git`,
+   branche `for-next`.
+3. **Le signer soi-même.** `Signed-off-by: Ton Nom <toi@example.org>`
+   certifie le [Developer's Certificate of Origin][dco] ; seule la personne
+   qui envoie le patch peut l'ajouter. Ajouter des lignes `Tested-by:` pour
+   ceux qui l'ont testé. Retirer notre ligne `Upstream-Status:`, qui sert au
+   suivi de ce dépôt, pas à l'amont.
+
+**Envoyer :**
+
+```sh
+./scripts/checkpatch.pl --strict 0001-*.patch
+./scripts/get_maintainer.pl 0001-*.patch
+git send-email --to=heiko@sntech.de \
+  --cc=linux-rockchip@lists.infradead.org \
+  --cc=devicetree@vger.kernel.org \
+  --cc=linux-arm-kernel@lists.infradead.org \
+  --cc=linux-kernel@vger.kernel.org \
+  --cc=robh@kernel.org --cc=krzk+dt@kernel.org --cc=conor+dt@kernel.org \
+  0001-*.patch
+```
+
+`b4 prep` / `b4 send` fait la même chose plus simplement. La liste à la date
+de Linux 7.3, d'après `get_maintainer.pl` : Heiko Stübner (Rockchip), Rob
+Herring, Krzysztof Kozlowski et Conor Dooley (device tree), et les listes
+ci-dessus.
+
+**Après l'envoi :** passer le `Upstream-Status:` du patch à
+`Submitted <lien vers le fil sur lore.kernel.org>` ; une fois intégré, à
+`Backport <commit>`, puis le supprimer quand `LINUX_VERSION` le contient.
+
+[dco]: https://docs.kernel.org/process/submitting-patches.html#sign-your-work-the-developer-s-certificate-of-origin

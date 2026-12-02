@@ -1,0 +1,53 @@
+# Sending patches upstream
+
+French: [docs/fr/amont.md](fr/amont.md).
+
+Every patch in `kernel/patches/` is meant for the upstream kernel, unless its
+`Upstream-Status` says otherwise. This page is the checklist for sending one.
+
+## Patch 0001: PCIe for the M.2 slot
+
+**Status:** `Pending`. It passes `checkpatch.pl --strict` (apart from the
+missing `Signed-off-by`, see below) and the DT binding check
+(`kernel/test/dtbs-check.sh`, also run by the CI).
+
+**Before sending:**
+
+1. **Test it on a board**, with a card in the M.2 slot: `lspci` shows it,
+   its driver loads (`rtw88_8822ce` for the RTL8822CE), and it works (a Wi-Fi
+   scan). Upstream maintainers ask what a patch was tested on.
+2. **Rebase it on the Rockchip tree**, not on 7.3: in Linux 7.4 the NanoPi
+   boards' common parts moved to `rk3528-nanopi.dtsi`. The PCIe node stays in
+   `rk3528-nanopi-zero2.dts` (the NanoPi NEO3 Plus and R28S use PCIe for
+   other things). Tree:
+   `git://git.kernel.org/pub/scm/linux/kernel/git/mmind/linux-rockchip.git`,
+   branch `for-next`.
+3. **Sign it off yourself.** `Signed-off-by: Your Name <you@example.org>`
+   certifies the [Developer's Certificate of Origin][dco]; only the person
+   sending the patch can add it. Add `Tested-by:` lines for whoever tested it.
+   Remove our `Upstream-Status:` line, which is this repository's
+   bookkeeping, not upstream's.
+
+**Sending:**
+
+```sh
+./scripts/checkpatch.pl --strict 0001-*.patch
+./scripts/get_maintainer.pl 0001-*.patch
+git send-email --to=heiko@sntech.de \
+  --cc=linux-rockchip@lists.infradead.org \
+  --cc=devicetree@vger.kernel.org \
+  --cc=linux-arm-kernel@lists.infradead.org \
+  --cc=linux-kernel@vger.kernel.org \
+  --cc=robh@kernel.org --cc=krzk+dt@kernel.org --cc=conor+dt@kernel.org \
+  0001-*.patch
+```
+
+`b4 prep` / `b4 send` does the same with less typing. The list as of Linux
+7.3, from `get_maintainer.pl`: Heiko Stübner (Rockchip), Rob Herring,
+Krzysztof Kozlowski and Conor Dooley (device tree), and the lists above.
+
+**After sending:** set the patch's `Upstream-Status:` to
+`Submitted <link to the lore.kernel.org thread>`; once merged, to
+`Backport <commit>`, and drop it when `LINUX_VERSION` contains it.
+
+[dco]: https://docs.kernel.org/process/submitting-patches.html#sign-your-work-the-developer-s-certificate-of-origin

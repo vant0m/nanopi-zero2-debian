@@ -67,6 +67,10 @@ All notable changes to this project are documented here. The format follows
 - `kernel/build.sh`: `CCACHE=ccache` compiles through ccache. The QEMU tests
   use KVM when the host is arm64 and allows it.
 
+- `kernel/test/dtbs-check.sh`, also run by the CI: the board's device tree
+  against the kernel's DT bindings.
+- [docs/upstream.md](docs/upstream.md): how to send the PCIe patch upstream.
+
 ### Changed
 
 - The serial adapter is optional: the boards have no debug UART header.

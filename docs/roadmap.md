@@ -100,15 +100,19 @@ manual step.
   publishes a GitHub Release with the image, the kernel packages, U-Boot,
   the J1 test image, the package list and their SHA-256, with the version's
   notes from CHANGELOG.md (`scripts/release-notes.sh`).
-- [ ] First green run on GitHub.
+- [x] First green run on GitHub: U-Boot 1 min, kernel 28 min without cache
+  (a few minutes with it), image and boot test 3 min.
 - [x] The whole chain built and tested in the development container: U-Boot,
   kernel (smoke test passes), root file system (198 packages), image
   (104 MB compressed), boot test in QEMU (first boot, login, SSH).
 - [ ] First release (`v0.1.0`), once the board tests pass.
 
-## J5 — Gaps and upkeep
+## J5 — Gaps and upkeep 🚧
 
-- Send the M.2/PCIe patch upstream.
+- [x] The M.2/PCIe patch passes `checkpatch.pl --strict` and the DT binding
+  check (`kernel/test/dtbs-check.sh`, run by the CI); the steps to send it
+  are in [upstream.md](upstream.md).
+- [ ] Send it, once tested on a board with the Wi-Fi card.
 - Thermal: follow upstream `tsadc` work for RK3528, or carry a patch.
 - pstore/ramoops back, in a region of the RAM Linux owns (ADR 0004).
 - Follow 7.3.y stable releases, then move to the next kernel once it is
