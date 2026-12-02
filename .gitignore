@@ -1,0 +1,18 @@
+# Build outputs and downloads (J1 onwards)
+/out/
+/build/
+/downloads/
+/cache/
+
+# Images and packages
+*.img
+*.img.xz
+*.deb
+*.buildinfo
+*.changes
+
+# Editors and OS
+.vscode/
+.idea/
+*.swp
+.DS_Store

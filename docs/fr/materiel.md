@@ -1,0 +1,69 @@
+# Matériel pris en charge
+
+Version anglaise : [docs/hardware.md](../hardware.md).
+
+Ce que possède la NanoPi Zero2, et ce que chaque noyau prend en charge. La
+colonne « officiel » vient de la lecture des sources de Linux 7.3
+(`rk3528.dtsi`, `rk3528-nanopi-zero2.dts`). La colonne « constructeur » vient
+des fichiers `rk3528-nanopi-rev01.dts` et `rk3528-nanopi-common.dtsi` de
+FriendlyElec (branche `nanopi6-v6.1.y`, 6.1.141). **Rien n'a encore été testé
+sur une carte** ; chaque ligne deviendra ✅ / ❌ « testé » pendant J2.
+
+## La carte
+
+| Élément          | Détail                                                                                  |
+| ---------------- | --------------------------------------------------------------------------------------- |
+| SoC              | Rockchip RK3528A, 4 × Cortex-A53 jusqu'à 2,0 GHz, GPU Mali-450                          |
+| RAM              | 1 Go ou 2 Go LPDDR4/LPDDR4X                                                             |
+| Stockage         | microSD (UHS-I), support pour module eMMC                                               |
+| Ethernet         | 1 × Gigabit, PHY RTL8211F sur le GMAC1 du SoC                                           |
+| USB              | 1 × USB 2.0 Type-A hôte ; 1 × USB-C (alimentation, et USB 2.0 périphérique pour le flash) |
+| M.2              | 1 × Key-E 2230, PCIe 2.1 x1, pour cartes Wi-Fi/Bluetooth                                |
+| Extension        | FPC 30 broches : GPIO, PWM, UART, SPI, I2C, I2S, SPDIF, alimentation                    |
+| Divers           | RTC HYM8563, deux boutons sur l'ADC (MASK et RECOVERY), LEDs rouge et verte             |
+| Vidéo            | Aucune (sans écran)                                                                     |
+| Console de debug | UART0, 1 500 000 bauds 8N1, 3,3 V                                                       |
+| Dimensions       | 45 × 45 mm                                                                              |
+
+Sources : [CNX Software][cnx], les device trees ci-dessus.
+
+## Prise en charge par noyau
+
+| Fonction                         | Linux 7.3 (officiel)                                                                          | Constructeur 6.1 (BSP) |
+| -------------------------------- | --------------------------------------------------------------------------------------------- | :--------------------: |
+| Console série (UART0)            | ✅ `stdout-path = "serial0:1500000n8"`                                                         | ✅                     |
+| Ethernet Gigabit                 | ✅ `&gmac1`, `rgmii-id`, RTL8211F sur `&mdio1`                                                 | ✅                     |
+| eMMC                             | ✅ `&sdhci`, 8 bits, HS200                                                                     | ✅                     |
+| microSD                          | ✅ `&sdmmc`, 4 bits, jusqu'à SDR104, bascule 1,8/3,3 V                                         | ✅                     |
+| USB 2.0 Type-A hôte              | ✅ `&usb_host0_ehci`, `&usb_host0_ohci`, `&usb2phy_host`                                       | ✅                     |
+| USB-C en mode périphérique       | ❔ le contrôleur DWC3 est activé en `dr_mode = "otg"` ; mode gadget non testé                  | ✅                     |
+| RTC                              | ✅ HYM8563 sur `&i2c1`                                                                         | ✅                     |
+| Boutons                          | ✅ `adc-keys` sur les canaux 0 et 1 du SARADC                                                  | ✅                     |
+| LEDs                             | ✅ `gpio-leds` : rouge (heartbeat), verte (status)                                             | ✅                     |
+| Fréquence CPU variable           | ✅ table OPP, régulateur PWM `vdd_arm`                                                         | ✅                     |
+| Watchdog                         | ✅ dans `rk3528.dtsi`                                                                          | ✅                     |
+| M.2 Key-E (PCIe)                 | 🩹 le contrôleur PCIe du SoC fonctionne en amont (ArmSoM Sige1, Radxa E20C, ROCK 2) mais n'est pas activé pour la Zero2 ; nous gardons un patch DTS (reset sur GPIO1_A2, comme dans l'arbre constructeur) | ✅ |
+| Sonde de température, bridage    | ❌ pas de nœud `tsadc` ni de zones thermiques en amont, toujours absent en 7.4-rc5            | ✅                     |
+| Crypto et RNG matériels          | ❌ pas en amont                                                                                | ✅                     |
+| GPU, décodeur vidéo              | Sans objet : pas de sortie vidéo                                                               | ✅                     |
+
+## Chargeur d'amorçage
+
+| Élément      | État en amont                                                                                                  |
+| ------------ | -------------------------------------------------------------------------------------------------------------- |
+| U-Boot       | `nanopi-zero2-rk3528_defconfig` dans v2026.10 : eMMC, SD, Ethernet, USB, boutons, LEDs, `ums`, `rockusb`        |
+| Init RAM     | Binaire Rockchip uniquement : `rk3528_ddr_1056MHz_v1.14.bin` de rkbin                                          |
+| BL31 (TF-A)  | Binaire Rockchip uniquement : `rk3528_bl31_v1.21.elf` de rkbin ; TF-A v2.14 n'a pas de portage RK3528           |
+
+Voir l'[ADR 0003](../adr/0003-rockchip-binaries-for-ddr-init-and-bl31.md)
+(en anglais).
+
+## Encore inconnu
+
+- L'emplacement des broches de l'UART de debug sur la carte (le wiki
+  FriendlyElec n'était pas joignable quand cette page a été écrite).
+- Si la console à 1 500 000 bauds demande autre chose côté adaptateur que de
+  tenir la vitesse.
+- La température de la carte en charge, sans bridage thermique.
+
+[cnx]: https://www.cnx-software.com/2024/09/13/nanopi-zero2-tiny-headless-arm-linux-computer-with-gigabit-ethernet-usb-port-and-m-2-key-e-socket/

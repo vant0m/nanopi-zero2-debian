@@ -1,0 +1,24 @@
+NanoPi Zero2 Debian
+Copyright the NanoPi Zero2 Debian contributors.
+
+The scripts and documentation in this repository are licensed under the
+GNU General Public License, version 2: see LICENSE.
+
+Images and packages built from this repository contain third-party software
+under its own license:
+
+- Linux (https://www.kernel.org): GPL-2.0, with the exceptions stated in its
+  COPYING file. Patches in kernel/patches/ are under the license of the files
+  they change.
+- U-Boot (https://u-boot.org): GPL-2.0+.
+- Debian (https://www.debian.org): each package under its own license, listed
+  in /usr/share/doc/*/copyright on the installed system.
+- Rockchip binaries from https://github.com/rockchip-linux/rkbin, built into
+  u-boot-rockchip.bin: rk3528_ddr_1056MHz_v1.14.bin (DDR init) and
+  rk3528_bl31_v1.21.elf (BL31). Copyright Rockchip Electronics Co., Ltd.,
+  distributed in binary form under Rockchip's license (rkbin's LICENSE file),
+  which allows using, copying and distributing them and forbids decompiling or
+  reverse-engineering them. They are provided "as is", without warranty.
+
+NanoPi and FriendlyElec are trademarks of Guangzhou FriendlyElec Computer
+Tech. Co., Ltd. This project is not affiliated with FriendlyElec or Rockchip.

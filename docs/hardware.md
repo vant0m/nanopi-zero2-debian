@@ -1,0 +1,68 @@
+# Hardware support
+
+French: [docs/fr/materiel.md](fr/materiel.md).
+
+What the NanoPi Zero2 has, and what each kernel supports. The mainline
+column comes from reading the Linux 7.3 sources (`rk3528.dtsi`,
+`rk3528-nanopi-zero2.dts`). The vendor column comes from FriendlyElec's
+`rk3528-nanopi-rev01.dts` and `rk3528-nanopi-common.dtsi` (branch
+`nanopi6-v6.1.y`, 6.1.141). **Nothing has been tested on a board yet**; each
+line turns into ✅ / ❌ "tested" during J2.
+
+## The board
+
+| Part            | Detail                                                                                   |
+| --------------- | ---------------------------------------------------------------------------------------- |
+| SoC             | Rockchip RK3528A, 4 × Cortex-A53 up to 2.0 GHz, Mali-450 GPU                             |
+| RAM             | 1 GB or 2 GB LPDDR4/LPDDR4X                                                              |
+| Storage         | microSD (UHS-I), socket for an eMMC module                                               |
+| Ethernet        | 1 × Gigabit, RTL8211F PHY on the SoC's GMAC1                                             |
+| USB             | 1 × USB 2.0 Type-A host; 1 × USB-C (power, and USB 2.0 device for flashing)              |
+| M.2             | 1 × Key-E 2230, PCIe 2.1 x1, for Wi-Fi/Bluetooth cards                                   |
+| Expansion       | 30-pin FPC: GPIO, PWM, UART, SPI, I2C, I2S, SPDIF, power                                 |
+| Other           | HYM8563 RTC, two buttons on the ADC (MASK and RECOVERY), red and green LEDs              |
+| Video           | None (headless)                                                                          |
+| Debug console   | UART0, 1,500,000 baud 8N1, 3.3 V                                                         |
+| Size            | 45 × 45 mm                                                                               |
+
+Sources: [CNX Software][cnx], the device trees above.
+
+## Support by kernel
+
+| Function                     | Linux 7.3 (mainline)                                                                            | Vendor 6.1 (BSP) |
+| ---------------------------- | ----------------------------------------------------------------------------------------------- | :--------------: |
+| Serial console (UART0)       | ✅ `stdout-path = "serial0:1500000n8"`                                                           | ✅               |
+| Gigabit Ethernet             | ✅ `&gmac1`, `rgmii-id`, RTL8211F on `&mdio1`                                                    | ✅               |
+| eMMC                         | ✅ `&sdhci`, 8-bit, HS200                                                                        | ✅               |
+| microSD                      | ✅ `&sdmmc`, 4-bit, up to SDR104, 1.8/3.3 V switching                                            | ✅               |
+| USB 2.0 Type-A host          | ✅ `&usb_host0_ehci`, `&usb_host0_ohci`, `&usb2phy_host`                                         | ✅               |
+| USB-C device mode            | ❔ the DWC3 controller is enabled with `dr_mode = "otg"`; gadget mode untested                   | ✅               |
+| RTC                          | ✅ HYM8563 on `&i2c1`                                                                            | ✅               |
+| Buttons                      | ✅ `adc-keys` on SARADC channels 0 and 1                                                         | ✅               |
+| LEDs                         | ✅ `gpio-leds`: red heartbeat, green status                                                      | ✅               |
+| CPU frequency scaling        | ✅ OPP table, `vdd_arm` PWM regulator                                                            | ✅               |
+| Watchdog                     | ✅ in `rk3528.dtsi`                                                                              | ✅               |
+| M.2 Key-E (PCIe)             | 🩹 the SoC's PCIe controller works upstream (ArmSoM Sige1, Radxa E20C, ROCK 2) but is not enabled for the Zero2; we carry a DTS patch (reset on GPIO1_A2, as in the vendor tree) | ✅ |
+| Temperature sensor, throttling | ❌ no `tsadc` node or thermal zones upstream, still missing in 7.4-rc5                        | ✅               |
+| Hardware crypto, RNG         | ❌ not upstream                                                                                  | ✅               |
+| GPU, video decoder           | Not relevant: no video output                                                                    | ✅               |
+
+## Bootloader
+
+| Part        | Upstream status                                                                                               |
+| ----------- | ------------------------------------------------------------------------------------------------------------- |
+| U-Boot      | `nanopi-zero2-rk3528_defconfig` in v2026.10: eMMC, SD, Ethernet, USB, buttons, LEDs, `ums`, `rockusb`          |
+| DDR init    | Rockchip binary only: `rk3528_ddr_1056MHz_v1.14.bin` from rkbin                                               |
+| BL31 (TF-A) | Rockchip binary only: `rk3528_bl31_v1.21.elf` from rkbin; upstream TF-A v2.14 has no RK3528 port              |
+
+See [ADR 0003](adr/0003-rockchip-binaries-for-ddr-init-and-bl31.md).
+
+## Not known yet
+
+- Where the debug UART pins are on the board (the FriendlyElec wiki was not
+  reachable when this page was written).
+- Whether the 1,500,000 baud console needs anything special on the adapter
+  side beyond supporting the speed.
+- How hot the board runs under load without throttling.
+
+[cnx]: https://www.cnx-software.com/2024/09/13/nanopi-zero2-tiny-headless-arm-linux-computer-with-gigabit-ethernet-usb-port-and-m-2-key-e-socket/

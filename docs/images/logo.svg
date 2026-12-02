@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-labelledby="title">
+  <title id="title">NanoPi Zero2 Debian</title>
+  <!-- Board: 45 x 45 mm, square with rounded corners -->
+  <rect x="8" y="8" width="104" height="104" rx="12" fill="#1f6f4a"/>
+  <rect x="8" y="8" width="104" height="104" rx="12" fill="none" stroke="#14513a" stroke-width="2"/>
+  <!-- Mounting holes -->
+  <g fill="#0f3d2c" stroke="#c9a227" stroke-width="2">
+    <circle cx="20" cy="20" r="4"/>
+    <circle cx="100" cy="20" r="4"/>
+    <circle cx="20" cy="100" r="4"/>
+    <circle cx="100" cy="100" r="4"/>
+  </g>
+  <!-- Ethernet jack and USB-A on the top edge -->
+  <rect x="30" y="4" width="26" height="20" rx="2" fill="#c0c6cc"/>
+  <rect x="64" y="4" width="20" height="14" rx="2" fill="#c0c6cc"/>
+  <!-- Traces -->
+  <g stroke="#3aa673" stroke-width="2" fill="none" stroke-linecap="round">
+    <path d="M43 24 V40"/>
+    <path d="M74 18 V40"/>
+    <path d="M40 80 V96 H60"/>
+    <path d="M80 80 V92"/>
+  </g>
+  <!-- SoC -->
+  <rect x="36" y="40" width="48" height="40" rx="4" fill="#20262c"/>
+  <text x="60" y="67" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="18" font-weight="700" fill="#e8ecef">Z2</text>
+  <!-- Status LEDs -->
+  <circle cx="92" cy="60" r="3.5" fill="#ff4d4d"/>
+  <circle cx="92" cy="70" r="3.5" fill="#4dff88"/>
+</svg>

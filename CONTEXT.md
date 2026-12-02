@@ -1,0 +1,25 @@
+# Vocabulary
+
+The words this project uses, in the sense it uses them.
+
+| Term                    | Meaning                                                                                                  |
+| ----------------------- | -------------------------------------------------------------------------------------------------------- |
+| **BSP**                 | "Board support package": the vendor's kernel and U-Boot trees (here FriendlyElec's 6.1 kernel and U-Boot 2017.09). |
+| **Mainline / upstream** | The official projects: Linux from kernel.org, U-Boot from u-boot.org, as opposed to a vendor tree.       |
+| **Stable (7.3.y)**      | The kernel.org branch that gets fixes for 7.3 after its release; `7.3.7` is one of its releases.         |
+| **DTS / DTB**           | Device tree source / blob: the description of the board's hardware the kernel reads at boot.            |
+| **Config fragment**     | A short list of kernel options merged on top of `defconfig` (`kernel/zero2.config`).                     |
+| **BootROM**             | Code inside the SoC that runs first and looks for a bootloader on the boot media in a fixed order (on Rockchip, typically SPI flash, eMMC, then microSD), falling back to Maskrom. The RK3528's exact order is to be checked in J1. |
+| **Maskrom**             | The BootROM's USB recovery mode, entered with the MASK button; driven with `rkdeveloptool`.             |
+| **TPL / DDR init**      | The first stage loaded by the BootROM: trains the RAM. Rockchip binary only for the RK3528.             |
+| **SPL**                 | U-Boot's small first stage, which loads BL31 and U-Boot proper.                                          |
+| **BL31**                | Arm Trusted Firmware's EL3 runtime. Rockchip binary only for the RK3528.                                 |
+| **rkbin**               | Rockchip's repository of binaries (DDR init, BL31, loaders).                                             |
+| **u-boot-rockchip.bin** | The single file U-Boot builds for Rockchip: TPL + SPL + a FIT image with BL31 and U-Boot. Written at sector 64. |
+| **Standard boot**       | U-Boot's generic boot flow; here it finds `/boot/extlinux/extlinux.conf`.                                |
+| **u-boot-menu**         | Debian package that rewrites `extlinux.conf` each time a kernel is installed or removed.                 |
+| **UMS**                 | USB mass storage: U-Boot's `ums` command shows a disk (the eMMC) as a USB drive to another computer.     |
+| **bindeb-pkg**          | Kernel make target that builds `.deb` packages (`linux-image-*`, `linux-headers-*`).                    |
+| **mmdebstrap**          | Tool that builds a Debian root filesystem, also for another architecture.                               |
+| **Upstream-Status**     | Line in each patch saying whether it was sent upstream, and where.                                       |
+| **J0…J5**               | The roadmap's milestones (`docs/roadmap.md`).                                                            |
