@@ -195,24 +195,33 @@ It holds the normal root file system, plus a FAT partition `DIAG` with a
 U-Boot script ([image/diag/diag-boot.cmd](../image/diag/diag-boot.cmd)).
 Each power-on boots the next of four variants:
 
-| Variant | Device tree            | Extra kernel arguments                                  |
-| ------- | ---------------------- | ------------------------------------------------------- |
-| 1       | ours (PCIe patch)      | —                                                       |
-| 2       | upstream, no patch     | —                                                       |
-| 3       | upstream, no patch     | no USB serial gadget, no CPU frequency scaling          |
-| 4       | upstream, no patch     | as 3, and unused clocks and power domains kept on       |
+| Variant | Device tree            | Extra kernel arguments                                       |
+| ------- | ---------------------- | ------------------------------------------------------------ |
+| 1       | ours (PCIe patch)      | —                                                            |
+| 2       | upstream, no patch     | `nokaslr`                                                    |
+| 3       | upstream, no patch     | `nokaslr nosmp`                                              |
+| 4       | upstream, no patch     | `nokaslr nosmp mitigations=off mem=1G`, no USB gadget, no CPU frequency scaling, unused clocks and power domains kept on |
 
 For each, U-Boot writes `vN.started` (what it loaded, whether it started the
 kernel); Linux writes `vN-initramfs.txt` (its log, as soon as the initramfs
 runs) and `vN-system.txt` (log, journal, `nanopi-report`), then reboots.
 
-1. Write it to a microSD card, Ethernet plugged, USB-C from a computer.
-2. Power on. If the board stays two minutes without change, unplug and plug
-   the power again. LEDs: green on and red off means U-Boot started the
-   kernel; red beating means Linux runs.
-3. After the fourth variant the card shows up on the computer as a drive
-   named `DIAG` (red on, green off). Send back every `v*.started` and
-   `v*.txt` file.
+The kernel keeps its log in RAM from its first messages, even with no
+console. After a board stops, a **reset** (the RESET button, not the power)
+usually leaves the RAM's content in place, and the next boot copies the
+previous attempt's log buffer to `vN-logbuf.bin` before loading anything.
+`strings vN-logbuf.bin` shows the messages.
+
+1. Write it to a microSD card (a fresh copy: a card that already holds
+   `v*.started` files goes straight to the end). Ethernet plugged; power from
+   a computer or a power bank.
+2. Power on. If the board stays a minute with green on and red off (U-Boot
+   started the kernel, which went no further), press **RESET**. A red LED
+   beating means Linux runs: let it reboot by itself.
+3. When red is on and green off, the four variants are done: power off, read
+   the card's `DIAG` partition on a computer (or, with the USB-C cable on a
+   computer, it shows up as a drive), and send back every `v*.started`,
+   `v*.txt` and `v*.bin` file.
 
 ## Notes
 

@@ -59,7 +59,8 @@ Realtek RTL8822CE Wi-Fi card in the M.2 slot (PCIe ID seen as
 | ---------- | ------------------------ | -------------------------------------------------------------------------------------------- |
 | 2026-12-02 | J1 test image (U-Boot)   | ✅ starts from microSD; microSD seen; USB started; Ethernet gets a DHCP address. No eMMC fitted, no USB stick |
 | 2026-12-02 | Image, kernel `7.3.7-1`  | ❌ the kernel stopped before the LED driver (red LED steady, no network) |
-| 2026-12-02 | Image, kernel `7.3.7-2` (no ramoops) | ❌ same; the diagnostic image comes next |
+| 2026-12-02 | Image, kernel `7.3.7-2` (no ramoops) | ❌ same |
+| 2026-12-02 | Diagnostic image, first set of variants | ❌ U-Boot loaded the kernel, initramfs and device tree and started the kernel in all four (`diag_stage=booti`); no variant reached the initramfs: not our device tree patch, not the USB gadget, CPU frequency scaling, clocks or power domains |
 
 ## Bootloader
 

@@ -204,21 +204,31 @@ Chaque mise sous tension démarre la variante suivante sur quatre :
 | Variante | Device tree             | Arguments du noyau en plus                                   |
 | -------- | ----------------------- | ------------------------------------------------------------ |
 | 1        | le nôtre (patch PCIe)   | —                                                            |
-| 2        | officiel, sans patch    | —                                                            |
-| 3        | officiel, sans patch    | sans gadget série USB, sans fréquence CPU variable           |
-| 4        | officiel, sans patch    | comme 3, en gardant allumés horloges et domaines inutilisés  |
+| 2        | officiel, sans patch    | `nokaslr`                                                    |
+| 3        | officiel, sans patch    | `nokaslr nosmp`                                              |
+| 4        | officiel, sans patch    | `nokaslr nosmp mitigations=off mem=1G`, sans gadget USB, sans fréquence CPU variable, horloges et domaines inutilisés gardés allumés |
 
 Pour chacune, U-Boot écrit `vN.started` (ce qu'il a chargé, s'il a lancé le
 noyau) ; Linux écrit `vN-initramfs.txt` (son log, dès que l'initramfs
 tourne) et `vN-system.txt` (log, journal, `nanopi-report`), puis redémarre.
 
-1. L'écrire sur une microSD, Ethernet branché, USB-C depuis un ordinateur.
-2. Allumer. Si la carte reste deux minutes sans changement, débrancher et
-   rebrancher l'alimentation. LEDs : verte allumée et rouge éteinte signifie
-   qu'U-Boot a lancé le noyau ; rouge qui bat signifie que Linux tourne.
-3. Après la quatrième variante, la carte apparaît sur l'ordinateur comme un
-   lecteur `DIAG` (rouge allumée, verte éteinte). Renvoyer tous les fichiers
-   `v*.started` et `v*.txt`.
+Le noyau garde son log en RAM dès ses premiers messages, même sans console.
+Après un blocage, un **reset** (le bouton RESET, pas l'alimentation) laisse
+en général le contenu de la RAM en place, et le démarrage suivant copie le
+log de la tentative précédente dans `vN-logbuf.bin` avant de charger quoi que
+ce soit. `strings vN-logbuf.bin` affiche les messages.
+
+1. L'écrire sur une microSD (une copie neuve : une carte qui contient déjà
+   des fichiers `v*.started` va directement à la fin). Ethernet branché ;
+   alimentation par un ordinateur ou une batterie.
+2. Allumer. Si la carte reste une minute verte allumée et rouge éteinte
+   (U-Boot a lancé le noyau, qui n'est pas allé plus loin), appuyer sur
+   **RESET**. Une LED rouge qui bat signifie que Linux tourne : le laisser
+   redémarrer tout seul.
+3. Quand la rouge est allumée et la verte éteinte, les quatre variantes sont
+   faites : éteindre, lire la partition `DIAG` de la carte sur un ordinateur
+   (ou, avec le câble USB-C sur un ordinateur, elle apparaît comme un
+   lecteur), et renvoyer tous les fichiers `v*.started`, `v*.txt` et `v*.bin`.
 
 ## Remarques
 
