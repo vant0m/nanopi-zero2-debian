@@ -76,7 +76,7 @@ mkdir -p "$work/initramfs/proc" "$work/initramfs/sys" "$work/initramfs/dev"
 cp "$work/init" "$work/initramfs/init"
 (cd "$work/initramfs" && find . | cpio -o -H newc --quiet | gzip -9) >"$work/initrd.gz"
 timeout 180 qemu-system-aarch64 -M virt -cpu cortex-a53 -smp 2 -m 1024 \
-	-nographic -no-reboot -kernel "$kernel" -initrd "$work/initrd.gz" \
+	-nographic -no-reboot -nic none -kernel "$kernel" -initrd "$work/initrd.gz" \
 	-append "console=ttyAMA0 panic=-1 rdinit=/init" >"$work/qemu.log" 2>&1 || true
 grep -a '^SMOKE' "$work/qemu.log" | sed 's/^/       /' || true
 if grep -aq '^SMOKE-OK' "$work/qemu.log"; then
