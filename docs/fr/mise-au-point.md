@@ -128,10 +128,68 @@ button list
 
 `mmc dev 1` est la microSD, `mmc dev 0` l'eMMC.
 
+## J2 et J3 — l'image Debian
+
+Le noyau (J2) se teste sur la carte avec l'image (J3) : un noyau seul n'a
+rien à faire tourner.
+
+### 1. Écrire l'image sur une microSD
+
+```sh
+xzcat nanopi-zero2-debian13-linux7.3.7-AAAAMMJJ.img.xz | sudo dd of=/dev/sdX bs=4M conv=fsync status=progress
+```
+
+### 2. Démarrer
+
+Câble Ethernet sur le réseau, câble USB-C depuis un ordinateur. Sans UART de
+debug, la carte montre où elle en est de trois façons :
+
+| Quoi                                        | Signification                                                    |
+| ------------------------------------------- | ---------------------------------------------------------------- |
+| LED rouge qui bat deux fois, pause, etc.    | Linux tourne (heartbeat)                                         |
+| Un nouveau port série sur l'ordinateur      | `/dev/ttyACM0` (Linux), `/dev/tty.usbmodem*` (macOS), un port COM (Windows) : messages du noyau et invite de connexion, à n'importe quelle vitesse |
+| `nanopi-zero2` dans la liste DHCP de la box | le réseau est monté ; SSH fonctionne                             |
+
+Le premier démarrage prend une minute de plus : il agrandit la partition à
+toute la carte et crée les clés SSH de la machine.
+
+```sh
+tio /dev/ttyACM0                  # la console par l'USB-C
+ssh zero2@<adresse de la carte>   # ou par le réseau
+```
+
+Identifiant `zero2`, mot de passe `zero2` : il faut le changer tout de
+suite.
+
+### 3. Renvoyer
+
+```sh
+sudo nanopi-report > report.txt
+```
+
+`nanopi-report` rassemble ce que [materiel.md](materiel.md) demande de
+tester (stockage, Ethernet, USB, PCIe et Wi-Fi, RTC, LEDs, boutons,
+fréquence CPU, console USB, pstore, erreurs du noyau). Renvoyer
+`report.txt`, et dire si la LED rouge bat et si la console USB-C est
+apparue.
+
+Pour essayer aussi le Wi-Fi : `sudo ip link set wlan0 up && sudo iw dev
+wlan0 scan | grep SSID` (le nom de l'interface est dans le rapport, sous
+`iw dev`).
+
+### Si rien ne se passe
+
+Ni heartbeat, ni port série, ni réseau au bout de trois minutes :
+
+1. Tester U-Boot seul avec l'image de test J1, plus haut.
+2. Si U-Boot fonctionne, redémarrer l'image, attendre trois minutes,
+   éteindre, puis la redémarrer encore une fois : si ce deuxième démarrage
+   va assez loin pour SSH ou la console, `ls /sys/fs/pstore` contient les
+   derniers messages du noyau du premier.
+
 ## Remarques
 
 - Le build d'U-Boot signale un binaire `tee-os` manquant : OP-TEE n'est pas
   utilisé, U-Boot fonctionne sans.
-- À partir de J2, sans console série, Linux aura une console sur le port
-  USB-C (gadget série USB) et par le réseau ; voir la
-  [feuille de route](feuille-de-route.md).
+- Comment marche la console sans UART :
+  [ADR 0004](../adr/0004-a-console-without-a-debug-uart.md) (en anglais).

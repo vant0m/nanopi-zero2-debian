@@ -31,51 +31,71 @@ le dépôt pour J0 et J4.
 **Terminé quand** la carte affiche la bannière et le prompt d'U-Boot sur la
 console série, et voit la microSD, l'eMMC (`mmc list`) et le lien Ethernet.
 
-## J2 — Noyau 7.3.y
+## J2 — Noyau 7.3.y 🚧
 
-- `kernel/build.sh` : récupère Linux `LINUX_VERSION`, applique
-  `kernel/patches/`, compile avec `defconfig` plus notre fragment
-  `kernel/zero2.config`, produit `linux-image-*` et `linux-headers-*` avec
+- [x] `kernel/build.sh` : récupère Linux 7.3.7 (vérifié contre
+  `LINUX_COMMIT`), applique `kernel/patches/`, configure `defconfig` en
+  coupant toutes les autres plateformes de SoC, plus `kernel/zero2.config`,
+  vérifie que chaque ligne du fragment a été prise, et produit
+  `linux-image-7.3.7-zero2` et `linux-headers-7.3.7-zero2` avec
   `make bindeb-pkg`.
-- Le fragment couvre les usages choisis pour les cartes :
+- [x] Le fragment couvre les usages choisis pour les cartes :
   - **Docker :** cgroups v2, namespaces, overlayfs, veth, bridge, seccomp.
-  - **Routeur / pare-feu :** nftables, conntrack, NAT, VLAN 802.1Q, filtrage
-    sur bridge, WireGuard, contrôle de trafic.
+  - **Routeur / pare-feu :** nftables (avec iptables-nft), conntrack, NAT,
+    VLAN 802.1Q, filtrage sur bridge, WireGuard, PPPoE, contrôle de trafic.
   - **Wi-Fi/Bluetooth :** PCIe, cfg80211/mac80211, `rtw88_8822ce` pour la
     carte RTL8822CE, firmware du paquet Debian `firmware-realtek` ; `btusb`
     et `btrtl` si le port câble le Bluetooth USB de la carte.
-  - **Stockage :** eMMC, SD, ext4, btrfs.
-  - **Une console sans UART de debug :** gadget série USB sur le port USB-C
-    (un getty sur `ttyGS0`), `netconsole`, et pstore/ramoops pour que le
-    dernier log du noyau survive à un redémarrage.
-- Premier patch : activer le PCIe et le port M.2 dans
-  `rk3528-nanopi-zero2.dts`.
+  - **Stockage :** eMMC, SD, ext4, btrfs, zram.
+  - **Une console sans UART de debug** ([ADR 0004](../adr/0004-a-console-without-a-debug-uart.md)) :
+    gadget série USB sur le port USB-C (`ttyGS0`), netconsole, pstore/ramoops.
+- [x] Patches : `0001` PCIe et port M.2 (`Upstream-Status: Pending`),
+  `0002` la zone ramoops.
+- [x] `kernel/test/smoke.sh` : contenu des paquets, device tree, démarrage
+  jusqu'à l'espace utilisateur dans QEMU sur un Cortex-A53.
+- [ ] Testé sur une carte, avec l'image de J3.
 
-**Terminé quand** une microSD préparée à la main démarre jusqu'au login
-Debian et que chaque ligne de [materiel.md](materiel.md) a été testée.
+**Terminé quand** l'image démarre jusqu'au login Debian sur la carte et que
+chaque ligne de [materiel.md](materiel.md) a été testée.
 
-## J3 — Image et installation
+## J3 — Image et installation 🚧
 
-- `rootfs/` : recette mmdebstrap pour Debian 13 arm64 (SSH, `u-boot-menu`,
-  `systemd-networkd` ou `ifupdown`, firmwares), avec les paquets noyau de J2.
-- `image/mk-image.sh` : image GPT, U-Boot au secteur 64, racine ext4 à
-  16 Mio, compressée en `.img.xz`.
-- Premier démarrage : agrandir la partition racine, générer les clés SSH de
-  la machine, créer l'utilisateur.
-- Installation sur eMMC : depuis U-Boot avec `ums 0 mmc 0`, ou depuis le
-  système démarré sur microSD ; le mode Maskrom avec `rkdeveloptool` est
-  documenté pour le dépannage.
+- [x] `rootfs/build.sh` : mmdebstrap, Debian 13 arm64, les paquets de
+  `rootfs/packages.list`, les fichiers de `rootfs/overlay/`, notre paquet
+  noyau (initramfs et `extlinux.conf` écrits par les hooks de Debian), un
+  utilisateur `zero2` dont le mot de passe doit être changé au premier login.
+- [x] Réseau : `systemd-networkd` en DHCP sur l'Ethernet, `systemd-resolved`.
+- [x] Premier démarrage (`nanopi-firstboot`) : agrandir la partition et le
+  système de fichiers racine, créer les clés SSH de la machine.
+- [x] `image/mk-image.sh` : image GPT, U-Boot au secteur 64, racine ext4 à
+  16 Mio étiquetée `rootfs`, compressée en `.img.xz`.
+- [x] `image/test/qemu-boot.sh` : la Debian de l'image démarre dans QEMU, le
+  premier démarrage fait son travail, l'invite de connexion apparaît, SSH
+  répond.
+- [x] `nanopi-report` : une commande qui rassemble les résultats du test sur
+  la carte.
+- [x] Installation sur eMMC documentée : `dd` depuis le système démarré sur
+  la microSD.
+- [ ] Testé sur une carte, depuis la microSD et depuis l'eMMC.
 
 **Terminé quand** une image de type release démarre sur microSD et sur eMMC
 sans étape manuelle.
 
-## J4 — CI et releases
+## J4 — CI et releases 🚧
 
-- Environnement de build Docker (`docker/`).
-- Workflows : noyau, U-Boot, image, un par vérification avec son badge dans
-  le README, comme dans Shy Safari.
-- Sur un tag `v*` : GitHub Release avec l'image, les paquets noyau et les
-  notes de CHANGELOG.md.
+- [x] `.github/workflows/build.yml` : à chaque push sur `main` et à chaque
+  pull request, compile U-Boot, l'image de test J1, le noyau, le système de
+  fichiers et l'image sur la machine arm64 native de GitHub (gratuite pour
+  les dépôts publics : ni compilation croisée, ni émulation), lance le test
+  du noyau et le test de démarrage de l'image, et garde les résultats comme
+  artefacts pendant 30 jours.
+- [x] `.github/workflows/release.yml` : sur un tag `v*`, lance le build et
+  publie une GitHub Release avec l'image, les paquets du noyau, U-Boot,
+  l'image de test J1, la liste des paquets et leurs SHA-256, avec les notes
+  de la version tirées de CHANGELOG.md (`scripts/release-notes.sh`).
+- [ ] Premier passage au vert sur GitHub.
+- [ ] Première version publiée (`v0.1.0`), une fois les tests sur la carte
+  réussis.
 
 ## J5 — Manques et entretien
 
@@ -89,13 +109,17 @@ sans étape manuelle.
 
 ## Questions ouvertes
 
-- `systemd-networkd` ou `ifupdown` pour le réseau, vu l'usage routeur ?
 - Le BootROM essaie-t-il l'eMMC ou la microSD en premier ? (Le test J1 le
   dira.)
 - Le port M.2 câble-t-il l'USB, pour le Bluetooth de la RTL8822CE ?
 - Le connecteur de debug à 8 broches cité par certaines fiches techniques
   est-il monté sur la carte ?
+- Avec la même image sur la microSD et l'eMMC, `root=LABEL=rootfs` peut
+  monter l'autre : pour l'instant, retirer la microSD après l'installation
+  sur eMMC. Un identifiant de système de fichiers propre à chaque carte
+  réglerait ça (J5).
 
 Réponses obtenues : les cartes ont 2 Go de RAM et un module eMMC de 64 Go ;
 la carte Wi-Fi est une Realtek RTL8822CE ; il n'y a pas de connecteur pour
-l'UART de debug.
+l'UART de debug. Le réseau utilise `systemd-networkd` (choix par défaut ;
+`ifupdown` peut être installé à la place).

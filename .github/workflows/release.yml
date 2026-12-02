@@ -1,0 +1,52 @@
+name: Release
+
+# On a v* tag: build everything (build.yml), then publish a GitHub Release
+# with the version's notes from CHANGELOG.md, the image, the kernel packages
+# and U-Boot. "Re-run all jobs" on a failed run publishes it again.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: nanopi-zero2-debian
+          path: dist
+
+      - name: Gather the release files
+        run: |
+          mkdir release
+          cp dist/image/*.img.xz dist/kernel/*.deb release/
+          cp dist/u-boot/u-boot-rockchip.bin dist/u-boot/j1-test-sd.img.xz release/
+          cp dist/rootfs/packages.txt release/
+          (cd release && sha256sum -- * > SHA256SUMS)
+          cat release/SHA256SUMS
+
+      - name: Release notes
+        run: ./scripts/release-notes.sh "${GITHUB_REF_NAME#v}" > notes.md
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release edit "$GITHUB_REF_NAME" --notes-file notes.md
+            gh release upload "$GITHUB_REF_NAME" release/* --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" release/* \
+              --title "NanoPi Zero2 Debian ${GITHUB_REF_NAME#v}" --notes-file notes.md
+          fi

@@ -27,56 +27,11 @@ RKBIN=$BUILD/rkbin
 DEFCONFIG=nanopi-zero2-rk3528_defconfig
 JOBS=${JOBS:-$(nproc)}
 
-case "$(uname -m)" in
-	aarch64 | arm64) CROSS_COMPILE=${CROSS_COMPILE:-} ;;
-	*) CROSS_COMPILE=${CROSS_COMPILE:-aarch64-linux-gnu-} ;;
-esac
-export CROSS_COMPILE
-
-log() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
-die() {
-	printf '\033[1;31merror:\033[0m %s\n' "$*" >&2
-	exit 1
-}
-
-for tool in git make "${CROSS_COMPILE}gcc" dtc swig xz sha256sum; do
-	command -v "$tool" >/dev/null || die "missing tool: $tool (see README, Prerequisites)"
-done
+# shellcheck source=lib/common.sh
+. "$ROOT/lib/common.sh"
+set_cross_compile
+need_tools git make "${CROSS_COMPILE}gcc" dtc swig xz sha256sum
 python3 -c 'import elftools' 2>/dev/null || die "missing Python module: pyelftools (python3-pyelftools)"
-
-# fetch REPO_DIR URL REF EXPECTED_COMMIT [SPARSE_PATTERN...]
-# Shallow-fetches REF into REPO_DIR and checks out EXPECTED_COMMIT, refusing
-# anything else. With sparse patterns, only those files are downloaded.
-fetch() {
-	local dir=$1 url=$2 ref=$3 expected=$4
-	shift 4
-	if [[ ! -d $dir/.git ]]; then
-		git init -q "$dir"
-		git -C "$dir" remote add origin "$url"
-		if (($#)); then
-			git -C "$dir" config core.sparseCheckout true
-			printf '%s\n' "$@" >"$dir/.git/info/sparse-checkout"
-		fi
-	fi
-	if [[ $(git -C "$dir" rev-parse -q --verify 'HEAD^{commit}' || true) != "$expected" ]]; then
-		log "Fetching $url ($ref)"
-		if (($#)); then
-			git -C "$dir" fetch -q --depth 1 --filter=blob:none origin "$ref"
-		else
-			git -C "$dir" fetch -q --depth 1 origin "$ref"
-		fi
-		local got
-		got=$(git -C "$dir" rev-parse 'FETCH_HEAD^{commit}')
-		[[ $got == "$expected" ]] || die "$url $ref is $got, expected $expected"
-		git -C "$dir" -c advice.detachedHead=false checkout -q --force "$got"
-	fi
-}
-
-check_sha256() {
-	local file=$1 expected=$2 got
-	got=$(sha256sum "$file" | cut -d' ' -f1)
-	[[ $got == "$expected" ]] || die "$file: SHA-256 is $got, expected $expected"
-}
 
 mkdir -p "$BUILD" "$OUT"
 
@@ -88,14 +43,7 @@ check_sha256 "$RKBIN/$RKBIN_BL31" "$RKBIN_BL31_SHA256"
 check_sha256 "$RKBIN/$RKBIN_DDR" "$RKBIN_DDR_SHA256"
 
 # Start from the pinned tree every time, then apply our patches.
-git -C "$SRC" reset -q --hard
-git -C "$SRC" clean -q -fdx
-shopt -s nullglob
-for patch in "$ROOT"/u-boot/patches/*.patch; do
-	log "Applying $(basename "$patch")"
-	git -C "$SRC" apply "$patch"
-done
-shopt -u nullglob
+reset_and_patch "$SRC" "$ROOT/u-boot/patches"
 
 # Build. The date in U-Boot's banner is the commit's, so builds are repeatable.
 SOURCE_DATE_EPOCH=$(git -C "$SRC" log -1 --format=%ct)

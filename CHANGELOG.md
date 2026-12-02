@@ -34,6 +34,32 @@ All notable changes to this project are documented here. The format follows
 - Hardware survey: the project's boards (2 GB, 64 GB eMMC, RTL8822CE Wi-Fi
   card, no debug UART header); the RTL8822CE's upstream driver and firmware.
 
+- `kernel/build.sh` (milestone J2): Linux 7.3.7 as Debian packages
+  (`linux-image-7.3.7-zero2`, `linux-headers-7.3.7-zero2`, version `7.3.7-1`),
+  configured from `defconfig` with every other SoC platform turned off and
+  `kernel/zero2.config` (board, Docker, router, RTL8822CE Wi-Fi, storage, a
+  console without a UART); every line of the fragment is checked.
+- Kernel patches: PCIe for the M.2 slot, and a ramoops region so the last
+  kernel log survives a reboot.
+- `kernel/test/smoke.sh`: checks the packages and the device tree, and boots
+  the kernel in QEMU.
+- [ADR 0004](docs/adr/0004-a-console-without-a-debug-uart.md): a console
+  without a debug UART (USB serial gadget on USB-C, netconsole, pstore).
+- `rootfs/build.sh` and `image/mk-image.sh` (milestone J3): Debian 13 arm64
+  with mmdebstrap, our kernel, `systemd-networkd`, the RTL8822CE firmware,
+  zram swap, a first-boot service that grows the root file system and creates
+  the SSH host keys, and a user `zero2` whose password must be changed at the
+  first login; written to a GPT image with U-Boot.
+- `image/test/qemu-boot.sh`: boots the image's Debian in QEMU and checks the
+  first boot, the login prompt and SSH.
+- `nanopi-report`, on the image: gathers the board test's results in one
+  file.
+- `lib/common.sh`: helpers shared by the build scripts.
+- GitHub Actions (milestone J4): `build.yml` builds and tests everything on
+  a native arm64 runner for every push and pull request; `release.yml`
+  publishes a GitHub Release with the image and the kernel packages on a
+  `v*` tag, with its notes from this file (`scripts/release-notes.sh`).
+
 ### Changed
 
 - The serial adapter is optional: the boards have no debug UART header.

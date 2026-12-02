@@ -37,6 +37,33 @@ Les changements notables du projet sont consignés ici. Le format suit
   Wi-Fi RTL8822CE, pas de connecteur UART de debug) ; le pilote amont et le
   firmware de la RTL8822CE.
 
+- `kernel/build.sh` (jalon J2) : Linux 7.3.7 en paquets Debian
+  (`linux-image-7.3.7-zero2`, `linux-headers-7.3.7-zero2`, version `7.3.7-1`),
+  configuré depuis `defconfig` en coupant toutes les autres plateformes de
+  SoC, plus `kernel/zero2.config` (carte, Docker, routeur, Wi-Fi RTL8822CE,
+  stockage, console sans UART) ; chaque ligne du fragment est vérifiée.
+- Patches du noyau : PCIe pour le port M.2, et une zone ramoops pour que le
+  dernier log du noyau survive à un redémarrage.
+- `kernel/test/smoke.sh` : vérifie les paquets et le device tree, et démarre
+  le noyau dans QEMU.
+- [ADR 0004](../adr/0004-a-console-without-a-debug-uart.md) : une console
+  sans UART de debug (gadget série USB sur l'USB-C, netconsole, pstore).
+- `rootfs/build.sh` et `image/mk-image.sh` (jalon J3) : Debian 13 arm64 avec
+  mmdebstrap, notre noyau, `systemd-networkd`, le firmware de la RTL8822CE,
+  un swap zram, un service de premier démarrage qui agrandit le système de
+  fichiers racine et crée les clés SSH, et un utilisateur `zero2` dont le mot
+  de passe doit être changé au premier login ; le tout écrit dans une image
+  GPT avec U-Boot.
+- `image/test/qemu-boot.sh` : démarre la Debian de l'image dans QEMU et
+  vérifie le premier démarrage, l'invite de connexion et SSH.
+- `nanopi-report`, dans l'image : rassemble les résultats du test sur la
+  carte dans un fichier.
+- `lib/common.sh` : fonctions communes aux scripts de build.
+- GitHub Actions (jalon J4) : `build.yml` compile et teste tout sur une
+  machine arm64 native à chaque push et pull request ; `release.yml` publie
+  une GitHub Release avec l'image et les paquets du noyau sur un tag `v*`,
+  avec ses notes tirées du CHANGELOG (`scripts/release-notes.sh`).
+
 ### Modifié
 
 - L'adaptateur série devient optionnel : les cartes n'ont pas de connecteur

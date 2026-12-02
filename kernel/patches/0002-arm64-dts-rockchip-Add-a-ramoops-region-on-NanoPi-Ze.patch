@@ -1,0 +1,44 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 16:04:32 +0000
+Subject: [PATCH 2/2] arm64: dts: rockchip: Add a ramoops region on NanoPi
+ Zero2
+
+The boards this project uses have no debug UART header, so a kernel that
+crashes before userspace leaves no trace. Reserve 896 KiB at 0x110000 for
+ramoops, so the last kernel log can be read from /sys/fs/pstore after a
+reboot. The address is the one FriendlyElec's kernel uses for ramoops on
+this board: below 2 MiB, outside the RAM U-Boot hands to Linux and not
+used by the Rockchip BL31.
+
+Upstream-Status: Inappropriate [debugging aid for boards without a serial console]
+---
+ .../boot/dts/rockchip/rk3528-nanopi-zero2.dts     | 15 +++++++++++++++
+ 1 file changed, 15 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/rockchip/rk3528-nanopi-zero2.dts b/arch/arm64/boot/dts/rockchip/rk3528-nanopi-zero2.dts
+index b856e9a7b..e03014a58 100644
+--- a/arch/arm64/boot/dts/rockchip/rk3528-nanopi-zero2.dts
++++ b/arch/arm64/boot/dts/rockchip/rk3528-nanopi-zero2.dts
+@@ -190,6 +190,21 @@ vdd_logic: regulator-vdd-logic {
+ 		regulator-max-microvolt = <1006000>;
+ 		regulator-settling-time-up-us = <250>;
+ 	};
++
++	reserved-memory {
++		#address-cells = <2>;
++		#size-cells = <2>;
++		ranges;
++
++		/* Below 2 MiB: outside the RAM U-Boot gives Linux, unused by BL31 */
++		ramoops@110000 {
++			compatible = "ramoops";
++			reg = <0x0 0x110000 0x0 0xe0000>;
++			record-size = <0x14000>;
++			console-size = <0x80000>;
++			pmsg-size = <0x30000>;
++		};
++	};
+ };
+ 
+ &combphy {

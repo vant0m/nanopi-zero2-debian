@@ -1,0 +1,19 @@
+#!/bin/sh
+# First boot of a NanoPi Zero2 Debian image: grow the root partition and file
+# system to the whole card or eMMC, and create this board's SSH host keys.
+# Run once by nanopi-firstboot.service, which then disables itself.
+set -eu
+
+root_dev=$(findmnt -n -o SOURCE /)
+disk=/dev/$(lsblk -n -o PKNAME "$root_dev")
+part=$(cat "/sys/class/block/${root_dev#/dev/}/partition")
+
+echo "nanopi-firstboot: growing $root_dev (partition $part of $disk)"
+# growpart exits 1 when there is nothing to grow (NOCHANGE).
+growpart "$disk" "$part" || [ $? -eq 1 ]
+resize2fs "$root_dev"
+
+echo "nanopi-firstboot: creating SSH host keys"
+ssh-keygen -A
+
+systemctl disable nanopi-firstboot.service

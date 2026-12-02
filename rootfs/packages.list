@@ -1,0 +1,44 @@
+# Debian packages in the root filesystem, on top of mmdebstrap's "minbase".
+# One per line; comments and blank lines are ignored. The kernel comes from
+# out/kernel/ (kernel/build.sh), not from this list.
+
+# Base system
+systemd-sysv
+systemd-resolved
+systemd-timesyncd
+systemd-zram-generator
+dbus
+udev
+kmod
+initramfs-tools
+u-boot-menu
+sudo
+ca-certificates
+openssh-server
+
+# Network: systemd-networkd (part of systemd), tools, firewall
+iproute2
+iputils-ping
+nftables
+ethtool
+curl
+
+# Wi-Fi and Bluetooth: the RTL8822CE card's firmware and the tools to use it
+firmware-realtek
+wireless-regdb
+iw
+wpasupplicant
+rfkill
+
+# Storage and first boot (growpart, sfdisk)
+e2fsprogs
+dosfstools
+cloud-guest-utils
+fdisk
+
+# Everyday tools
+pciutils
+usbutils
+less
+nano
+bash-completion

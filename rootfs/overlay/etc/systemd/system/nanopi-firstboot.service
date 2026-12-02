@@ -1,0 +1,15 @@
+[Unit]
+Description=First boot: grow the root file system, create SSH host keys
+DefaultDependencies=no
+After=local-fs.target
+Before=ssh.service sysinit.target
+ConditionPathExists=!/etc/ssh/ssh_host_ed25519_key
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/nanopi-firstboot
+RemainAfterExit=yes
+StandardOutput=journal+console
+
+[Install]
+WantedBy=sysinit.target

@@ -1,0 +1,7 @@
+# The board's Gigabit Ethernet (end0), and USB Ethernet adapters: DHCP.
+# Docker's and other virtual interfaces have other names and are left alone.
+[Match]
+Name=end* eth* enx*
+
+[Network]
+DHCP=yes

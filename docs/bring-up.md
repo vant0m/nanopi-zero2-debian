@@ -126,10 +126,65 @@ button list
 
 `mmc dev 1` is the microSD card, `mmc dev 0` the eMMC.
 
+## J2 and J3 — the Debian image
+
+The kernel (J2) is tested on the board with the image (J3): a kernel alone
+has nothing to run.
+
+### 1. Write the image to a microSD card
+
+```sh
+xzcat nanopi-zero2-debian13-linux7.3.7-YYYYMMDD.img.xz | sudo dd of=/dev/sdX bs=4M conv=fsync status=progress
+```
+
+### 2. Boot
+
+Ethernet cable on the network, USB-C cable from a computer. Without a debug
+UART, the board shows how it is doing in three ways:
+
+| What                                   | Meaning                                                         |
+| -------------------------------------- | --------------------------------------------------------------- |
+| Red LED beating twice, pause, repeat   | Linux is running (heartbeat)                                    |
+| A new serial port on the computer      | `/dev/ttyACM0` (Linux), `/dev/tty.usbmodem*` (macOS), a COM port (Windows): kernel messages and a login prompt, at any speed |
+| `nanopi-zero2` in the router's DHCP list | the network is up; SSH works                                  |
+
+The first boot takes a minute longer: it grows the partition to the whole
+card and creates the SSH host keys.
+
+```sh
+tio /dev/ttyACM0                  # the console over USB-C
+ssh zero2@<the board's address>   # or over the network
+```
+
+Login `zero2`, password `zero2`: it must be changed at once.
+
+### 3. Send back
+
+```sh
+sudo nanopi-report > report.txt
+```
+
+`nanopi-report` gathers what [hardware.md](hardware.md) asks to test
+(storage, Ethernet, USB, PCIe and Wi-Fi, RTC, LEDs, buttons, CPU frequency,
+USB console, pstore, kernel errors). Send `report.txt` back, and say
+whether the red LED beats and whether the USB-C console appeared.
+
+To try the Wi-Fi as well: `sudo ip link set wlan0 up && sudo iw dev wlan0
+scan | grep SSID` (the interface name is in the report, under `iw dev`).
+
+### If nothing happens
+
+No heartbeat, no serial port and no network after three minutes:
+
+1. Test U-Boot alone with the J1 test image, above.
+2. If U-Boot works, boot the image again, wait three minutes, power off,
+   then boot it once more: if the second boot gets far enough for SSH or
+   the console, `ls /sys/fs/pstore` holds the first boot's last kernel
+   messages.
+
 ## Notes
 
 - The U-Boot build warns about a missing `tee-os` blob: OP-TEE is not used,
   U-Boot works without it.
-- From J2 on, without a serial console, Linux gets a console on the USB-C
-  port (USB serial gadget) and over the network; see the
-  [roadmap](roadmap.md).
+- How the console works without a UART:
+  [ADR 0004](adr/0004-a-console-without-a-debug-uart.md).

@@ -14,7 +14,7 @@ changed.
   rkbin DDR init and BL31
   ([ADR 0003](docs/adr/0003-rockchip-binaries-for-ddr-init-and-bl31.md))
 - Root filesystem: Debian 13 "trixie" arm64, built with `mmdebstrap`
-- Scripts: Bash; CI: GitHub Actions
+- Scripts: Bash, sharing `lib/common.sh`; CI: GitHub Actions
 
 ## Rules
 
@@ -27,7 +27,8 @@ changed.
 - **Patches** go in `kernel/patches/` (or `u-boot/patches/`), numbered, in
   `git format-patch` form, each with an `Upstream-Status:` line
   (`Pending`, `Submitted <link>`, `Backport <commit>`).
-- **Scripts** start with `set -euo pipefail` and pass `shellcheck`.
+- **Build scripts** start with `set -euo pipefail`; every script passes
+  `shellcheck`.
 - **Hardware claims are tested or say they are not.** `docs/hardware.md`
   separates "read in the sources" from "tested on a board".
 
@@ -42,7 +43,14 @@ changed.
 
 ```sh
 find . -name '*.sh' -not -path './.git/*' -not -path './build/*' -print0 | xargs -0 -r shellcheck -x
-shellcheck versions.env
+shellcheck versions.env rootfs/overlay/usr/local/sbin/*
+```
+
+Tests that need no board, after the matching build:
+
+```sh
+kernel/test/smoke.sh        # packages, device tree, kernel boots in QEMU
+image/test/qemu-boot.sh     # the image's Debian boots in QEMU, first boot, SSH
 ```
 
 Build trees go in `build/`, results in `out/`; both are ignored by git.

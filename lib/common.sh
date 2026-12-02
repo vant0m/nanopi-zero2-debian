@@ -1,0 +1,73 @@
+# shellcheck shell=bash
+# Helpers shared by the build scripts. Source it after setting ROOT.
+
+log() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
+
+die() {
+	printf '\033[1;31merror:\033[0m %s\n' "$*" >&2
+	exit 1
+}
+
+# Cross-compile on anything but an arm64 host, unless CROSS_COMPILE is set.
+set_cross_compile() {
+	case "$(uname -m)" in
+	aarch64 | arm64) CROSS_COMPILE=${CROSS_COMPILE:-} ;;
+	*) CROSS_COMPILE=${CROSS_COMPILE:-aarch64-linux-gnu-} ;;
+	esac
+	export CROSS_COMPILE
+}
+
+need_tools() {
+	local tool
+	for tool in "$@"; do
+		command -v "$tool" >/dev/null || die "missing tool: $tool (see README, Prerequisites)"
+	done
+}
+
+# fetch REPO_DIR URL REF EXPECTED_COMMIT [SPARSE_PATTERN...]
+# Shallow-fetches REF into REPO_DIR and checks out EXPECTED_COMMIT, refusing
+# anything else. With sparse patterns, only those files are downloaded.
+fetch() {
+	local dir=$1 url=$2 ref=$3 expected=$4
+	shift 4
+	if [[ ! -d $dir/.git ]]; then
+		git init -q "$dir"
+		git -C "$dir" remote add origin "$url"
+		if (($#)); then
+			git -C "$dir" config core.sparseCheckout true
+			printf '%s\n' "$@" >"$dir/.git/info/sparse-checkout"
+		fi
+	fi
+	if [[ $(git -C "$dir" rev-parse -q --verify 'HEAD^{commit}' || true) != "$expected" ]]; then
+		log "Fetching $url ($ref)"
+		if (($#)); then
+			git -C "$dir" fetch -q --depth 1 --filter=blob:none origin "$ref"
+		else
+			git -C "$dir" fetch -q --depth 1 origin "$ref"
+		fi
+		local got
+		got=$(git -C "$dir" rev-parse 'FETCH_HEAD^{commit}')
+		[[ $got == "$expected" ]] || die "$url $ref is $got, expected $expected"
+		git -C "$dir" -c advice.detachedHead=false checkout -q --force "$got"
+	fi
+}
+
+check_sha256() {
+	local file=$1 expected=$2 got
+	got=$(sha256sum "$file" | cut -d' ' -f1)
+	[[ $got == "$expected" ]] || die "$file: SHA-256 is $got, expected $expected"
+}
+
+# reset_and_patch SRC_DIR PATCH_DIR
+# Puts SRC_DIR back to its pinned commit, then applies PATCH_DIR/*.patch.
+reset_and_patch() {
+	local src=$1 dir=$2 patch
+	git -C "$src" reset -q --hard
+	git -C "$src" clean -q -fdx
+	shopt -s nullglob
+	for patch in "$dir"/*.patch; do
+		log "Applying $(basename "$patch")"
+		git -C "$src" apply "$patch"
+	done
+	shopt -u nullglob
+}

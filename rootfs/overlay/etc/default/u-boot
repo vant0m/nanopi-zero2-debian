@@ -1,0 +1,15 @@
+# u-boot-menu: written to /boot/extlinux/extlinux.conf by u-boot-update,
+# which runs each time a kernel package is installed or removed.
+
+# The board's device tree, from the kernel package
+# (/usr/lib/linux-image-<release>/rockchip/rk3528-nanopi-zero2.dtb).
+U_BOOT_FDT="rockchip/rk3528-nanopi-zero2.dtb"
+
+# The root file system, by label: the same image boots from microSD or eMMC.
+U_BOOT_ROOT="root=LABEL=rootfs"
+
+# No debug UART on the board: the console is the USB-C port (USB serial
+# gadget, ttyGS0). See docs/adr/0004-a-console-without-a-debug-uart.md.
+U_BOOT_PARAMETERS="rootwait console=ttyGS0,115200"
+
+U_BOOT_TIMEOUT="10"

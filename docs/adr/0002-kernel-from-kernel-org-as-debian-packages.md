@@ -9,11 +9,21 @@ RK3528 driver the board needs.
 ## Decisions
 
 - **Sources from the [7.3.y stable branch][stable] on kernel.org**, the
-  release pinned in `versions.env` (`LINUX_VERSION`).
+  release pinned in `versions.env` (`LINUX_VERSION`). They are fetched with
+  git from the stable tree's GitHub mirror (`LINUX_GIT`) and refused unless
+  the tag points to `LINUX_COMMIT`.
 - **Configuration = `defconfig` + one fragment**, `kernel/zero2.config`,
   merged with `scripts/kconfig/merge_config.sh`. The fragment lists only what
   the board and its uses need (Docker, router, Wi-Fi, storage), so a reviewer
   can read it in one go.
+- **Every SoC platform but Rockchip is turned off** before the fragment is
+  merged (generated from `arch/arm64/Kconfig.platforms`, so it follows new
+  kernels by itself). The drivers of other SoCs drop out, which shortens the
+  build and the module list; generic drivers (virtio, PCIe and USB devices,
+  file systems) stay.
+- **Every line of the fragment is checked** after the merge. A symbol that
+  was renamed, or that lost a dependency in a new kernel, stops the build
+  instead of disappearing silently.
 - **Packaged with `make bindeb-pkg`**, which produces `linux-image-*` and
   `linux-headers-*`. Installed with `apt`/`dpkg`, they trigger Debian's hooks:
   `initramfs-tools` builds the initramfs and `u-boot-menu` rewrites

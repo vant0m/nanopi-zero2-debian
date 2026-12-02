@@ -19,3 +19,4 @@ jobs:
           shellcheck --version
           shellcheck versions.env
           find . -name '*.sh' -not -path './.git/*' -not -path './build/*' -print0 | xargs -0 -r shellcheck -x
+          shellcheck rootfs/overlay/usr/local/sbin/*

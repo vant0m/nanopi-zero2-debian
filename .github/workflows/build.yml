@@ -1,0 +1,73 @@
+name: Build
+
+# Builds U-Boot, the kernel packages and the image on a native arm64 runner,
+# runs the tests that need no board, and keeps the results as artifacts.
+# On a v* tag, release.yml runs this workflow and publishes the results.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    # Free arm64 runners for public repositories: no cross-compiling, no
+    # emulation for the root file system.
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
+            build-essential make bison flex bc python3-pyelftools python3-setuptools swig \
+            device-tree-compiler libgnutls28-dev uuid-dev libssl-dev xz-utils \
+            debhelper libelf-dev rsync kmod cpio dwarves u-boot-tools \
+            fdisk dosfstools mtools e2fsprogs \
+            mmdebstrap debian-archive-keyring qemu-system-arm
+
+      - name: U-Boot
+        run: ./u-boot/build.sh
+
+      - name: U-Boot test image (J1)
+        run: ./u-boot/test-image.sh
+
+      - name: Kernel
+        run: ./kernel/build.sh
+
+      - name: Kernel smoke test
+        run: ./kernel/test/smoke.sh
+
+      - name: Root file system
+        run: sudo -E ./rootfs/build.sh
+
+      - name: Image
+        run: sudo -E ./image/mk-image.sh
+
+      - name: Image boot test
+        run: sudo -E ./image/test/qemu-boot.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nanopi-zero2-debian
+          path: |
+            out/image/*.img.xz
+            out/image/SHA256SUMS
+            out/kernel/*.deb
+            out/kernel/SHA256SUMS
+            out/u-boot/u-boot-rockchip.bin
+            out/u-boot/j1-test-sd.img.xz
+            out/u-boot/SHA256SUMS
+            out/rootfs/packages.txt
+          if-no-files-found: error
+          retention-days: 30

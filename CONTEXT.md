@@ -21,5 +21,9 @@ The words this project uses, in the sense it uses them.
 | **UMS**                 | USB mass storage: U-Boot's `ums` command shows a disk (the eMMC) as a USB drive to another computer.     |
 | **bindeb-pkg**          | Kernel make target that builds `.deb` packages (`linux-image-*`, `linux-headers-*`).                    |
 | **mmdebstrap**          | Tool that builds a Debian root filesystem, also for another architecture.                               |
+| **USB serial gadget**   | The kernel making the USB-C port look like a serial adapter to the computer at the other end (`ttyGS0` on the board, `ttyACM0` on a Linux computer). |
+| **netconsole**          | Kernel messages sent over the network as UDP packets.                                                    |
+| **pstore / ramoops**    | Keeping the kernel log in a reserved piece of RAM, so it can be read in `/sys/fs/pstore` after a crash and a reboot. |
+| **Smoke test**          | `kernel/test/smoke.sh`: checks the packages and the device tree, and boots the kernel in QEMU, without a board. |
 | **Upstream-Status**     | Line in each patch saying whether it was sent upstream, and where.                                       |
 | **J0…J5**               | The roadmap's milestones (`docs/roadmap.md`).                                                            |

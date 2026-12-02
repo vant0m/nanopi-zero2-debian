@@ -10,6 +10,7 @@ _Debian 13 on a mainline Linux 7.3 kernel for the FriendlyElec NanoPi Zero2 (RK3
 
 [Install](#install) • [Usage](#usage) • [How it works](#how-it-works) • [Hardware](docs/hardware.md) • [Roadmap](docs/roadmap.md) • [Changelog](CHANGELOG.md) • [Français](docs/fr/README.md)
 
+[![Build][badge-build]][ci-build]
 [![Lint][badge-lint]][ci-lint]
 [![Linux][badge-linux]][linux-stable]
 [![U-Boot][badge-uboot]][uboot]
@@ -22,9 +23,10 @@ _Debian 13 on a mainline Linux 7.3 kernel for the FriendlyElec NanoPi Zero2 (RK3
 </div>
 
 > [!WARNING]
-> **Work in progress — milestone J1.** U-Boot builds and waits for its first
-> test on a board ([bring-up](docs/bring-up.md)); there is no system to flash
-> yet. Follow the [roadmap](docs/roadmap.md).
+> **Work in progress — milestones J1 to J3 built, not yet tested on a
+> board.** U-Boot, the kernel packages and the image build, and the image's
+> Debian boots in QEMU; the board tests come next
+> ([bring-up](docs/bring-up.md), [roadmap](docs/roadmap.md)).
 
 <details>
 <summary><kbd>Table of contents</kbd></summary>
@@ -111,7 +113,7 @@ Debian packages, so the board is maintained like any other Debian machine.
 | Docker                  | any recent | Reproducible build environment               | [docs.docker.com](https://docs.docker.com)                               |
 | rkdeveloptool           | any recent | Maskrom recovery over USB-C                  | [GitHub](https://github.com/rockchip-linux/rkdeveloptool)                |
 | ShellCheck              | any recent | Lint for the build scripts                   | [shellcheck.net](https://www.shellcheck.net)                             |
-| GitHub Actions          | —          | Lint now; kernel, image and releases later   | [workflows](.github/workflows/)                                          |
+| GitHub Actions          | —          | Lint, build and tests on arm64, releases     | [workflows](.github/workflows/)                                          |
 
 </details>
 
@@ -158,13 +160,14 @@ Debian packages, so the board is maintained like any other Debian machine.
 | Kernel build         | `build-essential gcc-aarch64-linux-gnu bc bison flex libssl-dev libelf-dev dwarves cpio kmod rsync dpkg-dev debhelper` | [kernel docs](https://docs.kernel.org/kbuild/) |
 | U-Boot build         | `python3-pyelftools swig device-tree-compiler libgnutls28-dev uuid-dev`                                           | [U-Boot docs](https://docs.u-boot.org/en/latest/build/) |
 | Root filesystem      | `mmdebstrap qemu-user-static binfmt-support debian-archive-keyring`                                               | [mmdebstrap](https://manpages.debian.org/mmdebstrap) |
-| Image                | `parted e2fsprogs xz-utils`                                                                                       | —                                                 |
+| Image                | `fdisk e2fsprogs xz-utils`                                                                                        | —                                                 |
+| Tests _(optional)_   | `qemu-system-arm dosfstools mtools`                                                                               | [QEMU](https://www.qemu.org/docs/master/system/arm/virt.html) |
 | Docker _(optional)_  | `docker.io` or Docker Engine                                                                                      | [docs.docker.com](https://docs.docker.com)        |
 
 ### <a name="flash-an-image"></a>Flash an image
 
-_Release images arrive with milestone J3._ The image will be flashed like any
-other, here to a microSD card seen as `/dev/sdX`:
+Built by `image/mk-image.sh` (published releases arrive with J4). Here to a
+microSD card seen as `/dev/sdX`:
 
 ```sh
 xzcat nanopi-zero2-debian13-linux7.3.7-YYYYMMDD.img.xz | sudo dd of=/dev/sdX bs=4M conv=fsync status=progress
@@ -172,15 +175,42 @@ xzcat nanopi-zero2-debian13-linux7.3.7-YYYYMMDD.img.xz | sudo dd of=/dev/sdX bs=
 
 ### <a name="build-from-source"></a>Build from source
 
+As root (the root file system's owners are kept), about 45 minutes on four
+cores, most of it the kernel:
+
 ```sh
 git clone https://github.com/vant0m/nanopi-zero2-debian.git
 cd nanopi-zero2-debian
-./u-boot/build.sh       # → out/u-boot/: u-boot-rockchip.bin, u-boot-sd.img.xz
-./u-boot/test-image.sh  # → out/u-boot/j1-test-sd.img.xz (test without serial console)
+./u-boot/build.sh           # → out/u-boot/   u-boot-rockchip.bin
+./kernel/build.sh           # → out/kernel/   linux-image and linux-headers .deb
+./rootfs/build.sh           # → out/rootfs/   rootfs.tar (Debian 13 + the kernel)
+./image/mk-image.sh         # → out/image/    nanopi-zero2-debian13-linux7.3.7-*.img.xz
 ```
 
-The kernel (J2), then the root filesystem and the image (J3) come next. To
-test U-Boot on a board: [docs/bring-up.md](docs/bring-up.md).
+On an x86_64 host, the root file system's arm64 programs run through
+qemu-user: register it once with
+`cat /usr/lib/binfmt.d/qemu-aarch64.conf > /proc/sys/fs/binfmt_misc/register`
+(or `systemctl restart systemd-binfmt` where systemd runs).
+
+<details>
+<summary>🔹 <b>Tests without a board, and options</b></summary>
+
+```sh
+./kernel/test/smoke.sh      # packages, device tree, kernel boots in QEMU
+./image/test/qemu-boot.sh   # the image's Debian boots in QEMU: first boot, login, SSH
+./u-boot/test-image.sh      # → out/u-boot/j1-test-sd.img.xz, U-Boot test for the board
+```
+
+| Variable                  | Effect                                                             |
+| ------------------------- | ------------------------------------------------------------------ |
+| `ROOTFS_USER`             | User created on the image (default `zero2`, password = name, to change at first login) |
+| `ROOTFS_AUTHORIZED_KEYS`  | File of SSH public keys for that user                              |
+| `JOBS`                    | Parallel build jobs (default: all cores)                           |
+| `BUILD_DIR`, `OUT_DIR`    | Where build trees and results go (default `build/`, `out/`)        |
+
+</details>
+
+To test on a board: [docs/bring-up.md](docs/bring-up.md).
 
 ### <a name="pinned-versions"></a>Pinned versions
 
@@ -190,6 +220,8 @@ test U-Boot on a board: [docs/bring-up.md](docs/bring-up.md).
 | Variable        | Value                              | Effect                                     |
 | --------------- | ---------------------------------- | ------------------------------------------ |
 | `LINUX_VERSION` | `7.3.7`                            | Kernel release from the 7.3.y stable branch |
+| `LINUX_COMMIT`  | `c75c928b…`                        | Commit the tag `v7.3.7` must point to      |
+| `LINUX_PKG_REVISION` | `1`                           | Debian revision of our kernel packages (`7.3.7-1`) |
 | `UBOOT_VERSION` | `v2026.10`                         | U-Boot tag                                 |
 | `UBOOT_COMMIT`  | `55084065…`                        | Commit the tag must point to               |
 | `RKBIN_COMMIT`  | `3e288fe8…`                        | rkbin commit the two blobs come from       |
@@ -210,14 +242,25 @@ Each rkbin binary also has its SHA-256 (`RKBIN_BL31_SHA256`,
 
 ## <a name="usage"></a>🎮 Usage
 
-_Planned for J3; the details may change while the board is brought up._
+_Not yet tested on a board; the details may change during bring-up._
 
-1. Flash the image to a microSD card, plug in Ethernet and power.
-2. Log in over SSH, or on the serial console at 1,500,000 baud.
-3. Update like any Debian machine: kernel packages included.
-4. To move to eMMC: boot from microSD, stop in U-Boot and run `ums 0 mmc 0`.
-   The eMMC then shows up as a USB drive on the computer at the other end of
-   the USB-C cable, and the image is written to it with `dd`.
+1. Flash the image to a microSD card, plug in Ethernet and power. The first
+   boot takes a minute longer: it grows the partition to the whole card and
+   creates the SSH host keys. The red LED beats while Linux runs.
+2. Log in over SSH (`ssh zero2@<address>`), or on the console over the USB-C
+   cable (`/dev/ttyACM0` on a Linux computer). User `zero2`, password
+   `zero2`, to be changed at the first login.
+3. Update like any Debian machine. Network: `systemd-networkd`, DHCP on
+   Ethernet (`/etc/systemd/network/`).
+4. To move to eMMC, from the system running on the microSD card: copy the
+   image to the board, write it to the eMMC (`/dev/mmcblk0`; check with
+   `lsblk`), power off, take the microSD card out:
+
+   ```sh
+   xzcat nanopi-zero2-debian13-*.img.xz | sudo dd of=/dev/mmcblk0 bs=4M conv=fsync
+   ```
+
+5. Hardware report for bug reports and bring-up: `sudo nanopi-report`.
 
 <div align="right">
 
@@ -243,12 +286,12 @@ flowchart LR
 ```
 
 <details>
-<summary>🔹 <b>Image layout (planned)</b></summary>
+<summary>🔹 <b>Image layout</b></summary>
 
 | Offset            | Content                                                                 |
 | ----------------- | ----------------------------------------------------------------------- |
 | sector 64 (32 KiB) | `u-boot-rockchip.bin` (9.4 MB): DDR init and U-Boot SPL, then BL31 + U-Boot (FIT) from sector 16384 (8 MiB) |
-| 16 MiB            | Partition 1, ext4, label `rootfs`: Debian, with `/boot/extlinux/extlinux.conf` |
+| 16 MiB            | GPT partition 1, ext4, label `rootfs`: Debian, with `/boot/extlinux/extlinux.conf`; grown to the whole card at the first boot |
 
 </details>
 
@@ -289,10 +332,10 @@ tested on a board yet. Details and sources: [docs/hardware.md](docs/hardware.md)
 | Milestone | Goal                                                                 | Status         |
 | --------- | -------------------------------------------------------------------- | -------------- |
 | J0        | Repository skeleton, decisions, hardware survey                      | ✅ done        |
-| J1        | U-Boot boots from microSD to its prompt on the serial console        | 🚧 in progress |
-| J2        | Kernel 7.3.y as `.deb`, boots to a Debian login, core hardware works | ⏳             |
-| J3        | Flashable image, eMMC install, first-boot setup                      | ⏳             |
-| J4        | CI builds and GitHub Releases                                        | ⏳             |
+| J1        | U-Boot boots from microSD; checks run on the board                   | 🔨 built, board test pending |
+| J2        | Kernel 7.3.y as `.deb`, boots to a Debian login, core hardware works | 🔨 built, board test pending |
+| J3        | Flashable image, eMMC install, first-boot setup                      | 🔨 built, board test pending |
+| J4        | CI builds and GitHub Releases                                        | 🚧 in progress |
 | J5        | M.2/PCIe patch, thermal, following 7.3.y and the next kernels        | ⏳             |
 
 Details, acceptance criteria and open questions: [docs/roadmap.md](docs/roadmap.md).
@@ -337,6 +380,7 @@ notes in [AGENTS.md](AGENTS.md).
 
 </div>
 
+[badge-build]: https://img.shields.io/github/actions/workflow/status/vant0m/nanopi-zero2-debian/build.yml?branch=main&label=build&style=flat-square
 [badge-lint]: https://img.shields.io/github/actions/workflow/status/vant0m/nanopi-zero2-debian/lint.yml?branch=main&label=lint&style=flat-square
 [badge-linux]: https://img.shields.io/badge/Linux-7.3.7-FCC624?style=flat-square&logo=linux&logoColor=black
 [badge-uboot]: https://img.shields.io/badge/U--Boot-v2026.10-0A7BBB?style=flat-square
@@ -344,6 +388,7 @@ notes in [AGENTS.md](AGENTS.md).
 [badge-version]: https://img.shields.io/github/v/tag/vant0m/nanopi-zero2-debian?label=version&sort=semver&style=flat-square
 [badge-license]: https://img.shields.io/github/license/vant0m/nanopi-zero2-debian?style=flat-square
 [badge-commit]: https://img.shields.io/github/last-commit/vant0m/nanopi-zero2-debian?style=flat-square
+[ci-build]: https://github.com/vant0m/nanopi-zero2-debian/actions/workflows/build.yml
 [ci-lint]: https://github.com/vant0m/nanopi-zero2-debian/actions/workflows/lint.yml
 [linux-stable]: https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git/log/?h=linux-7.3.y
 [uboot]: https://github.com/u-boot/u-boot/tree/v2026.10

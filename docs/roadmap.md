@@ -30,48 +30,65 @@ the repository for J0 and J4.
 **Done when** the board prints the U-Boot banner and prompt on the serial
 console, sees the microSD, the eMMC (`mmc list`) and the Ethernet link.
 
-## J2 — Kernel 7.3.y
+## J2 — Kernel 7.3.y 🚧
 
-- `kernel/build.sh`: fetches Linux `LINUX_VERSION`, applies `kernel/patches/`,
-  builds with `defconfig` plus our fragment `kernel/zero2.config`, produces
-  `linux-image-*` and `linux-headers-*` with `make bindeb-pkg`.
-- The fragment covers the uses chosen for the boards:
+- [x] `kernel/build.sh`: fetches Linux 7.3.7 (checked against
+  `LINUX_COMMIT`), applies `kernel/patches/`, configures `defconfig` with
+  every other SoC platform off plus `kernel/zero2.config`, checks that every
+  line of the fragment stuck, and builds `linux-image-7.3.7-zero2` and
+  `linux-headers-7.3.7-zero2` with `make bindeb-pkg`.
+- [x] The fragment covers the uses chosen for the boards:
   - **Docker:** cgroups v2, namespaces, overlayfs, veth, bridge, seccomp.
-  - **Router / firewall:** nftables, conntrack, NAT, 802.1Q VLAN, bridge
-    filtering, WireGuard, traffic control.
+  - **Router / firewall:** nftables (with iptables-nft), conntrack, NAT,
+    802.1Q VLAN, bridge filtering, WireGuard, PPPoE, traffic control.
   - **Wi-Fi/Bluetooth:** PCIe, cfg80211/mac80211, `rtw88_8822ce` for the
     RTL8822CE card, firmware from Debian's `firmware-realtek`; `btusb` and
     `btrtl` if the slot carries the card's USB Bluetooth.
-  - **Storage:** eMMC, SD, ext4, btrfs.
-  - **A console without a debug UART:** USB serial gadget on the USB-C port
-    (a getty on `ttyGS0`), `netconsole`, and pstore/ramoops so the last
-    kernel log survives a reboot.
-- First patch: enable PCIe and the M.2 slot in `rk3528-nanopi-zero2.dts`.
+  - **Storage:** eMMC, SD, ext4, btrfs, zram.
+  - **A console without a debug UART** ([ADR 0004](adr/0004-a-console-without-a-debug-uart.md)):
+    USB serial gadget on the USB-C port (`ttyGS0`), netconsole, pstore/ramoops.
+- [x] Patches: `0001` PCIe and the M.2 slot (`Upstream-Status: Pending`),
+  `0002` the ramoops region.
+- [x] `kernel/test/smoke.sh`: package contents, device tree, boot to
+  userspace in QEMU on a Cortex-A53.
+- [ ] Tested on a board, with the J3 image.
 
-**Done when** a hand-made microSD boots to a Debian login and every line of
-[docs/hardware.md](hardware.md) has been tested.
+**Done when** the image boots to a Debian login on the board and every line
+of [docs/hardware.md](hardware.md) has been tested.
 
-## J3 — Image and installation
+## J3 — Image and installation 🚧
 
-- `rootfs/`: mmdebstrap recipe for Debian 13 arm64 (SSH, `u-boot-menu`,
-  `systemd-networkd` or `ifupdown`, firmware), with the kernel packages from J2.
-- `image/mk-image.sh`: GPT image, U-Boot at sector 64, ext4 root at 16 MiB,
-  compressed to `.img.xz`.
-- First boot: grow the root partition, generate SSH host keys, create the
-  user.
-- eMMC install: from U-Boot with `ums 0 mmc 0`, or from the system booted on
-  microSD; Maskrom with `rkdeveloptool` documented as recovery.
+- [x] `rootfs/build.sh`: mmdebstrap, Debian 13 arm64, the packages in
+  `rootfs/packages.list`, the files in `rootfs/overlay/`, our kernel package
+  (initramfs and `extlinux.conf` written by Debian's own hooks), a user
+  `zero2` whose password must be changed at the first login.
+- [x] Network: `systemd-networkd` with DHCP on Ethernet, `systemd-resolved`.
+- [x] First boot (`nanopi-firstboot`): grow the root partition and file
+  system, create the SSH host keys.
+- [x] `image/mk-image.sh`: GPT image, U-Boot at sector 64, ext4 root at
+  16 MiB labelled `rootfs`, compressed to `.img.xz`.
+- [x] `image/test/qemu-boot.sh`: the image's Debian boots in QEMU, the first
+  boot does its work, the login prompt appears, SSH answers.
+- [x] `nanopi-report`: one command that gathers the board test's results.
+- [x] eMMC install documented: `dd` from the system running on microSD.
+- [ ] Tested on a board, from microSD and from eMMC.
 
 **Done when** a release-style image boots from microSD and from eMMC with no
 manual step.
 
-## J4 — CI and releases
+## J4 — CI and releases 🚧
 
-- Docker build environment (`docker/`).
-- Workflows: kernel, U-Boot, image, one per check with its README badge, as
-  in Shy Safari.
-- On a `v*` tag: GitHub Release with the image, the kernel packages and the
-  notes from CHANGELOG.md.
+- [x] `.github/workflows/build.yml`: on every push to `main` and every pull
+  request, builds U-Boot, the J1 test image, the kernel, the root file
+  system and the image on GitHub's native arm64 runner (free for public
+  repositories: no cross-compiling, no emulation), runs the kernel smoke test
+  and the image boot test, and keeps the results as artifacts for 30 days.
+- [x] `.github/workflows/release.yml`: on a `v*` tag, runs the build and
+  publishes a GitHub Release with the image, the kernel packages, U-Boot,
+  the J1 test image, the package list and their SHA-256, with the version's
+  notes from CHANGELOG.md (`scripts/release-notes.sh`).
+- [ ] First green run on GitHub.
+- [ ] First release (`v0.1.0`), once the board tests pass.
 
 ## J5 — Gaps and upkeep
 
@@ -84,10 +101,13 @@ manual step.
 
 ## Open questions
 
-- `systemd-networkd` or `ifupdown` for networking, given the router use?
 - Does the BootROM try the eMMC or the microSD first? (The J1 test tells.)
 - Does the M.2 slot carry USB, for the RTL8822CE's Bluetooth?
 - Is the 8-pin debug connector some spec sheets mention fitted on the board?
+- With the same image on microSD and eMMC, `root=LABEL=rootfs` may mount
+  the other one: for now, take the microSD card out after installing to
+  eMMC. A unique file system ID per board would fix it (J5).
 
 Answered: the boards have 2 GB of RAM and a 64 GB eMMC module; the Wi-Fi
-card is a Realtek RTL8822CE; there is no debug UART header.
+card is a Realtek RTL8822CE; there is no debug UART header. Networking uses
+`systemd-networkd` (chosen by default; `ifupdown` can be installed instead).
