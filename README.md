@@ -157,7 +157,7 @@ Debian packages, so the board is maintained like any other Debian machine.
 | Tool                 | Debian / Ubuntu packages                                                                                          | Link                                              |
 | -------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
 | Git                  | `git`                                                                                                             | [git-scm.com](https://git-scm.com)                |
-| Kernel build         | `build-essential gcc-aarch64-linux-gnu bc bison flex libssl-dev libelf-dev dwarves cpio kmod rsync dpkg-dev debhelper` | [kernel docs](https://docs.kernel.org/kbuild/) |
+| Kernel build         | `build-essential gcc-aarch64-linux-gnu libc6-dev-arm64-cross bc bison flex libssl-dev libelf-dev dwarves cpio kmod rsync dpkg-dev debhelper` | [kernel docs](https://docs.kernel.org/kbuild/) |
 | U-Boot build         | `python3-pyelftools swig device-tree-compiler libgnutls28-dev uuid-dev`                                           | [U-Boot docs](https://docs.u-boot.org/en/latest/build/) |
 | Root filesystem      | `mmdebstrap qemu-user-static binfmt-support debian-archive-keyring`                                               | [mmdebstrap](https://manpages.debian.org/mmdebstrap) |
 | Image                | `fdisk e2fsprogs xz-utils`                                                                                        | —                                                 |

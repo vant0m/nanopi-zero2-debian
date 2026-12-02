@@ -161,7 +161,7 @@ environ 30 Go de disque libre et 8 Go de RAM.
 | Outil                    | Paquets Debian / Ubuntu                                                                                           | Lien                                              |
 | ------------------------ | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
 | Git                      | `git`                                                                                                             | [git-scm.com](https://git-scm.com)                |
-| Build du noyau           | `build-essential gcc-aarch64-linux-gnu bc bison flex libssl-dev libelf-dev dwarves cpio kmod rsync dpkg-dev debhelper` | [docs du noyau](https://docs.kernel.org/kbuild/) |
+| Build du noyau           | `build-essential gcc-aarch64-linux-gnu libc6-dev-arm64-cross bc bison flex libssl-dev libelf-dev dwarves cpio kmod rsync dpkg-dev debhelper` | [docs du noyau](https://docs.kernel.org/kbuild/) |
 | Build d'U-Boot           | `python3-pyelftools swig device-tree-compiler libgnutls28-dev uuid-dev`                                           | [docs U-Boot](https://docs.u-boot.org/en/latest/build/) |
 | Système de fichiers      | `mmdebstrap qemu-user-static binfmt-support debian-archive-keyring`                                               | [mmdebstrap](https://manpages.debian.org/mmdebstrap) |
 | Image                    | `fdisk e2fsprogs xz-utils`                                                                                        | —                                                 |
