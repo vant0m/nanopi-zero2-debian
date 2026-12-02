@@ -58,11 +58,11 @@ packages=$(sed -e 's/#.*//' -e '/^[[:space:]]*$/d' "$ROOT/rootfs/packages.list" 
 hooks=(
 	--customize-hook="sync-in $ROOT/rootfs/overlay /"
 	# The kernel was installed with the other packages, possibly before
-	# initramfs-tools: make sure its initramfs exists, then write
-	# extlinux.conf again now that /etc/default/u-boot is ours.
-	--customize-hook="[ -e \"\$1/boot/initrd.img-$RELEASE\" ] || chroot \"\$1\" update-initramfs -c -k $RELEASE"
+	# initramfs-tools, and before our initramfs hooks: build its initramfs
+	# again, then write extlinux.conf now that /etc/default/u-boot is ours.
+	--customize-hook="chroot \"\$1\" update-initramfs -c -k $RELEASE || chroot \"\$1\" update-initramfs -u -k $RELEASE"
 	--customize-hook='chroot "$1" u-boot-update'
-	--customize-hook='chroot "$1" systemctl enable systemd-networkd.service nanopi-firstboot.service'
+	--customize-hook='chroot "$1" systemctl enable systemd-networkd.service nanopi-firstboot.service nanopi-diag.service'
 	# The user: sudo rights, password = name, to be changed at the first login.
 	--customize-hook="chroot \"\$1\" useradd --create-home --shell /bin/bash --groups sudo,adm $USER_NAME"
 	--customize-hook="echo '$USER_NAME:$USER_NAME' | chroot \"\$1\" chpasswd"

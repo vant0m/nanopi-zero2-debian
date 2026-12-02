@@ -1,0 +1,37 @@
+#!/bin/sh
+# Diagnostic boot (image/mk-diag-image.sh): save the kernel log to the DIAG
+# partition as soon as the initramfs runs, before the root file system is
+# mounted. Does nothing unless the kernel command line has diag.variant=N.
+PREREQ="udev"
+prereqs() { echo "$PREREQ"; }
+case "$1" in
+prereqs)
+	prereqs
+	exit 0
+	;;
+esac
+
+variant=
+read -r cmdline </proc/cmdline
+for arg in $cmdline; do
+	case "$arg" in
+	diag.variant=*) variant=${arg#diag.variant=} ;;
+	esac
+done
+[ -n "$variant" ] || exit 0
+
+# Wait up to 10 s for the partition to show up.
+dev=/dev/disk/by-label/DIAG
+i=0
+while [ ! -e "$dev" ] && [ "$i" -lt 10 ]; do
+	sleep 1
+	i=$((i + 1))
+done
+[ -e "$dev" ] || exit 0
+
+mkdir -p /run/diag
+mount -t vfat "$dev" /run/diag || exit 0
+dmesg >"/run/diag/v$variant-initramfs.txt"
+sync
+umount /run/diag
+exit 0

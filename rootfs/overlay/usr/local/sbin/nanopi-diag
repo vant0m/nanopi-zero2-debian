@@ -1,0 +1,29 @@
+#!/bin/sh
+# Diagnostic boot (image/mk-diag-image.sh): once the system is up, save the
+# kernel log, the journal and nanopi-report to the DIAG partition, then
+# reboot so U-Boot starts the next variant. Run by nanopi-diag.service, only
+# when the kernel command line has diag.variant=N.
+set -u
+
+variant=$(sed -n 's/.*diag\.variant=\([^ ]*\).*/\1/p' /proc/cmdline)
+[ -n "$variant" ] || exit 0
+
+# Give the network time to come up, so the report shows it.
+sleep 30
+
+dir=$(mktemp -d)
+if mount -t vfat /dev/disk/by-label/DIAG "$dir"; then
+	{
+		echo "===== dmesg"
+		dmesg
+		echo
+		echo "===== journalctl -b"
+		journalctl -b --no-pager
+		echo
+		nanopi-report
+	} >"$dir/v$variant-system.txt" 2>&1
+	sync
+	umount "$dir"
+fi
+rmdir "$dir"
+systemctl reboot

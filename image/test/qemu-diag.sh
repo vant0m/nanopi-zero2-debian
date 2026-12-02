@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+# Check the diagnostic image's Linux side in QEMU, without a board.
+#
+# Usage: image/test/qemu-diag.sh [IMAGE.img.xz]  (default: the newest diag image)
+#
+# QEMU cannot run U-Boot's script, so this boots the image's kernel and
+# initramfs as variant 1 would, with the image as the disk, and checks that
+# the initramfs and then the system write their logs to the DIAG partition,
+# and that the system reboots afterwards.
+set -euo pipefail
+
+ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
+# shellcheck source=lib/common.sh
+. "$ROOT/lib/common.sh"
+
+need_tools qemu-system-aarch64 xz debugfs mtype timeout
+IMAGE=${1:-$(find "${OUT_DIR:-$ROOT/out}/image" -name 'nanopi-zero2-diag-*.img.xz' -printf '%T@ %p\n' 2>/dev/null | sort -n | tail -1 | cut -d' ' -f2-)}
+[[ -n $IMAGE && -f $IMAGE ]] || die "no diagnostic image: run image/mk-diag-image.sh, or give one"
+
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+failures=0
+pass() { printf '  \033[1;32mok\033[0m   %s\n' "$*"; }
+fail() {
+	printf '  \033[1;31mFAIL\033[0m %s\n' "$*"
+	failures=$((failures + 1))
+}
+
+log "Preparing $(basename "$IMAGE")"
+xz -dc "$IMAGE" >"$work/disk.img"
+# Partition 2 starts at 80 MiB (image/mk-diag-image.sh).
+dd if="$work/disk.img" of="$work/root.ext4" bs=1M skip=80 status=none
+vmlinuz=$(debugfs -R 'ls -p /boot' "$work/root.ext4" 2>/dev/null | tr '/' '\n' | grep -m1 '^vmlinuz-')
+initrd=$(debugfs -R 'ls -p /boot' "$work/root.ext4" 2>/dev/null | tr '/' '\n' | grep -m1 '^initrd.img-')
+debugfs -R "dump /boot/$vmlinuz $work/vmlinuz" "$work/root.ext4" >/dev/null 2>&1
+debugfs -R "dump /boot/$initrd $work/initrd" "$work/root.ext4" >/dev/null 2>&1
+rm -f "$work/root.ext4"
+
+read -ra accel <<<"$(qemu_accel)"
+log "Booting variant 1 in QEMU (${accel[*]}), until it reboots"
+timeout 900 qemu-system-aarch64 -M virt "${accel[@]}" -smp 4 -m 2048 -nographic -no-reboot \
+	-kernel "$work/vmlinuz" -initrd "$work/initrd" \
+	-append "root=LABEL=rootfs rootwait panic=10 console=ttyAMA0 diag.variant=1" \
+	-drive if=none,file="$work/disk.img",format=raw,id=disk -device virtio-blk-device,drive=disk \
+	-netdev user,id=net -device virtio-net-device,netdev=net \
+	>"$work/console.log" 2>&1 </dev/null || true
+
+fat="$work/disk.img@@16M"
+if mtype -i "$fat" ::/v1-initramfs.txt 2>/dev/null | grep -q 'Linux version'; then
+	pass "initramfs wrote v1-initramfs.txt (kernel log)"
+else
+	fail "no kernel log from the initramfs"
+fi
+if mtype -i "$fat" ::/v1-system.txt 2>/dev/null | grep -q '===== journalctl -b'; then
+	pass "system wrote v1-system.txt (log, journal, report)"
+else
+	fail "no log from the system"
+fi
+if grep -aqE 'reboot: Restarting system|Reached target.*Reboot' "$work/console.log"; then
+	pass "the system rebooted afterwards"
+else
+	fail "the system did not reboot"
+fi
+
+if ((failures)); then
+	tail -30 "$work/console.log" | tr -d '\r' | sed 's/^/  /'
+	die "$failures check(s) failed"
+fi
+log "All checks passed"

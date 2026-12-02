@@ -1,0 +1,11 @@
+[Unit]
+Description=Diagnostic boot: save the logs to the DIAG partition, then reboot
+ConditionKernelCommandLine=diag.variant
+After=multi-user.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/nanopi-diag
+
+[Install]
+WantedBy=multi-user.target

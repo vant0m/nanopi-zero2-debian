@@ -187,6 +187,39 @@ Ni heartbeat, ni port série, ni réseau au bout de trois minutes :
    plantage du noyau, l'image démarrant avec `panic=10`) et si l'ordinateur
    a vu apparaître un périphérique USB.
 
+## L'image de diagnostic
+
+Quand l'image ne démarre pas et qu'il n'y a pas de console série, l'image
+de diagnostic trouve jusqu'où elle va :
+
+```sh
+sudo ./image/mk-diag-image.sh   # → out/image/nanopi-zero2-diag-linux7.3.7-*.img.xz
+./image/test/qemu-diag.sh       # sa partie Linux, vérifiée dans QEMU
+```
+
+Elle contient le système de fichiers normal, plus une partition FAT `DIAG`
+avec un script U-Boot ([image/diag/diag-boot.cmd](../../image/diag/diag-boot.cmd)).
+Chaque mise sous tension démarre la variante suivante sur quatre :
+
+| Variante | Device tree             | Arguments du noyau en plus                                   |
+| -------- | ----------------------- | ------------------------------------------------------------ |
+| 1        | le nôtre (patch PCIe)   | —                                                            |
+| 2        | officiel, sans patch    | —                                                            |
+| 3        | officiel, sans patch    | sans gadget série USB, sans fréquence CPU variable           |
+| 4        | officiel, sans patch    | comme 3, en gardant allumés horloges et domaines inutilisés  |
+
+Pour chacune, U-Boot écrit `vN.started` (ce qu'il a chargé, s'il a lancé le
+noyau) ; Linux écrit `vN-initramfs.txt` (son log, dès que l'initramfs
+tourne) et `vN-system.txt` (log, journal, `nanopi-report`), puis redémarre.
+
+1. L'écrire sur une microSD, Ethernet branché, USB-C depuis un ordinateur.
+2. Allumer. Si la carte reste deux minutes sans changement, débrancher et
+   rebrancher l'alimentation. LEDs : verte allumée et rouge éteinte signifie
+   qu'U-Boot a lancé le noyau ; rouge qui bat signifie que Linux tourne.
+3. Après la quatrième variante, la carte apparaît sur l'ordinateur comme un
+   lecteur `DIAG` (rouge allumée, verte éteinte). Renvoyer tous les fichiers
+   `v*.started` et `v*.txt`.
+
 ## Remarques
 
 - Le build d'U-Boot signale un binaire `tee-os` manquant : OP-TEE n'est pas

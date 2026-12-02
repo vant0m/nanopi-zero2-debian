@@ -181,6 +181,39 @@ No heartbeat, no serial port and no network after three minutes:
    board that restarts every few seconds means a kernel panic, as the image
    boots with `panic=10`) and whether the computer saw a USB device appear.
 
+## The diagnostic image
+
+When the image does not boot and there is no serial console, the
+diagnostic image finds out how far it gets:
+
+```sh
+sudo ./image/mk-diag-image.sh   # → out/image/nanopi-zero2-diag-linux7.3.7-*.img.xz
+./image/test/qemu-diag.sh       # its Linux side, checked in QEMU
+```
+
+It holds the normal root file system, plus a FAT partition `DIAG` with a
+U-Boot script ([image/diag/diag-boot.cmd](../image/diag/diag-boot.cmd)).
+Each power-on boots the next of four variants:
+
+| Variant | Device tree            | Extra kernel arguments                                  |
+| ------- | ---------------------- | ------------------------------------------------------- |
+| 1       | ours (PCIe patch)      | —                                                       |
+| 2       | upstream, no patch     | —                                                       |
+| 3       | upstream, no patch     | no USB serial gadget, no CPU frequency scaling          |
+| 4       | upstream, no patch     | as 3, and unused clocks and power domains kept on       |
+
+For each, U-Boot writes `vN.started` (what it loaded, whether it started the
+kernel); Linux writes `vN-initramfs.txt` (its log, as soon as the initramfs
+runs) and `vN-system.txt` (log, journal, `nanopi-report`), then reboots.
+
+1. Write it to a microSD card, Ethernet plugged, USB-C from a computer.
+2. Power on. If the board stays two minutes without change, unplug and plug
+   the power again. LEDs: green on and red off means U-Boot started the
+   kernel; red beating means Linux runs.
+3. After the fourth variant the card shows up on the computer as a drive
+   named `DIAG` (red on, green off). Send back every `v*.started` and
+   `v*.txt` file.
+
 ## Notes
 
 - The U-Boot build warns about a missing `tee-os` blob: OP-TEE is not used,

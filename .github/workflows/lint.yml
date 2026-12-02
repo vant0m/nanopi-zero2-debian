@@ -28,7 +28,7 @@ jobs:
       - name: ShellCheck
         run: |
           shellcheck --version
-          shellcheck versions.env rootfs/overlay/usr/local/sbin/*
+          shellcheck versions.env rootfs/overlay/usr/local/sbin/* rootfs/overlay/etc/initramfs-tools/scripts/*/*
           find . -name '*.sh' -not -path './.git/*' -not -path './build/*' -print0 | xargs -0 -r shellcheck -x
 
   workflows:
