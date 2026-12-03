@@ -1,0 +1,39 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 3 Dec 2026 11:40:00 +0000
+Subject: [PATCH] arm64: dts: rockchip: Fix the microSD's default sample phase
+ on NanoPi Zero2
+
+In SDR104 at 148.5 MHz, some cards pass the tuning block at every sample
+phase. dw_mmc-rockchip then reports "All phases work" and uses
+rockchip,default-sample-phase, which rk3528.dtsi sets to 90 degrees. On
+the NanoPi Zero2 that phase is outside the window where data reads
+work: with a SanDisk Extreme 32 GB card, reads fail, the card is
+re-tuned and re-initialised over and over, and reading 1 GiB of it
+gives up after 8 MiB.
+
+With the same card, default phases of 180, 225, 270 and 315 degrees
+each read 1 GiB without an error, at 56 to 69 MB/s. When tuning does
+find failing phases, the windows it finds are centred at 241 to 281
+degrees (281 with that card, 241 and 247 with a Samsung EVO Plus).
+
+Use 270 degrees on this board, a multiple of 90 that needs no fine
+delay element.
+
+Upstream-Status: Pending
+---
+ arch/arm64/boot/dts/rockchip/rk3528-nanopi-zero2.dts | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/arch/arm64/boot/dts/rockchip/rk3528-nanopi-zero2.dts b/arch/arm64/boot/dts/rockchip/rk3528-nanopi-zero2.dts
+index 0ce99fc79..ee1eb01fc 100644
+--- a/arch/arm64/boot/dts/rockchip/rk3528-nanopi-zero2.dts
++++ b/arch/arm64/boot/dts/rockchip/rk3528-nanopi-zero2.dts
+@@ -339,6 +339,7 @@ &sdmmc {
+ 	cap-mmc-highspeed;
+ 	cap-sd-highspeed;
+ 	disable-wp;
++	rockchip,default-sample-phase = <270>;
+ 	sd-uhs-sdr104;
+ 	vmmc-supply = <&vcc3v3_sd>;
+ 	vqmmc-supply = <&vccio_sd>;
