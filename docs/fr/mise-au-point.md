@@ -279,9 +279,13 @@ ne démarre plus.
 ```sh
 disk=/dev/$(lsblk -no PKNAME "$(findmnt -no SOURCE /)")   # le disque qui porte / : l'eMMC
 lsblk "$disk"                                             # vérifier : sa taille, et ${disk}boot0 à côté
-sudo dd if=/dev/zero of="$disk" bs=1M count=32 conv=fsync
+[ -e "${disk}boot0" ] && sudo dd if=/dev/zero of="$disk" bs=1M count=32 conv=fsync
 sudo poweroff
 ```
+
+À lancer seulement depuis le système de l'eMMC : depuis le nôtre, le disque
+qui porte `/` est la microSD. Le test sur `boot0` l'arrête alors, car seule
+une eMMC a des partitions de démarrage.
 
 Les 32 premiers Mio contiennent le chargeur d'amorçage (à partir du secteur
 64) et la table des partitions ; sans eux, le BootROM passe à la microSD.
