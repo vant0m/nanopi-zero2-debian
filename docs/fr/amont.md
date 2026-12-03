@@ -104,6 +104,46 @@ mais le domaine devrait revenir une fois le CRU présent.
 
 [thread]: https://ratatoskr.run/linux-rockchip/2026/04/3492434/t
 
+## Patch 0005 : la phase d'échantillonnage par défaut de la microSD
+
+**État :** `Pending`, dans les paquets `7.3.7-5`. Il ajoute
+`rockchip,default-sample-phase = <270>;` au nœud `&sdmmc` de la carte.
+
+**Pourquoi :** quand le réglage (tuning) SDR104 trouve que toutes les phases
+d'échantillonnage passent, `dw_mmc-rockchip` affiche « All phases work,
+using default phase » et prend la valeur par défaut du device tree, 90°
+venant de `rk3528.dtsi`. Avec une SanDisk Extreme 32 Go le réglage finit
+souvent là, et 90° échoue alors en charge : une lecture de 1 Gio s'est
+arrêtée après 8 Mio, avec 27 nouveaux réglages et 10 réinitialisations de la
+carte. Le jeu de diagnostic `sdphase` a démarré la même carte avec 180°,
+225°, 270° et 315° par défaut : les quatre lisent 1 Gio sans erreur (56 à
+69 Mo/s). Les fenêtres que le réglage a trouvées, avec cette carte et une
+Samsung EVO Plus 32 Go, étaient centrées entre 241° et 281° ; 270° est dans
+toutes et n'a pas besoin de l'élément de retard fin. Résultats dans
+[materiel.md](materiel.md#testé-sur-une-carte).
+
+**Avant d'envoyer :**
+
+1. **Tester `7.3.7-5` sur une carte** avec les mêmes cartes microSD, pour
+   que le message dise que le patch lui-même a été testé, pas seulement la
+   modification par U-Boot du jeu `sdphase`. Mieux encore sur une deuxième
+   carte.
+2. **Le rebaser sur l'arbre Rockchip** (`for-next`, comme 0001) : dans 7.4
+   les parties communes des NanoPi sont passées dans `rk3528-nanopi.dtsi`.
+   Garder la propriété dans `rk3528-nanopi-zero2.dts` tant qu'elle n'est pas
+   testée sur les autres cartes qui partagent ce fichier : la bonne phase
+   dépend du routage de la carte.
+3. **Le signer soi-même** et retirer la ligne `Upstream-Status:`, comme
+   pour 0001.
+
+**Envoi :** les mêmes destinataires que 0001 (`get_maintainer.pl` donne la
+même liste pour le `.dts` de la carte). Utile, sous le `---` : le noyau du
+fabricant n'a pas ce problème parce que son `rockchip,use-v2-tuning` garde
+la phase de U-Boot ; et une question aux mainteneurs MMC (Jaehoon Chung,
+Shawn Lin, Ulf Hansson) : « All phases work » doit-il vraiment revenir à une
+phase fixe à 150 MHz, où une fenêtre aussi large a peu de chances d'être
+réelle ?
+
 **Après l'envoi :** passer le `Upstream-Status:` du patch à
 `Submitted <lien vers le fil sur lore.kernel.org>` ; une fois intégré, à
 `Backport <commit>`, puis le supprimer quand `LINUX_VERSION` le contient.

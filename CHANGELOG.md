@@ -31,8 +31,9 @@ All notable changes to this project are documented here. The format follows
 - `u-boot/test-image.sh`: J1 test image for boards without a debug UART. A
   U-Boot script (`u-boot/test/j1-boot.cmd`) checks the eMMC, microSD, USB and
   Ethernet, writes `j1-result.txt` to the card and shows the card over USB-C.
-- Hardware survey: the project's boards (2 GB, 64 GB eMMC, RTL8822CE Wi-Fi
-  card, no debug UART header); the RTL8822CE's upstream driver and firmware.
+- Hardware survey: the project's boards (no debug UART header; one with
+  2 GB, no eMMC and an empty M.2 slot, one with an eMMC module and an
+  RTL8822CE Wi-Fi card); the RTL8822CE's upstream driver and firmware.
 
 - `kernel/build.sh` (milestone J2): Linux 7.3.7 as Debian packages
   (`linux-image-7.3.7-zero2`, `linux-headers-7.3.7-zero2`, version `7.3.7-1`),
@@ -69,7 +70,7 @@ All notable changes to this project are documented here. The format follows
 
 - `kernel/test/dtbs-check.sh`, also run by the CI: the board's device tree
   against the kernel's DT bindings.
-- [docs/upstream.md](docs/upstream.md): how to send the PCIe patch upstream.
+- [docs/upstream.md](docs/upstream.md): how to send our patches upstream.
 - `KERNEL_PATCHES_ALT` for `kernel/build.sh`: build with patches of another
   directory in place of the same-numbered ones, to compare fixes;
   `kernel/patches-alt/no-stay-on/` holds the alternative power-domain fix
@@ -84,8 +85,12 @@ All notable changes to this project are documented here. The format follows
   kernel variants above; `sdmmc`, which compares the microSD's bus modes
   (SDR104, SDR50, High Speed) by editing the device tree in U-Boot; and
   `sdphase`, which compares the default sample phases of SDR104.
-  Every diagnostic boot now also reads 1 GiB of the card and counts the
-  re-tunings, card re-initialisations and failed reads.
+  Every diagnostic boot now also reads 1 GiB of the card, and of the eMMC
+  if the board has one, and counts the re-tunings, card re-initialisations
+  and failed reads. `vN.started` records U-Boot's `fdtfile` and
+  `boot_targets`, which tell our U-Boot from one left on the eMMC.
+- `nanopi-report` shows which U-Boot started the kernel
+  (`/chosen/u-boot,version` in the device tree).
 
 ### Changed
 
@@ -97,6 +102,14 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- microSD reads failed in SDR104 with some cards (a SanDisk Extreme 32 GB):
+  when the tuning found that every sample phase works, the driver used the
+  default phase of `rk3528.dtsi`, 90°, which does not suit this board, and
+  the card kept being re-tuned and re-initialised. `kernel/patches/0005`
+  sets 270°, inside every window the tuning found with two cards. Found
+  with the `sdmmc` and `sdphase` diagnostic sets: the same card reads
+  1 GiB without an error at 180° to 315° (56–69 MB/s). Kernel packages
+  `7.3.7-5`, not yet tested on a board.
 - The zram swap asked for zstd, which the kernel lacked
   (`CONFIG_ZRAM_BACKEND_ZSTD`). Kernel packages `7.3.7-4`.
   `systemd-networkd` no longer tries to take the DHCP server's host name.

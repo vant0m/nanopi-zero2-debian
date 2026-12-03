@@ -23,9 +23,11 @@ _Debian 13 on a mainline Linux 7.3 kernel for the FriendlyElec NanoPi Zero2 (RK3
 </div>
 
 > [!WARNING]
-> **Work in progress.** U-Boot works on the board (J1). The image (J2, J3)
-> builds and boots in QEMU; on the board, the first try stopped in the
-> kernel, and the fixed image is being tested
+> **Work in progress.** On the board, U-Boot works (J1), and the diagnostic
+> image boots our kernel and Debian to the network. The microSD reads at
+> full speed with the sample phase fixed in `7.3.7-5` (to test). Still to
+> test: the normal image's own boot, the eMMC and the M.2 slot with a Wi-Fi
+> card, on a second board that has both
 > ([bring-up](docs/bring-up.md), [roadmap](docs/roadmap.md)).
 
 <details>
@@ -197,9 +199,15 @@ qemu-user: register it once with
 
 ```sh
 ./kernel/test/smoke.sh      # packages, device tree, kernel boots in QEMU
+./kernel/test/dtbs-check.sh # the device tree against the DT bindings
 ./image/test/qemu-boot.sh   # the image's Debian boots in QEMU: first boot, login, SSH
 ./u-boot/test-image.sh      # → out/u-boot/j1-test-sd.img.xz, U-Boot test for the board
+./image/mk-diag-image.sh    # → out/image/nanopi-zero2-diag-*.img.xz, diagnostic image for the board
+./image/test/qemu-diag.sh   # the diagnostic image writes its logs, then reboots
 ```
+
+The diagnostic image's variants come in sets, chosen with `DIAG_SET`
+(`boot`, `sdmmc` or `sdphase`): [bring-up](docs/bring-up.md#the-diagnostic-image).
 
 | Variable                  | Effect                                                             |
 | ------------------------- | ------------------------------------------------------------------ |
@@ -221,7 +229,7 @@ To test on a board: [docs/bring-up.md](docs/bring-up.md).
 | --------------- | ---------------------------------- | ------------------------------------------ |
 | `LINUX_VERSION` | `7.3.7`                            | Kernel release from the 7.3.y stable branch |
 | `LINUX_COMMIT`  | `c75c928b…`                        | Commit the tag `v7.3.7` must point to      |
-| `LINUX_PKG_REVISION` | `4`                           | Debian revision of our kernel packages (`7.3.7-4`) |
+| `LINUX_PKG_REVISION` | `5`                           | Debian revision of our kernel packages (`7.3.7-5`) |
 | `UBOOT_VERSION` | `v2026.10`                         | U-Boot tag                                 |
 | `UBOOT_COMMIT`  | `55084065…`                        | Commit the tag must point to               |
 | `RKBIN_COMMIT`  | `3e288fe8…`                        | rkbin commit the two blobs come from       |
@@ -242,7 +250,9 @@ Each rkbin binary also has its SHA-256 (`RKBIN_BL31_SHA256`,
 
 ## <a name="usage"></a>🎮 Usage
 
-_Not yet tested on a board; the details may change during bring-up._
+_The board runs this image's kernel and Debian (through the diagnostic
+image), but not yet its own boot through `extlinux.conf`, nor the eMMC; the
+details may change during bring-up._
 
 1. Flash the image to a microSD card, plug in Ethernet and power. The first
    boot takes a minute longer: it grows the partition to the whole card and
@@ -310,15 +320,17 @@ flowchart LR
 
 ## <a name="hardware-support"></a>🔌 Hardware support
 
-With the upstream Linux 7.3 device tree, as read from the sources; nothing is
-tested on a board yet. Details and sources: [docs/hardware.md](docs/hardware.md).
+With the upstream Linux 7.3 device tree and our patches. "Tested" means on a
+board; the rest is read in the sources. Details and sources:
+[docs/hardware.md](docs/hardware.md).
 
 | Function                                              | Linux 7.3 (mainline) | Vendor 6.1 (BSP) |
 | ----------------------------------------------------- | :------------------: | :--------------: |
-| Gigabit Ethernet (RTL8211F), eMMC, microSD            | ✅                   | ✅               |
-| USB 2.0 Type-A, RTC, LEDs, buttons, CPU frequency scaling | ✅               | ✅               |
+| Gigabit Ethernet (RTL8211F), RTC, LEDs, CPU frequency scaling | ✅ tested    | ✅               |
+| microSD                                               | ✅ tested; 🩹 SDR104 sample phase (`7.3.7-5`) | ✅ |
+| eMMC, USB 2.0 Type-A, buttons                         | ✅ to test           | ✅               |
 | USB-C device mode                                     | ❔ to test           | ✅               |
-| M.2 Key-E (PCIe 2.1, Wi-Fi)                           | 🩹 needs a DTS patch | ✅               |
+| M.2 Key-E (PCIe 2.1, Wi-Fi)                           | 🩹 needs a DTS patch, to test | ✅      |
 | Temperature sensor and thermal throttling             | ❌                   | ✅               |
 | Hardware crypto and RNG                               | ❌                   | ✅               |
 
@@ -333,11 +345,11 @@ tested on a board yet. Details and sources: [docs/hardware.md](docs/hardware.md)
 | Milestone | Goal                                                                 | Status         |
 | --------- | -------------------------------------------------------------------- | -------------- |
 | J0        | Repository skeleton, decisions, hardware survey                      | ✅ done        |
-| J1        | U-Boot boots from microSD; checks run on the board                   | ✅ tested on a board (eMMC to come) |
-| J2        | Kernel 7.3.y as `.deb`, boots to a Debian login, core hardware works | 🔧 fixed after the first board test, retest pending |
+| J1        | U-Boot boots from microSD; checks run on the board                   | ✅ tested on a board (eMMC on the second board) |
+| J2        | Kernel 7.3.y as `.deb`, boots to a Debian login, core hardware works | 🔧 boots Debian on the board (diagnostic image); eMMC and Wi-Fi to test |
 | J3        | Flashable image, eMMC install, first-boot setup                      | 🔨 boots in QEMU, board test pending |
 | J4        | CI builds and GitHub Releases                                        | 🚧 in progress |
-| J5        | M.2/PCIe patch, thermal, following 7.3.y and the next kernels        | ⏳             |
+| J5        | Patches upstream, thermal, following 7.3.y and the next kernels      | 🚧 patches ready, to send once tested |
 
 Details, acceptance criteria and open questions: [docs/roadmap.md](docs/roadmap.md).
 

@@ -98,6 +98,41 @@ domain should come back once the CRU is there.
 
 [thread]: https://ratatoskr.run/linux-rockchip/2026/04/3492434/t
 
+## Patch 0005: the microSD's default sample phase
+
+**Status:** `Pending`, in packages `7.3.7-5`. It adds
+`rockchip,default-sample-phase = <270>;` to the board's `&sdmmc` node.
+
+**Why:** when the SDR104 tuning finds that every sample phase passes,
+`dw_mmc-rockchip` prints "All phases work, using default phase" and uses the
+device tree's default, 90° from `rk3528.dtsi`. With a SanDisk Extreme 32 GB
+the tuning often ends there, and 90° then fails under load: a 1 GiB read
+stopped after 8 MiB, with 27 re-tunings and 10 card re-initialisations. The
+`sdphase` diagnostic set booted the same card with defaults of 180°, 225°,
+270° and 315°: all four read 1 GiB cleanly (56 to 69 MB/s). The windows the
+tuning did find, with this card and a Samsung EVO Plus 32 GB, centred
+between 241° and 281°; 270° is in all of them and needs no fine delay
+element. Results in [hardware.md](hardware.md#tested-on-a-board).
+
+**Before sending:**
+
+1. **Test `7.3.7-5` on a board** with the same cards, so the message can
+   say the patch itself was tested and not only the U-Boot edit of the
+   `sdphase` set. Better still on a second board.
+2. **Rebase it on the Rockchip tree** (`for-next`, as for 0001): in 7.4 the
+   NanoPi boards' common parts moved to `rk3528-nanopi.dtsi`. Keep the
+   property in `rk3528-nanopi-zero2.dts` unless it is tested on the other
+   boards that share the file: the right phase depends on the board's wiring.
+3. **Sign it off yourself** and remove the `Upstream-Status:` line, as for
+   0001.
+
+**Sending:** the same recipients as 0001 (`get_maintainer.pl` gives the
+same list for the board's `.dts`). Worth a line under the `---`: the vendor
+kernel does not hit this because its `rockchip,use-v2-tuning` keeps U-Boot's
+phase; and a question for the MMC maintainers (Jaehoon Chung, Shawn Lin,
+Ulf Hansson), whether "All phases work" should fall back to a fixed phase
+at all at 150 MHz, where a window that wide is unlikely to be real.
+
 **After sending:** set the patch's `Upstream-Status:` to
 `Submitted <link to the lore.kernel.org thread>`; once merged, to
 `Backport <commit>`, and drop it when `LINUX_VERSION` contains it.

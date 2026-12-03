@@ -23,9 +23,11 @@ _Debian 13 sur un noyau Linux 7.3 officiel pour la NanoPi Zero2 de FriendlyElec 
 </div>
 
 > [!WARNING]
-> **En chantier.** U-Boot fonctionne sur la carte (J1). L'image (J2, J3) se
-> construit et démarre dans QEMU ; sur la carte, le premier essai s'est
-> arrêté dans le noyau, et l'image corrigée est en test
+> **En chantier.** Sur la carte, U-Boot fonctionne (J1), et l'image de
+> diagnostic démarre notre noyau et Debian jusqu'au réseau. La microSD lit à
+> pleine vitesse avec la phase d'échantillonnage corrigée dans `7.3.7-5` (à
+> tester). Reste à tester : le démarrage propre de l'image normale, l'eMMC et
+> le port M.2 avec une carte Wi-Fi, sur une deuxième carte qui a les deux
 > ([mise au point](mise-au-point.md), [feuille de route](feuille-de-route.md)).
 
 <details>
@@ -200,9 +202,16 @@ qemu-user : l'enregistrer une fois avec
 
 ```sh
 ./kernel/test/smoke.sh      # paquets, device tree, le noyau démarre dans QEMU
+./kernel/test/dtbs-check.sh # le device tree face aux bindings DT
 ./image/test/qemu-boot.sh   # la Debian de l'image démarre dans QEMU : premier démarrage, login, SSH
 ./u-boot/test-image.sh      # → out/u-boot/j1-test-sd.img.xz, test d'U-Boot sur la carte
+./image/mk-diag-image.sh    # → out/image/nanopi-zero2-diag-*.img.xz, image de diagnostic pour la carte
+./image/test/qemu-diag.sh   # l'image de diagnostic écrit ses logs, puis redémarre
 ```
+
+Les variantes de l'image de diagnostic vont par jeux, choisis avec
+`DIAG_SET` (`boot`, `sdmmc` ou `sdphase`) :
+[mise au point](mise-au-point.md#limage-de-diagnostic).
 
 | Variable                  | Effet                                                              |
 | ------------------------- | ------------------------------------------------------------------ |
@@ -224,7 +233,7 @@ Pour tester sur une carte : [mise-au-point.md](mise-au-point.md).
 | --------------- | ---------------------------------- | --------------------------------------------- |
 | `LINUX_VERSION` | `7.3.7`                            | Version du noyau, branche stable 7.3.y        |
 | `LINUX_COMMIT`  | `c75c928b…`                        | Commit sur lequel le tag `v7.3.7` doit pointer |
-| `LINUX_PKG_REVISION` | `4`                           | Révision Debian de nos paquets noyau (`7.3.7-4`) |
+| `LINUX_PKG_REVISION` | `5`                           | Révision Debian de nos paquets noyau (`7.3.7-5`) |
 | `UBOOT_VERSION` | `v2026.10`                         | Tag d'U-Boot                                  |
 | `UBOOT_COMMIT`  | `55084065…`                        | Commit sur lequel le tag doit pointer         |
 | `RKBIN_COMMIT`  | `3e288fe8…`                        | Commit de rkbin d'où viennent les deux binaires |
@@ -245,8 +254,9 @@ Chaque binaire rkbin a aussi son SHA-256 (`RKBIN_BL31_SHA256`,
 
 ## <a name="utiliser"></a>🎮 Utiliser
 
-_Pas encore testé sur une carte ; les détails peuvent changer pendant la
-mise au point._
+_La carte fait tourner le noyau et la Debian de cette image (par l'image de
+diagnostic), mais pas encore son propre démarrage par `extlinux.conf`, ni
+l'eMMC ; les détails peuvent changer pendant la mise au point._
 
 1. Flasher l'image sur une microSD, brancher l'Ethernet et l'alimentation.
    Le premier démarrage prend une minute de plus : il agrandit la partition
@@ -317,15 +327,17 @@ flowchart LR
 
 ## <a name="materiel"></a>🔌 Matériel pris en charge
 
-D'après le device tree officiel de Linux 7.3, lu dans les sources ; rien n'est
-encore testé sur une carte. Détails et sources : [materiel.md](materiel.md).
+Avec le device tree officiel de Linux 7.3 et nos patches. « Testé » veut
+dire sur une carte ; le reste est lu dans les sources. Détails et sources :
+[materiel.md](materiel.md).
 
 | Fonction                                                     | Linux 7.3 (officiel) | Constructeur 6.1 (BSP) |
 | ------------------------------------------------------------ | :------------------: | :--------------------: |
-| Ethernet Gigabit (RTL8211F), eMMC, microSD                   | ✅                   | ✅                     |
-| USB 2.0 Type-A, RTC, LEDs, boutons, fréquence CPU variable   | ✅                   | ✅                     |
+| Ethernet Gigabit (RTL8211F), RTC, LEDs, fréquence CPU variable | ✅ testé           | ✅                     |
+| microSD                                                      | ✅ testé ; 🩹 phase d'échantillonnage SDR104 (`7.3.7-5`) | ✅ |
+| eMMC, USB 2.0 Type-A, boutons                                | ✅ à tester          | ✅                     |
 | USB-C en mode périphérique                                   | ❔ à tester          | ✅                     |
-| M.2 Key-E (PCIe 2.1, Wi-Fi)                                  | 🩹 patch DTS         | ✅                     |
+| M.2 Key-E (PCIe 2.1, Wi-Fi)                                  | 🩹 patch DTS, à tester | ✅                   |
 | Sonde de température et bridage thermique                    | ❌                   | ✅                     |
 | Crypto et générateur aléatoire matériels                     | ❌                   | ✅                     |
 
@@ -340,11 +352,11 @@ encore testé sur une carte. Détails et sources : [materiel.md](materiel.md).
 | Jalon | Objectif                                                                   | État          |
 | ----- | -------------------------------------------------------------------------- | ------------- |
 | J0    | Squelette du dépôt, décisions, inventaire du matériel                      | ✅ terminé    |
-| J1    | U-Boot démarre sur microSD ; vérifications sur la carte                    | ✅ testé sur la carte (eMMC à venir) |
-| J2    | Noyau 7.3.y en `.deb`, démarrage jusqu'au login Debian, matériel de base   | 🔧 corrigé après le premier test, à retester |
+| J1    | U-Boot démarre sur microSD ; vérifications sur la carte                    | ✅ testé sur la carte (eMMC sur la deuxième carte) |
+| J2    | Noyau 7.3.y en `.deb`, démarrage jusqu'au login Debian, matériel de base   | 🔧 Debian démarre sur la carte (image de diagnostic) ; eMMC et Wi-Fi à tester |
 | J3    | Image flashable, installation sur eMMC, premier démarrage                  | 🔨 démarre dans QEMU, test sur carte à faire |
 | J4    | Builds en CI et GitHub Releases                                            | 🚧 en cours   |
-| J5    | Patch M.2/PCIe, thermique, suivi de 7.3.y et des noyaux suivants           | ⏳            |
+| J5    | Patches en amont, thermique, suivi de 7.3.y et des noyaux suivants         | 🚧 patches prêts, à envoyer une fois testés |
 
 Détails, critères de fin et questions ouvertes :
 [feuille-de-route.md](feuille-de-route.md).

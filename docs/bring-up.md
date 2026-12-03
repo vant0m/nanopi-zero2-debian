@@ -206,10 +206,12 @@ Each power-on boots the next of four variants, from the set chosen with
 | 4       | upstream, no patch     | `nokaslr nosmp mitigations=off mem=1G`, no USB gadget, no CPU frequency scaling, unused clocks and power domains kept on |
 
 For each, U-Boot writes `vN.started` (what it loaded, whether it started the
-kernel); Linux writes `vN-initramfs.txt` (its log, as soon as the initramfs
+kernel, and its `fdtfile` and `boot_targets`, which tell our U-Boot from
+another one); Linux writes `vN-initramfs.txt` (its log, as soon as the initramfs
 runs) and `vN-system.txt` (log, journal, `nanopi-report`), then reboots.
-Before writing `vN-system.txt`, the system reads 1 GiB of the card and
-counts the re-tunings, card re-initialisations and failed reads it caused.
+Before writing `vN-system.txt`, the system reads 1 GiB of the card, then
+of the eMMC if the board has one, and counts the re-tunings, card
+re-initialisations and failed reads each read caused.
 
 The set `sdmmc` (`sudo DIAG_SET=sdmmc ./image/mk-diag-image.sh`, image
 `nanopi-zero2-diag-sdmmc-linux*.img.xz`) compares the microSD's bus modes,
@@ -226,7 +228,9 @@ The set `sdphase` keeps SDR104 and changes `rockchip,default-sample-phase`,
 the sample phase the kernel uses when its tuning finds that every phase
 works: 180°, 225°, 270° and 315° (`rk3528.dtsi` has 90°). It is for a card
 whose tuning passes at every phase, such as card C1
-([hardware.md](hardware.md#tested-on-a-board)).
+([hardware.md](hardware.md#tested-on-a-board)). With C1, all four read
+1 GiB without an error where 90° failed: patch `0005` sets 270°, and the
+`sdmmc` set built with `7.3.7-5` checks it.
 
 The kernel keeps its log in RAM from its first messages, even with no
 console. After a board stops, a **reset** (the RESET button, not the power)
@@ -244,6 +248,33 @@ previous attempt's log buffer to `vN-logbuf.bin` before loading anything.
    the card's `DIAG` partition on a computer (or, with the USB-C cable on a
    computer, it shows up as a drive), and send back every `v*.started`,
    `v*.txt` and `v*.bin` file.
+
+### A board with a system on its eMMC
+
+If the BootROM tries the eMMC before the microSD (expected, not tested yet),
+the boot loader on the eMMC starts instead of ours. Two signs:
+
+- the eMMC's system starts as usual, and the card's `DIAG` partition gets
+  no `v1.started`;
+- or `v1.started` is there, but with an `fdtfile` other than
+  `rockchip/rk3528-nanopi-zero2.dtb` or a `boot_targets` other than
+  `mmc1 mmc0 nvme scsi usb pxe dhcp spi`: another U-Boot ran the script.
+
+Then take the eMMC module out (the tests then skip the eMMC), or, if what
+is on the eMMC can go, erase its boot loader from the system it runs, over
+SSH. **This cannot be undone:** the system on the eMMC no longer starts.
+
+```sh
+disk=/dev/$(lsblk -no PKNAME "$(findmnt -no SOURCE /)")   # the disk holding /: the eMMC
+lsblk "$disk"                                             # check: its size, and ${disk}boot0 next to it
+sudo dd if=/dev/zero of="$disk" bs=1M count=32 conv=fsync
+sudo poweroff
+```
+
+The first 32 MiB hold the boot loader (from sector 64) and the partition
+table; without them the BootROM goes on to the microSD. Once the board runs
+our system, the image can go on the eMMC
+([README, Usage](../README.md#usage)).
 
 ## Notes
 

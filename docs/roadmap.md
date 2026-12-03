@@ -27,8 +27,9 @@ the repository for J0 and J4.
 - [x] Test procedure: [bring-up.md](bring-up.md)
 - [x] Tested on a board: U-Boot starts from microSD, runs the test, sees
   the microSD, starts USB and gets a DHCP address
-  (`j1_dhcp=ok`, `j1_mmc1_sd=found`). The eMMC and the BootROM's order wait
-  for an eMMC module.
+  (`j1_dhcp=ok`, `j1_mmc1_sd=found`). That board has no eMMC module: the
+  eMMC, and which of eMMC and microSD the BootROM tries first, wait for the
+  second board, which has one.
 
 **Done when** the board prints the U-Boot banner and prompt on the serial
 console, sees the microSD, the eMMC (`mmc list`) and the Ethernet link.
@@ -77,12 +78,18 @@ console, sees the microSD, the eMMC (`mmc list`) and the Ethernet link.
   cards: SDR50 and High Speed work on both; SDR104 works on C2 (55–58 MB/s)
   and fails on C1 whenever tuning finds that every phase works and falls
   back to the default phase, 90° ([hardware.md](hardware.md#tested-on-a-board)).
-- [ ] microSD in SDR104 for cards like C1: the `sdphase` diagnostic image
-  tries default phases of 180°, 225°, 270° and 315°. Then set one in the
-  Zero2's device tree, or use SDR50, and tell the Rockchip MMC maintainers.
-- [ ] PCIe and the RTL8822CE, with a card in the M.2 slot: the tests so far
-  had none (the controller starts and reports "Device not found").
-  `7.3.7-4` muxes CLKREQ# and WAKE# as well, as on the Radxa E20C.
+- [x] microSD in SDR104 for cards like C1: the `sdphase` diagnostic image
+  with C1 read 1 GiB without an error at default phases of 180°, 225°,
+  270° and 315° (56–69 MB/s). Patch `0005` sets 270° (packages `7.3.7-5`);
+  the steps to send it are in [upstream.md](upstream.md).
+- [ ] `7.3.7-5` on a board: the microSD in SDR104 with patch `0005`, with
+  C1 (diagnostic image `sdmmc`).
+- [ ] The second board, with an eMMC module and an RTL8822CE in the M.2
+  slot: which of eMMC and microSD the BootROM tries first, the eMMC (the
+  diagnostic images read 1 GiB of it too), PCIe and the Wi-Fi card. The
+  tests so far had an empty slot (the controller starts and reports "Device
+  not found"); `7.3.7-4` muxes CLKREQ# and WAKE# as well, as on the Radxa
+  E20C.
 - [x] `kernel/test/smoke.sh`: package contents, device tree, boot to
   userspace in QEMU on a Cortex-A53.
 - [ ] Tested on a board, with the J3 image.
@@ -142,6 +149,10 @@ manual step.
   check (`kernel/test/dtbs-check.sh`, run by the CI); the steps to send it
   are in [upstream.md](upstream.md).
 - [ ] Send it, once tested on a board with the Wi-Fi card.
+- [ ] Power domains (`0002`–`0004`): a `Tested-by:` on the upstream thread,
+  and `0004` on its own ([upstream.md](upstream.md)).
+- [ ] The microSD's sample phase (`0005`): send it once `7.3.7-5` is tested
+  on a board.
 - Thermal: follow upstream `tsadc` work for RK3528, or carry a patch.
 - pstore/ramoops back, in a region of the RAM Linux owns (ADR 0004).
 - Follow 7.3.y stable releases, then move to the next kernel once it is
@@ -151,13 +162,19 @@ manual step.
 
 ## Open questions
 
-- Does the BootROM try the eMMC or the microSD first? (The J1 test tells.)
+- Does the BootROM try the eMMC or the microSD first? Not tested: the board
+  of the J1 test had no eMMC. Not read in the sources either: Rockchip does
+  not publish the RK3528's order. On its other SoCs the BootROM tries the
+  eMMC before the microSD, and NanoPi users report wiping the eMMC to boot
+  from a card, so expect the eMMC first; the second board tells. Once our
+  U-Boot runs, from either, it looks for a system on the microSD first
+  (`boot_targets=mmc1 mmc0 ...`).
 - Does the M.2 slot carry USB, for the RTL8822CE's Bluetooth?
-- Is the 8-pin debug connector some spec sheets mention fitted on the board?
 - With the same image on microSD and eMMC, `root=LABEL=rootfs` may mount
   the other one: for now, take the microSD card out after installing to
   eMMC. A unique file system ID per board would fix it (J5).
 
-Answered: the boards have 2 GB of RAM and a 64 GB eMMC module; the Wi-Fi
-card is a Realtek RTL8822CE; there is no debug UART header. Networking uses
+Answered: the first board has 2 GB of RAM, no eMMC module and an empty M.2
+slot; the second has an eMMC module and the Wi-Fi card, a Realtek
+RTL8822CE; neither has debug UART pins fitted. Networking uses
 `systemd-networkd` (chosen by default; `ifupdown` can be installed instead).

@@ -28,8 +28,9 @@ le dépôt pour J0 et J4.
 - [x] Procédure de test : [mise-au-point.md](mise-au-point.md)
 - [x] Testé sur une carte : U-Boot démarre depuis la microSD, lance le test,
   voit la microSD, démarre l'USB et obtient une adresse DHCP
-  (`j1_dhcp=ok`, `j1_mmc1_sd=found`). L'eMMC et l'ordre du BootROM attendent
-  un module eMMC.
+  (`j1_dhcp=ok`, `j1_mmc1_sd=found`). Cette carte n'a pas de module eMMC :
+  l'eMMC, et lequel de l'eMMC ou de la microSD le BootROM essaie en premier,
+  attendent la deuxième carte, qui en a un.
 
 **Terminé quand** la carte affiche la bannière et le prompt d'U-Boot sur la
 console série, et voit la microSD, l'eMMC (`mmc list`) et le lien Ethernet.
@@ -83,14 +84,18 @@ console série, et voit la microSD, l'eMMC (`mmc list`) et le lien Ethernet.
   (55–58 Mo/s) et échoue sur C1 dès que le réglage trouve que toutes les
   phases marchent et se rabat sur la phase par défaut, 90°
   ([materiel.md](materiel.md#testé-sur-une-carte)).
-- [ ] microSD en SDR104 pour les cartes comme C1 : l'image de diagnostic
-  `sdphase` essaie les phases par défaut 180°, 225°, 270° et 315°. Ensuite,
-  en fixer une dans le device tree de la Zero2, ou passer en SDR50, et le
-  signaler aux mainteneurs MMC de Rockchip.
-- [ ] PCIe et la RTL8822CE, avec une carte dans le port M.2 : les tests
-  jusqu'ici n'en avaient pas (le contrôleur démarre et signale « Device not
-  found »). `7.3.7-4` configure aussi CLKREQ# et WAKE#, comme sur la Radxa
-  E20C.
+- [x] microSD en SDR104 pour les cartes comme C1 : l'image de diagnostic
+  `sdphase` avec C1 a lu 1 Gio sans erreur avec les phases par défaut 180°,
+  225°, 270° et 315° (56–69 Mo/s). Le patch `0005` fixe 270° (paquets
+  `7.3.7-5`) ; les étapes pour l'envoyer sont dans [amont.md](amont.md).
+- [ ] `7.3.7-5` sur une carte : la microSD en SDR104 avec le patch `0005`,
+  avec C1 (image de diagnostic `sdmmc`).
+- [ ] La deuxième carte, avec un module eMMC et une RTL8822CE dans le port
+  M.2 : lequel de l'eMMC ou de la microSD le BootROM essaie en premier,
+  l'eMMC (les images de diagnostic en lisent aussi 1 Gio), le PCIe et la
+  carte Wi-Fi. Les tests jusqu'ici avaient un port vide (le contrôleur
+  démarre et signale « Device not found ») ; `7.3.7-4` configure aussi
+  CLKREQ# et WAKE#, comme sur la Radxa E20C.
 - [x] `kernel/test/smoke.sh` : contenu des paquets, device tree, démarrage
   jusqu'à l'espace utilisateur dans QEMU sur un Cortex-A53.
 - [ ] Testé sur une carte, avec l'image de J3.
@@ -157,6 +162,10 @@ sans étape manuelle.
   des bindings du device tree (`kernel/test/dtbs-check.sh`, lancée par la
   CI) ; les étapes pour l'envoyer sont dans [amont.md](amont.md).
 - [ ] L'envoyer, une fois testé sur une carte avec la carte Wi-Fi.
+- [ ] Domaines d'alimentation (`0002`–`0004`) : un `Tested-by:` sur le fil
+  amont, et `0004` seul ([amont.md](amont.md)).
+- [ ] La phase d'échantillonnage de la microSD (`0005`) : l'envoyer une fois
+  `7.3.7-5` testé sur une carte.
 - Thermique : suivre le travail amont sur le `tsadc` du RK3528, ou garder un
   patch.
 - Remettre pstore/ramoops, dans une zone de la RAM que possède Linux
@@ -168,17 +177,21 @@ sans étape manuelle.
 
 ## Questions ouvertes
 
-- Le BootROM essaie-t-il l'eMMC ou la microSD en premier ? (Le test J1 le
-  dira.)
+- Le BootROM essaie-t-il l'eMMC ou la microSD en premier ? Pas testé : la
+  carte du test J1 n'avait pas d'eMMC. Pas lu dans les sources non plus :
+  Rockchip ne publie pas l'ordre du RK3528. Sur ses autres SoC le BootROM
+  essaie l'eMMC avant la microSD, et des utilisateurs de NanoPi disent avoir
+  dû effacer l'eMMC pour démarrer sur une carte : on s'attend donc à l'eMMC
+  d'abord ; la deuxième carte le dira. Une fois notre U-Boot lancé, depuis
+  l'une ou l'autre, il cherche d'abord un système sur la microSD
+  (`boot_targets=mmc1 mmc0 ...`).
 - Le port M.2 câble-t-il l'USB, pour le Bluetooth de la RTL8822CE ?
-- Le connecteur de debug à 8 broches cité par certaines fiches techniques
-  est-il monté sur la carte ?
 - Avec la même image sur la microSD et l'eMMC, `root=LABEL=rootfs` peut
   monter l'autre : pour l'instant, retirer la microSD après l'installation
   sur eMMC. Un identifiant de système de fichiers propre à chaque carte
   réglerait ça (J5).
 
-Réponses obtenues : les cartes ont 2 Go de RAM et un module eMMC de 64 Go ;
-la carte Wi-Fi est une Realtek RTL8822CE ; il n'y a pas de connecteur pour
-l'UART de debug. Le réseau utilise `systemd-networkd` (choix par défaut ;
+Réponses obtenues : la première carte a 2 Go de RAM, pas de module eMMC et
+un port M.2 vide ; la deuxième a un module eMMC et la carte Wi-Fi, une
+Realtek RTL8822CE ; aucune n'a de broches montées pour l'UART de debug. Le réseau utilise `systemd-networkd` (choix par défaut ;
 `ifupdown` peut être installé à la place).

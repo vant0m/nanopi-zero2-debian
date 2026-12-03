@@ -9,7 +9,7 @@ The words this project uses, in the sense it uses them.
 | **Stable (7.3.y)**      | The kernel.org branch that gets fixes for 7.3 after its release; `7.3.7` is one of its releases.         |
 | **DTS / DTB**           | Device tree source / blob: the description of the board's hardware the kernel reads at boot.            |
 | **Config fragment**     | A short list of kernel options merged on top of `defconfig` (`kernel/zero2.config`).                     |
-| **BootROM**             | Code inside the SoC that runs first and looks for a bootloader on the boot media in a fixed order (on Rockchip, typically SPI flash, eMMC, then microSD), falling back to Maskrom. The RK3528's exact order is to be checked in J1. |
+| **BootROM**             | Code inside the SoC that runs first and looks for a bootloader on the boot media in a fixed order (on Rockchip, typically SPI flash, eMMC, then microSD), falling back to Maskrom. The RK3528's order is not published and not tested yet (it needs a board with an eMMC module). |
 | **Maskrom**             | The BootROM's USB recovery mode, entered with the MASK button; driven with `rkdeveloptool`.             |
 | **TPL / DDR init**      | The first stage loaded by the BootROM: trains the RAM. Rockchip binary only for the RK3528.             |
 | **SPL**                 | U-Boot's small first stage, which loads BL31 and U-Boot proper.                                          |
@@ -25,5 +25,9 @@ The words this project uses, in the sense it uses them.
 | **netconsole**          | Kernel messages sent over the network as UDP packets.                                                    |
 | **pstore / ramoops**    | Keeping the kernel log in a reserved piece of RAM, so it can be read in `/sys/fs/pstore` after a crash and a reboot. |
 | **Smoke test**          | `kernel/test/smoke.sh`: checks the packages and the device tree, and boots the kernel in QEMU, without a board. |
+| **Diagnostic image**    | `image/mk-diag-image.sh`: the image's root file system plus a FAT partition `DIAG`. Each boot starts the next of four variants, and U-Boot and Linux write their logs to `DIAG`: the way to test a board without a serial console. |
+| **Variant set**         | The four variants of a diagnostic image, chosen with `DIAG_SET`: `boot` (kernel arguments, device trees), `sdmmc` (microSD bus modes), `sdphase` (default sample phases). |
+| **SDR104, SDR50, High Speed** | microSD bus modes: 150 and 100 MHz at 1.8 V, tuned; 50 MHz at 3.3 V, not tuned.                  |
+| **Tuning, sample phase** | In SDR104 and SDR50, the controller tries each phase at which it can sample the card's data and keeps the middle of the window that works. When every phase works, `dw_mmc-rockchip` uses the device tree's `rockchip,default-sample-phase`. |
 | **Upstream-Status**     | Line in each patch saying whether it was sent upstream, and where.                                       |
 | **J0…J5**               | The roadmap's milestones (`docs/roadmap.md`).                                                            |

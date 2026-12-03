@@ -213,11 +213,13 @@ dans le jeu choisi avec `DIAG_SET`
 | 4        | officiel, sans patch    | `nokaslr nosmp mitigations=off mem=1G`, sans gadget USB, sans fréquence CPU variable, horloges et domaines inutilisés gardés allumés |
 
 Pour chacune, U-Boot écrit `vN.started` (ce qu'il a chargé, s'il a lancé le
-noyau) ; Linux écrit `vN-initramfs.txt` (son log, dès que l'initramfs
+noyau, et ses `fdtfile` et `boot_targets`, qui distinguent notre U-Boot d'un
+autre) ; Linux écrit `vN-initramfs.txt` (son log, dès que l'initramfs
 tourne) et `vN-system.txt` (log, journal, `nanopi-report`), puis redémarre.
-Avant d'écrire `vN-system.txt`, le système lit 1 Gio de la carte et compte
-les réajustements, les réinitialisations de la carte et les lectures en
-échec que cela provoque.
+Avant d'écrire `vN-system.txt`, le système lit 1 Gio de la carte, puis de
+l'eMMC si la carte en a une, et compte les réajustements, les
+réinitialisations de la carte et les lectures en échec que chaque lecture
+provoque.
 
 Le jeu `sdmmc` (`sudo DIAG_SET=sdmmc ./image/mk-diag-image.sh`, image
 `nanopi-zero2-diag-sdmmc-linux*.img.xz`) compare les modes du bus de la
@@ -235,7 +237,9 @@ Le jeu `sdphase` garde le SDR104 et change `rockchip,default-sample-phase`,
 la phase d'échantillonnage que le noyau prend quand son réglage trouve que
 toutes les phases marchent : 180°, 225°, 270° et 315° (`rk3528.dtsi` a
 90°). Il sert pour une carte dont le réglage passe à toutes les phases,
-comme la carte C1 ([materiel.md](materiel.md#testé-sur-une-carte)).
+comme la carte C1 ([materiel.md](materiel.md#testé-sur-une-carte)). Avec C1,
+les quatre lisent 1 Gio sans erreur là où 90° échouait : le patch `0005`
+fixe 270°, et le jeu `sdmmc` construit avec `7.3.7-5` le vérifie.
 
 Le noyau garde son log en RAM dès ses premiers messages, même sans console.
 Après un blocage, un **reset** (le bouton RESET, pas l'alimentation) laisse
@@ -254,6 +258,34 @@ ce soit. `strings vN-logbuf.bin` affiche les messages.
    faites : éteindre, lire la partition `DIAG` de la carte sur un ordinateur
    (ou, avec le câble USB-C sur un ordinateur, elle apparaît comme un
    lecteur), et renvoyer tous les fichiers `v*.started`, `v*.txt` et `v*.bin`.
+
+### Une carte avec un système sur son eMMC
+
+Si le BootROM essaie l'eMMC avant la microSD (attendu, pas encore testé), le
+chargeur d'amorçage de l'eMMC démarre à la place du nôtre. Deux signes :
+
+- le système de l'eMMC démarre comme d'habitude, et la partition `DIAG` de
+  la microSD ne reçoit pas de `v1.started` ;
+- ou `v1.started` est là, mais avec un `fdtfile` autre que
+  `rockchip/rk3528-nanopi-zero2.dtb` ou un `boot_targets` autre que
+  `mmc1 mmc0 nvme scsi usb pxe dhcp spi` : un autre U-Boot a lancé le script.
+
+Il faut alors retirer le module eMMC (les tests sautent alors l'eMMC), ou,
+si ce qu'il contient peut partir, effacer son chargeur d'amorçage depuis le
+système qui y tourne, par SSH. **C'est irréversible :** le système de l'eMMC
+ne démarre plus.
+
+```sh
+disk=/dev/$(lsblk -no PKNAME "$(findmnt -no SOURCE /)")   # le disque qui porte / : l'eMMC
+lsblk "$disk"                                             # vérifier : sa taille, et ${disk}boot0 à côté
+sudo dd if=/dev/zero of="$disk" bs=1M count=32 conv=fsync
+sudo poweroff
+```
+
+Les 32 premiers Mio contiennent le chargeur d'amorçage (à partir du secteur
+64) et la table des partitions ; sans eux, le BootROM passe à la microSD.
+Une fois notre système lancé sur la carte, l'image peut aller sur l'eMMC
+([README, Utiliser](README.md#utiliser)).
 
 ## Remarques
 

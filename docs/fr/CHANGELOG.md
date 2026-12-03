@@ -33,8 +33,9 @@ Les changements notables du projet sont consignés ici. Le format suit
   debug. Un script U-Boot (`u-boot/test/j1-boot.cmd`) vérifie l'eMMC, la
   microSD, l'USB et l'Ethernet, écrit `j1-result.txt` sur la carte et la
   présente par l'USB-C.
-- Inventaire du matériel : les cartes du projet (2 Go, eMMC 64 Go, carte
-  Wi-Fi RTL8822CE, pas de connecteur UART de debug) ; le pilote amont et le
+- Inventaire du matériel : les cartes du projet (pas de connecteur UART de
+  debug ; l'une avec 2 Go, sans eMMC et un port M.2 vide, l'autre avec un
+  module eMMC et une carte Wi-Fi RTL8822CE) ; le pilote amont et le
   firmware de la RTL8822CE.
 
 - `kernel/build.sh` (jalon J2) : Linux 7.3.7 en paquets Debian
@@ -74,7 +75,7 @@ Les changements notables du projet sont consignés ici. Le format suit
 
 - `kernel/test/dtbs-check.sh`, lancé aussi par la CI : le device tree de la
   carte confronté aux bindings du noyau.
-- [amont.md](amont.md) : comment envoyer le patch PCIe en amont.
+- [amont.md](amont.md) : comment envoyer nos patches en amont.
 - `KERNEL_PATCHES_ALT` pour `kernel/build.sh` : construire avec les patches
   d'un autre répertoire à la place de ceux de même numéro, pour comparer des
   correctifs ; `kernel/patches-alt/no-stay-on/` contient l'autre correctif
@@ -89,9 +90,13 @@ Les changements notables du projet sont consignés ici. Le format suit
   les quatre variantes du noyau ci-dessus ; `sdmmc`, qui compare les
   modes du bus de la microSD (SDR104, SDR50, High Speed) en modifiant le
   device tree dans U-Boot ; et `sdphase`, qui compare les phases
-  d'échantillonnage par défaut du SDR104. Chaque démarrage de diagnostic lit aussi 1 Gio
-  de la carte et compte les réajustements, les réinitialisations de la
-  carte et les lectures en échec.
+  d'échantillonnage par défaut du SDR104. Chaque démarrage de diagnostic
+  lit aussi 1 Gio de la carte, et de l'eMMC si la carte en a une, et compte
+  les réajustements, les réinitialisations de la carte et les lectures en
+  échec. `vN.started` note les `fdtfile` et `boot_targets` d'U-Boot, qui
+  distinguent notre U-Boot d'un autre resté sur l'eMMC.
+- `nanopi-report` indique quel U-Boot a lancé le noyau
+  (`/chosen/u-boot,version` dans le device tree).
 
 ### Modifié
 
@@ -104,6 +109,15 @@ Les changements notables du projet sont consignés ici. Le format suit
 
 ### Corrigé
 
+- Les lectures de la microSD échouaient en SDR104 avec certaines cartes
+  (une SanDisk Extreme 32 Go) : quand le réglage trouvait que toutes les
+  phases d'échantillonnage marchent, le pilote prenait la phase par défaut
+  de `rk3528.dtsi`, 90°, qui ne convient pas à cette carte mère, et la carte
+  était sans cesse réajustée et réinitialisée. `kernel/patches/0005` fixe
+  270°, dans toutes les fenêtres trouvées par le réglage avec deux cartes.
+  Trouvé avec les jeux de diagnostic `sdmmc` et `sdphase` : la même carte
+  lit 1 Gio sans erreur de 180° à 315° (56–69 Mo/s). Paquets du noyau
+  `7.3.7-5`, pas encore testés sur une carte.
 - Le swap zram demandait zstd, absent du noyau
   (`CONFIG_ZRAM_BACKEND_ZSTD`). Paquets du noyau `7.3.7-4`.
   `systemd-networkd` n'essaie plus de prendre le nom d'hôte du serveur DHCP.
