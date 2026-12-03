@@ -163,6 +163,10 @@ Les changements notables du projet sont consignés ici. Le format suit
 - CI : `actions/checkout` 4 ne pouvait pas récupérer ce dépôt, dont les
   identifiants d'objets sont en SHA-256 ; les workflows utilisent la
   version 7.
+- Tests : `qemu-diag.sh` pouvait signaler absent un log bien présent, et
+  `dtbs-check.sh` manquer un avertissement dans une longue sortie : avec
+  `pipefail`, un `grep -q` en bout de tube fait échouer le tube quand il
+  arrête de lire avant la fin.
 - CI : l'installation des paquets réessaie pendant la mise à jour du miroir
   Ubuntu (`scripts/ci-apt-install.sh`), au lieu d'échouer sur ses 404.
 

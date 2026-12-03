@@ -149,6 +149,9 @@ All notable changes to this project are documented here. The format follows
   kernel packages `7.3.7-2`. The kernel now reboots 10 s after a panic.
 - CI: `actions/checkout` 4 could not check out this repository, whose
   object IDs are SHA-256; the workflows use version 7.
+- Tests: `qemu-diag.sh` could report a missing log that was there, and
+  `dtbs-check.sh` could miss a warning in a long output: under `pipefail`,
+  `grep -q` at the end of a pipe fails the pipe when it stops reading early.
 - CI: package installs retry while the Ubuntu mirror is being updated
   (`scripts/ci-apt-install.sh`), instead of failing on its 404s.
 
