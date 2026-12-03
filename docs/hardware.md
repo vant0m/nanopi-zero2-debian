@@ -60,6 +60,7 @@ Realtek RTL8822CE Wi-Fi card in the M.2 slot (PCIe ID seen as
 | 2026-12-02 | J1 test image (U-Boot)   | ✅ starts from microSD; microSD seen; USB started; Ethernet gets a DHCP address. No eMMC fitted, no USB stick |
 | 2026-12-02 | Image, kernel `7.3.7-1`  | ❌ the kernel stopped before the LED driver (red LED steady, no network) |
 | 2026-12-02 | Image, kernel `7.3.7-2` (no ramoops) | ❌ same |
+| 2026-12-03 | Image A, kernel `7.3.7-3` (Daniel Bozeman's fix) | 🟡 the kernel runs past the crash: the red LED beats (heartbeat trigger). No network yet; the diagnostic image with this kernel comes next |
 | 2026-12-02 | Diagnostic image, kernel log captured after RESET | 🔎 the kernel boots far (4 CPUs, PSCI, memory, SCMI) and dies in the Rockchip power-domain driver: idling PD_RKVENC/VO/VPU, which have no power switch, makes the next PMU read fault (`synchronous external abort` in `rockchip_pmu_set_idle_request`). Same with every variant. Fixed by `kernel/patches/0002`–`0004` (packages `7.3.7-3`), to test |
 | 2026-12-02 | Diagnostic image, first set of variants | ❌ U-Boot loaded the kernel, initramfs and device tree and started the kernel in all four (`diag_stage=booti`); no variant reached the initramfs: not our device tree patch, not the USB gadget, CPU frequency scaling, clocks or power domains |
 
