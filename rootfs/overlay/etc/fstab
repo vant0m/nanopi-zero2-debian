@@ -1,2 +1,5 @@
+# The root file system: image/mk-image.sh replaces LABEL=rootfs with the root
+# partition's PARTUUID, and nanopi-firstboot keeps it the same as root= in
+# /boot/extlinux/extlinux.conf.
 # <file system>	<mount point>	<type>	<options>		<dump>	<pass>
 LABEL=rootfs	/		ext4	defaults,noatime	0	1

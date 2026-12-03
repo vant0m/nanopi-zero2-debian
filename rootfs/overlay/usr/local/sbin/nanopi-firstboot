@@ -1,6 +1,7 @@
 #!/bin/sh
 # First boot of a NanoPi Zero2 Debian image: grow the root partition and file
-# system to the whole card or eMMC, and create this board's SSH host keys.
+# system to the whole card or eMMC, give the root partition a PARTUUID of its
+# own, and create this board's SSH host keys.
 # Run once by nanopi-firstboot.service, which then disables itself.
 set -eu
 
@@ -12,6 +13,32 @@ echo "nanopi-firstboot: growing $root_dev (partition $part of $disk)"
 # growpart exits 1 when there is nothing to grow (NOCHANGE).
 growpart "$disk" "$part" || [ $? -eq 1 ]
 resize2fs "$root_dev"
+
+# root= names the root partition by its PARTUUID (docs/adr/0005). Every copy
+# of the image starts with the image's, so a microSD and an eMMC written from
+# the same image (README, step 4) would both answer to it: give this copy one
+# of its own. The edited files are written first, then the partition table,
+# then the files are renamed into place; only a power cut in the few
+# milliseconds between the last two leaves a disk whose root= is wrong.
+conf=/boot/extlinux/extlinux.conf
+files="$conf /etc/default/u-boot /etc/fstab"
+old=$(sfdisk --part-uuid "$disk" "$part" | tr 'A-F' 'a-f')
+if [ -n "$old" ] && grep -q "root=PARTUUID=$old" "$conf"; then
+	new=$(cat /proc/sys/kernel/random/uuid)
+	echo "nanopi-firstboot: new PARTUUID $new for $root_dev (was $old)"
+	for f in $files; do
+		cp -p "$f" "$f.new"
+		sed -i "s/$old/$new/g" "$f.new"
+	done
+	sync
+	sfdisk --no-tell-kernel --part-uuid "$disk" "$part" "$new"
+	for f in $files; do
+		mv "$f.new" "$f"
+	done
+	sync
+else
+	echo "nanopi-firstboot: $conf does not name the root by PARTUUID $old, left as it is"
+fi
 
 echo "nanopi-firstboot: creating SSH host keys"
 ssh-keygen -A

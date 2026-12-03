@@ -1,5 +1,5 @@
 [Unit]
-Description=First boot: grow the root file system, create SSH host keys
+Description=First boot: grow the root file system, give it its own PARTUUID, create SSH host keys
 DefaultDependencies=no
 After=local-fs.target
 Before=ssh.service sysinit.target

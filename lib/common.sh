@@ -105,3 +105,18 @@ check_board_console() {
 	echo "${console:-stdout-path}"
 	[[ $console != ttyGS* ]]
 }
+
+# set_root_partuuid ROOTFS_DIR UUID
+# Names the root partition by its PARTUUID instead of LABEL=rootfs in an
+# image's root file system: root= in /boot/extlinux/extlinux.conf and in
+# /etc/default/u-boot (which u-boot-update reads at each kernel update), and
+# the root line of /etc/fstab. Every disk written from this project's images
+# has a partition labelled rootfs, so the label alone could pick another disk's
+# (docs/adr/0005).
+set_root_partuuid() {
+	local f
+	for f in boot/extlinux/extlinux.conf etc/default/u-boot etc/fstab; do
+		grep -q '^[^#]*LABEL=rootfs' "$1/$f" || die "no LABEL=rootfs to replace in /$f"
+		sed -i "/^[[:space:]]*#/!s/LABEL=rootfs/PARTUUID=$2/g" "$1/$f"
+	done
+}

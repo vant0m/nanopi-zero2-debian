@@ -15,7 +15,7 @@
 #   16 MiB, 64 MiB       partition 1, FAT, label DIAG: boot.scr (from
 #                        image/diag/diag-boot.cmd), two device trees, the logs
 #   80 MiB               partition 2, ext4, label rootfs: the normal root
-#                        file system
+#                        file system, named by a PARTUUID of its own
 #
 # U-Boot finds boot.scr on partition 1 first; each power-on boots the next
 # of four variants and records how far it got (see diag-boot.cmd).
@@ -69,6 +69,10 @@ fdtget -t s "$BUILD/fat/zero2-upstream.dtb" /soc/pcie@fe000000 status | grep -qx
 
 log "Partition 2: the root file system"
 tar --numeric-owner --xattrs --xattrs-include='*' -xpf "$ROOTFS" -C "$BUILD/rootfs"
+# The same PARTUUID naming as the normal image (image/mk-image.sh): the
+# boot script passes root=PARTUUID, and /etc/fstab must name the same disk.
+partuuid=$(cat /proc/sys/kernel/random/uuid)
+set_root_partuuid "$BUILD/rootfs" "$partuuid"
 
 # Where the kernel keeps its log: the script copies it after a reset.
 map=$BUILD/rootfs/boot/System.map-$RELEASE
@@ -130,7 +134,7 @@ sfdisk -q "$IMG" <<EOF
 label: gpt
 first-lba: 34
 start=$((16 * MIB / 512)), size=$((64 * MIB / 512)), type=EBD0A0A2-B9E5-4433-87C0-68B6B72699C7, name=DIAG
-start=$((80 * MIB / 512)), size=$((size_mib * MIB / 512)), type=$ROOT_TYPE, name=rootfs
+start=$((80 * MIB / 512)), size=$((size_mib * MIB / 512)), type=$ROOT_TYPE, uuid=$partuuid, name=rootfs
 EOF
 dd if="$UBOOT" of="$IMG" bs=512 seek=64 conv=notrunc status=none
 dd if="$BUILD/diag.vfat" of="$IMG" bs=1M seek=16 conv=notrunc status=none

@@ -8,7 +8,9 @@
 #                        from sector 16384)
 #   16 MiB               partition 1, ext4, label "rootfs": Debian, with
 #                        /boot/extlinux/extlinux.conf; grown to the whole card
-#                        or eMMC at the first boot
+#                        or eMMC at the first boot. root= names it by a
+#                        PARTUUID drawn for this image, and the first boot
+#                        draws another for each copy (docs/adr/0005)
 #
 # Output, in out/image/:
 #   nanopi-zero2-debian13-linux<version>-<date>.img.xz
@@ -46,6 +48,11 @@ mkdir -p "$BUILD/rootfs" "$OUT"
 tar --numeric-owner --xattrs --xattrs-include='*' -xpf "$ROOTFS" -C "$BUILD/rootfs"
 [[ -f $BUILD/rootfs/boot/extlinux/extlinux.conf ]] || die "no /boot/extlinux/extlinux.conf in the root file system"
 
+# The root partition's name for root= and /etc/fstab: a PARTUUID of its own,
+# where the label rootfs is the same on every disk written from our images.
+partuuid=$(cat /proc/sys/kernel/random/uuid)
+set_root_partuuid "$BUILD/rootfs" "$partuuid"
+
 # Partition size: what the files use, plus a quarter and 256 MiB, rounded up
 # to 64 MiB. The first boot grows it to the whole card anyway.
 used=$(du -s --block-size=1M "$BUILD/rootfs" | cut -f1)
@@ -63,7 +70,7 @@ truncate -s $(((16 + size_mib) * MIB + MIB)) "$IMG"
 sfdisk -q "$IMG" <<EOF
 label: gpt
 first-lba: 34
-start=$((16 * MIB / 512)), size=$((size_mib * MIB / 512)), type=$ROOT_TYPE, name=rootfs, attrs=LegacyBIOSBootable
+start=$((16 * MIB / 512)), size=$((size_mib * MIB / 512)), type=$ROOT_TYPE, uuid=$partuuid, name=rootfs, attrs=LegacyBIOSBootable
 EOF
 dd if="$UBOOT" of="$IMG" bs=512 seek=64 conv=notrunc status=none
 dd if="$BUILD/rootfs.ext4" of="$IMG" bs=1M seek=16 conv=notrunc status=none
