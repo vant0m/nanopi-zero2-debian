@@ -85,18 +85,25 @@ Les changements notables du projet sont consignés ici. Le format suit
   un reset, copie depuis la RAM le log du noyau bloqué ; l'initramfs et le
   système écrivent leurs journaux sur une partition FAT `DIAG`.
   `image/test/qemu-diag.sh` vérifie la partie Linux dans QEMU.
+- Des jeux de variantes pour l'image de diagnostic (`DIAG_SET`) : `boot`,
+  les quatre variantes du noyau ci-dessus, et `sdmmc`, qui compare les
+  modes du bus de la microSD (SDR104, SDR50, High Speed) en modifiant le
+  device tree dans U-Boot. Chaque démarrage de diagnostic lit aussi 1 Gio
+  de la carte et compte les réajustements, les réinitialisations de la
+  carte et les lectures en échec.
 
 ### Modifié
 
 - L'adaptateur série devient optionnel : les cartes n'ont pas de connecteur
   UART de debug.
+- Patch PCIe : il configure les broches PCIe du mux 1 (CLKREQ#, WAKE#,
+  PERST#), comme la Radxa E20C et l'arbre de FriendlyElec, au lieu de
+  PERST# seul. Pas testé avec une carte : la carte essayée a un port M.2
+  vide, où « Device not found » est normal.
 
 ### Corrigé
 
-- Patch PCIe : le lien du port M.2 ne montait pas (« Device not found ») ;
-  il configure maintenant les broches PCIe du mux 1 (CLKREQ#, WAKE#,
-  PERST#), comme la Radxa E20C et l'arbre de FriendlyElec, au lieu de
-  PERST# seul. Le swap zram demandait zstd, absent du noyau
+- Le swap zram demandait zstd, absent du noyau
   (`CONFIG_ZRAM_BACKEND_ZSTD`). Paquets du noyau `7.3.7-4`.
   `systemd-networkd` n'essaie plus de prendre le nom d'hôte du serveur DHCP.
 - La Debian de l'image ne dépassait jamais l'initramfs sur une carte

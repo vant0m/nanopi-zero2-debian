@@ -2,13 +2,10 @@
 #
 # Partition 1 (FAT, label DIAG) holds this script (as boot.scr), the device
 # trees and the logs; partition 2 is the image's root file system. Each
-# power-on boots the next variant, all with the upstream device tree except 1:
-#
-#   1  the image as it is: our device tree (PCIe patch)
-#   2  nokaslr: no kernel address randomisation
-#   3  nokaslr nosmp: one CPU, no PSCI calls to start the others
-#   4  everything: nokaslr nosmp mitigations=off mem=1G, no USB gadget, no
-#      CPU frequency scaling, unused clocks and power domains kept on
+# power-on boots the next of four variants. What they change comes from one
+# of image/diag/variants-*.cmd, chosen when the image is built, in place of
+# @VARIANTS@ below: a device tree (diag_fdt), kernel arguments (diag_args)
+# and U-Boot fdt commands that edit the device tree (diag_fdt_edit).
 #
 # For each one this script writes vN.started (how far U-Boot got), and Linux
 # writes vN-initramfs.txt (its log, as soon as the initramfs runs) and
@@ -24,8 +21,9 @@
 # like this, the kernel stopped before its LED driver); red beating = Linux
 # runs; red on, green off = finished, the card is on the USB-C cable.
 #
-# @RELEASE@, @LOGBUF_ADDR@ and @LOGBUF_SIZE@ are replaced when the image is
-# built (the log buffer's physical address, with the kernel at 0x02000000).
+# The image build replaces @RELEASE@, @LOGBUF_ADDR@ and @LOGBUF_SIZE@ (the
+# log buffer's physical address, with the kernel at 0x02000000), and the
+# line @VARIANTS@.
 
 setenv diag "${devtype} ${devnum}:${distro_bootpart}"
 setenv rootpart "${devtype} ${devnum}:2"
@@ -70,26 +68,16 @@ fi
 
 setenv diag_fdt zero2-full.dtb
 setenv diag_args ""
-if itest.s "${variant}" == "2"; then
-	setenv diag_fdt zero2-upstream.dtb
-	setenv diag_args "nokaslr"
-fi
-if itest.s "${variant}" == "3"; then
-	setenv diag_fdt zero2-upstream.dtb
-	setenv diag_args "nokaslr nosmp"
-fi
-if itest.s "${variant}" == "4"; then
-	setenv diag_fdt zero2-upstream.dtb
-	setenv diag_args "nokaslr nosmp mitigations=off mem=1G initcall_blacklist=gserial_init cpufreq.off=1 clk_ignore_unused pd_ignore_unused"
-fi
-echo "== diagnostic boot: variant ${variant} (${diag_fdt} ${diag_args})"
+setenv diag_fdt_edit ""
+@VARIANTS@
+echo "== diagnostic boot: variant ${variant} (${diag_fdt} ${diag_args} ${diag_fdt_edit})"
 
 # Record each step, so a board that stops says where.
 setenv diag_stage started
 setenv kernel_size none
 setenv initrd_size none
 setenv fdt_size none
-env export -t ${log_addr} variant diag_stage diag_fdt diag_args kernel_size initrd_size fdt_size
+env export -t ${log_addr} variant diag_stage diag_fdt diag_args diag_fdt_edit kernel_size initrd_size fdt_size
 fatwrite ${diag} ${log_addr} v${variant}.started ${filesize}
 
 if load ${rootpart} ${kernel_addr_r} /boot/vmlinuz-@RELEASE@; then
@@ -107,12 +95,22 @@ if load ${diag} ${fdt_addr_r} ${diag_fdt}; then
 else
 	setenv fdt_size failed
 fi
+setenv fdt_edit none
+if test -n "${diag_fdt_edit}"; then
+	fdt addr ${fdt_addr_r}
+	fdt resize 4096
+	if run diag_fdt_edit; then
+		setenv fdt_edit done
+	else
+		setenv fdt_edit failed
+	fi
+fi
 
 # The same consoles as the image (rootfs/overlay/etc/default/u-boot): UART0
 # last, so that /dev/console is not the USB serial gadget.
 setenv bootargs "root=LABEL=rootfs rootwait panic=10 console=ttyGS0,115200 console=ttyS0,1500000n8 diag.variant=${variant} ${diag_args}"
 setenv diag_stage booti
-env export -t ${log_addr} variant diag_stage diag_fdt diag_args kernel_size initrd_size fdt_size bootargs ethaddr ipaddr
+env export -t ${log_addr} variant diag_stage diag_fdt diag_args diag_fdt_edit kernel_size initrd_size fdt_size fdt_edit bootargs ethaddr ipaddr
 fatwrite ${diag} ${log_addr} v${variant}.started ${filesize}
 
 led led-0 off
@@ -121,7 +119,7 @@ booti ${kernel_addr_r} ${ramdisk_addr_r}:${initrd_size} ${fdt_addr_r}
 
 # Only reached if booti failed.
 setenv diag_stage booti-returned
-env export -t ${log_addr} variant diag_stage diag_fdt diag_args kernel_size initrd_size fdt_size bootargs
+env export -t ${log_addr} variant diag_stage diag_fdt diag_args diag_fdt_edit kernel_size initrd_size fdt_size fdt_edit bootargs
 fatwrite ${diag} ${log_addr} v${variant}.started ${filesize}
 led led-1 off
 led led-0 on

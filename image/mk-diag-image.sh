@@ -2,8 +2,12 @@
 # Build the diagnostic image, for a board where the image does not boot and
 # there is no serial console (docs/bring-up.md).
 #
-# Usage: image/mk-diag-image.sh   (after u-boot/build.sh, kernel/build.sh,
-#                                  rootfs/build.sh; as root)
+# Usage: [DIAG_SET=boot|sdmmc] image/mk-diag-image.sh
+#        (after u-boot/build.sh, kernel/build.sh, rootfs/build.sh; as root)
+#
+# DIAG_SET picks the four variants (image/diag/variants-<set>.cmd): "boot"
+# (the default) for a kernel that does not get to userspace, "sdmmc" to
+# compare the microSD's bus modes.
 #
 # Layout (GPT):
 #   sector 64            u-boot-rockchip.bin
@@ -15,7 +19,7 @@
 # U-Boot finds boot.scr on partition 1 first; each power-on boots the next
 # of four variants and records how far it got (see diag-boot.cmd).
 #
-# Output: out/image/nanopi-zero2-diag-linux<version>-<revision>.img.xz
+# Output: out/image/nanopi-zero2-diag[-sdmmc]-linux<version>-<revision>.img.xz
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
@@ -32,13 +36,17 @@ FULL_DTB=${OUT_DIR:-$ROOT/out}/kernel/rk3528-nanopi-zero2.dtb
 KSRC=${BUILD_DIR:-$ROOT/build}/kernel/src
 RELEASE=$LINUX_VERSION-zero2
 MKIMAGE=${BUILD_DIR:-$ROOT/build}/u-boot/obj/tools/mkimage
+DIAG_SET=${DIAG_SET:-boot}
+VARIANTS=$ROOT/image/diag/variants-$DIAG_SET.cmd
 NAME=nanopi-zero2-diag-linux$LINUX_VERSION-$LINUX_PKG_REVISION
+[[ $DIAG_SET == boot ]] || NAME=nanopi-zero2-diag-$DIAG_SET-linux$LINUX_VERSION-$LINUX_PKG_REVISION
 IMG=$OUT/$NAME.img
 ROOT_TYPE=B921B045-1DF0-41C3-AF44-4C6F280D3FAE
 MIB=$((1024 * 1024))
 
 need_tools sfdisk mkfs.ext4 mkfs.vfat mcopy tar xz cpp dtc fdtget git sha256sum
 [[ $(id -u) == 0 ]] || die "run as root: the root file system's owners must be kept"
+[[ -f $VARIANTS ]] || die "no variant set '$DIAG_SET': no $VARIANTS"
 for f in "$UBOOT" "$ROOTFS" "$FULL_DTB" "$MKIMAGE"; do
 	[[ -e $f ]] || die "missing $f: run the u-boot, kernel and rootfs builds first"
 done
@@ -77,9 +85,11 @@ logbuf_addr=$(printf '0x%x' "$start")
 logbuf_size=$(printf '0x%x' $((end - start)))
 log "Kernel log buffer at $(printf '0x%x' "$phys"): saving $logbuf_size bytes from $logbuf_addr"
 
-log "boot.scr"
+log "boot.scr, variant set $DIAG_SET"
 sed -e "s/@RELEASE@/$RELEASE/g" -e "s/@LOGBUF_ADDR@/$logbuf_addr/g" -e "s/@LOGBUF_SIZE@/$logbuf_size/g" \
+	-e "/^@VARIANTS@\$/{r $VARIANTS" -e "d}" \
 	"$ROOT/image/diag/diag-boot.cmd" >"$BUILD/fat/diag-boot.cmd"
+if grep -q "^@VARIANTS@" "$BUILD/fat/diag-boot.cmd"; then die "@VARIANTS@ left in boot.scr"; fi
 "$MKIMAGE" -A arm64 -O linux -T script -C none -n "nanopi-zero2-debian diagnostic boot" \
 	-d "$BUILD/fat/diag-boot.cmd" "$BUILD/fat/boot.scr" >/dev/null
 cat >"$BUILD/fat/README.txt" <<'EOF'

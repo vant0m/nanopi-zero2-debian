@@ -75,10 +75,17 @@ console série, et voit la microSD, l'eMMC (`mmc list`) et le lien Ethernet.
   Debian démarre dans les quatre variantes ; l'Ethernet obtient un bail
   DHCP à 1000 Mb/s ; RTC, LEDs, fréquence CPU et zram fonctionnent
   ([materiel.md](materiel.md#testé-sur-une-carte)).
-- [ ] PCIe et la RTL8822CE : lien absent avec la première version du patch ;
-  `7.3.7-4` configure aussi CLKREQ# et WAKE#, à tester.
-- [ ] Image de diagnostic B (l'autre correctif des domaines d'alimentation)
-  jusqu'à un démarrage complet, pour le rapport en amont.
+- [x] Image de diagnostic B (le correctif des domaines d'alimentation de
+  Jonas Karlman) : le même démarrage complet que A, donc les deux
+  correctifs en amont fonctionnent.
+- [ ] microSD : des lectures en échec en SDR104, quelques-unes par
+  démarrage, pas à chaque démarrage. La carte ou le noyau ? Image de
+  diagnostic `sdmmc` (`7.3.7-4`) : SDR104, SDR50 et High Speed, chacun
+  avec un test de lecture de 1 Gio.
+- [ ] PCIe et la RTL8822CE, avec une carte dans le port M.2 : les tests
+  jusqu'ici n'en avaient pas (le contrôleur démarre et signale « Device not
+  found »). `7.3.7-4` configure aussi CLKREQ# et WAKE#, comme sur la Radxa
+  E20C.
 - [x] `kernel/test/smoke.sh` : contenu des paquets, device tree, démarrage
   jusqu'à l'espace utilisateur dans QEMU sur un Cortex-A53.
 - [ ] Testé sur une carte, avec l'image de J3.

@@ -80,19 +80,25 @@ All notable changes to this project are documented here. The format follows
   stuck kernel's log buffer from RAM; the initramfs and the system write
   their logs to a FAT partition `DIAG`. `image/test/qemu-diag.sh` checks the
   Linux side in QEMU.
+- Variant sets for the diagnostic image (`DIAG_SET`): `boot`, the four
+  kernel variants above, and `sdmmc`, which compares the microSD's bus
+  modes (SDR104, SDR50, High Speed) by editing the device tree in U-Boot.
+  Every diagnostic boot now also reads 1 GiB of the card and counts the
+  re-tunings, card re-initialisations and failed reads.
 
 ### Changed
 
 - The serial adapter is optional: the boards have no debug UART header.
+- PCIe patch: it muxes the PCIe pins of mux 1 (CLKREQ#, WAKE#, PERST#), as
+  the Radxa E20C and FriendlyElec's tree do, instead of PERST# alone. Not
+  tested with a card: the board tried has an empty M.2 slot, where
+  "Device not found" is expected.
 
 ### Fixed
 
-- PCIe patch: the M.2 slot's link did not come up ("Device not found"); it
-  now muxes the PCIe pins of mux 1 (CLKREQ#, WAKE#, PERST#), as the Radxa
-  E20C and FriendlyElec's tree do, instead of PERST# alone. The zram swap
-  asked for zstd, which the kernel lacked (`CONFIG_ZRAM_BACKEND_ZSTD`).
-  Kernel packages `7.3.7-4`. `systemd-networkd` no longer tries to take
-  the DHCP server's host name.
+- The zram swap asked for zstd, which the kernel lacked
+  (`CONFIG_ZRAM_BACKEND_ZSTD`). Kernel packages `7.3.7-4`.
+  `systemd-networkd` no longer tries to take the DHCP server's host name.
 - The image's Debian never got past the initramfs on a board powered by a
   charger: `/dev/console` was the USB serial gadget (`console=ttyGS0`),
   whose writes block until a computer opens the port, so init hung at its

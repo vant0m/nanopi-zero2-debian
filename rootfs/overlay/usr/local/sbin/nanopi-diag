@@ -1,19 +1,47 @@
 #!/bin/sh
-# Diagnostic boot (image/mk-diag-image.sh): once the system is up, save the
-# kernel log, the journal and nanopi-report to the DIAG partition, then
-# reboot so U-Boot starts the next variant. Run by nanopi-diag.service, only
-# when the kernel command line has diag.variant=N.
+# Diagnostic boot (image/mk-diag-image.sh): once the system is up, run a read
+# test of the boot disk, then save it with the kernel log, the journal and
+# nanopi-report to the DIAG partition, and reboot so U-Boot starts the next
+# variant. Run by nanopi-diag.service, only when the kernel command line has
+# diag.variant=N.
 set -u
 
 variant=$(sed -n 's/.*diag\.variant=\([^ ]*\).*/\1/p' /proc/cmdline)
 [ -n "$variant" ] || exit 0
 
+# The microSD's trouble so far, counted in the kernel log: re-tunings, card
+# re-initialisations (the bus back at 400 kHz), failed reads, busy cards.
+sd_counts() {
+	log=$(dmesg)
+	printf 'tunings %s, re-inits %s, I/O errors %s, stuck %s\n' \
+		"$(printf '%s\n' "$log" | grep -c -e 'All phases work' -e 'tuned phase')" \
+		"$(printf '%s\n' "$log" | grep -c "$host: Bus speed = 400000Hz")" \
+		"$(printf '%s\n' "$log" | grep -c "I/O error, dev $disk,")" \
+		"$(printf '%s\n' "$log" | grep -c "$host: Card stuck")"
+}
+
+# Read 1 GiB of the boot disk, bypassing the page cache, so that each SD mode
+# the variants set gets the same load (docs/hardware.md, microSD).
+sd_test() {
+	disk=$(lsblk -dno PKNAME "$(findmnt -no SOURCE /)")
+	host=$(basename "$(dirname "$(readlink -f "/sys/block/$disk/device")")")
+	echo "disk /dev/$disk, host $host"
+	cat "/sys/kernel/debug/$host/ios" 2>/dev/null
+	echo "before: $(sd_counts)"
+	timeout 300 dd if="/dev/$disk" of=/dev/null bs=1M count=1024 iflag=direct 2>&1
+	echo "after:  $(sd_counts)"
+}
+
 # Give the network time to come up, so the report shows it.
 sleep 30
+sdtest=$(sd_test 2>&1)
 
 dir=$(mktemp -d)
 if mount -t vfat /dev/disk/by-label/DIAG "$dir"; then
 	{
+		echo "===== microSD read test"
+		echo "$sdtest"
+		echo
 		echo "===== dmesg"
 		dmesg
 		echo

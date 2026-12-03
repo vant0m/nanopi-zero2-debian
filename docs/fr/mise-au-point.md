@@ -200,7 +200,10 @@ sudo ./image/mk-diag-image.sh   # → out/image/nanopi-zero2-diag-linux7.3.7-*.i
 
 Elle contient le système de fichiers normal, plus une partition FAT `DIAG`
 avec un script U-Boot ([image/diag/diag-boot.cmd](../../image/diag/diag-boot.cmd)).
-Chaque mise sous tension démarre la variante suivante sur quatre :
+Chaque mise sous tension démarre la variante suivante sur quatre, prises
+dans le jeu choisi avec `DIAG_SET`
+([image/diag/variants-*.cmd](../../image/diag/)). Le jeu par défaut,
+`boot`, sert pour un noyau qui n'arrive pas jusqu'à l'espace utilisateur :
 
 | Variante | Device tree             | Arguments du noyau en plus                                   |
 | -------- | ----------------------- | ------------------------------------------------------------ |
@@ -212,6 +215,21 @@ Chaque mise sous tension démarre la variante suivante sur quatre :
 Pour chacune, U-Boot écrit `vN.started` (ce qu'il a chargé, s'il a lancé le
 noyau) ; Linux écrit `vN-initramfs.txt` (son log, dès que l'initramfs
 tourne) et `vN-system.txt` (log, journal, `nanopi-report`), puis redémarre.
+Avant d'écrire `vN-system.txt`, le système lit 1 Gio de la carte et compte
+les réajustements, les réinitialisations de la carte et les lectures en
+échec que cela provoque.
+
+Le jeu `sdmmc` (`sudo DIAG_SET=sdmmc ./image/mk-diag-image.sh`, image
+`nanopi-zero2-diag-sdmmc-linux*.img.xz`) compare les modes du bus de la
+microSD, en retirant ou en ajoutant des propriétés `sd-uhs-*` de notre
+device tree dans U-Boot :
+
+| Variante | Mode de la microSD                                  |
+| -------- | --------------------------------------------------- |
+| 1        | SDR104, 150 MHz, 1,8 V, réglé (celui de l'image)    |
+| 2        | SDR50, 100 MHz, 1,8 V, réglé                        |
+| 3        | High Speed, 50 MHz, 3,3 V, sans réglage             |
+| 4        | SDR104 à nouveau : l'écart entre deux démarrages    |
 
 Le noyau garde son log en RAM dès ses premiers messages, même sans console.
 Après un blocage, un **reset** (le bouton RESET, pas l'alimentation) laisse

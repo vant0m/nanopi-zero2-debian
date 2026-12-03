@@ -194,7 +194,9 @@ sudo ./image/mk-diag-image.sh   # → out/image/nanopi-zero2-diag-linux7.3.7-*.i
 
 It holds the normal root file system, plus a FAT partition `DIAG` with a
 U-Boot script ([image/diag/diag-boot.cmd](../image/diag/diag-boot.cmd)).
-Each power-on boots the next of four variants:
+Each power-on boots the next of four variants, from the set chosen with
+`DIAG_SET` ([image/diag/variants-*.cmd](../image/diag/)). The default set,
+`boot`, is for a kernel that does not get to userspace:
 
 | Variant | Device tree            | Extra kernel arguments                                       |
 | ------- | ---------------------- | ------------------------------------------------------------ |
@@ -206,6 +208,19 @@ Each power-on boots the next of four variants:
 For each, U-Boot writes `vN.started` (what it loaded, whether it started the
 kernel); Linux writes `vN-initramfs.txt` (its log, as soon as the initramfs
 runs) and `vN-system.txt` (log, journal, `nanopi-report`), then reboots.
+Before writing `vN-system.txt`, the system reads 1 GiB of the card and
+counts the re-tunings, card re-initialisations and failed reads it caused.
+
+The set `sdmmc` (`sudo DIAG_SET=sdmmc ./image/mk-diag-image.sh`, image
+`nanopi-zero2-diag-sdmmc-linux*.img.xz`) compares the microSD's bus modes,
+removing or adding `sd-uhs-*` properties of our device tree in U-Boot:
+
+| Variant | microSD mode                                    |
+| ------- | ----------------------------------------------- |
+| 1       | SDR104, 150 MHz, 1.8 V, tuned (the image's)     |
+| 2       | SDR50, 100 MHz, 1.8 V, tuned                    |
+| 3       | High Speed, 50 MHz, 3.3 V, no tuning            |
+| 4       | SDR104 again: how much two boots differ         |
 
 The kernel keeps its log in RAM from its first messages, even with no
 console. After a board stops, a **reset** (the RESET button, not the power)

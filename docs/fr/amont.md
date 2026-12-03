@@ -89,8 +89,8 @@ battre, là où `7.3.7-2` mourait dans le pilote des domaines d'alimentation.
 La suite du démarrage (réseau, PCIe, Wi-Fi) attendait un correctif sans
 rapport, chez nous (la console,
 [ADR 0004](../adr/0004-a-console-without-a-debug-uart.md), en anglais). Avec
-lui, A démarre Debian jusqu'au réseau dans les quatre variantes du
-diagnostic ; le démarrage complet de B vient ensuite, puis le rapport part.
+lui, A et B démarrent tous deux Debian jusqu'au réseau dans les quatre
+variantes du diagnostic : le rapport peut partir.
 
 À signaler sur le fil : avec « ignorer les domaines qui doivent attendre »,
 PD_GPU n'est jamais enregistré. Il attend parce que le CRU, un

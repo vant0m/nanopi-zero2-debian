@@ -31,6 +31,8 @@ Sources: [CNX Software][cnx], the device trees above.
 **The boards this project runs on:** 2 GB of RAM, a 64 GB eMMC module, a
 Realtek RTL8822CE Wi-Fi card in the M.2 slot (PCIe ID seen as
 `01:00.0 Network controller: Realtek RTL8822CE`), and no debug UART header.
+The board used for the tests so far has neither the eMMC module nor a card
+in the M.2 slot.
 
 ## Support by kernel
 
@@ -39,7 +41,7 @@ Realtek RTL8822CE Wi-Fi card in the M.2 slot (PCIe ID seen as
 | Serial console (UART0)       | ✅ `stdout-path = "serial0:1500000n8"`                                                           | ✅               |
 | Gigabit Ethernet             | ✅ `&gmac1`, `rgmii-id`, RTL8211F on `&mdio1`. **Tested:** DHCP, 1000 Mb/s full duplex             | ✅               |
 | eMMC                         | ✅ `&sdhci`, 8-bit, HS200                                                                        | ✅               |
-| microSD                      | ✅ `&sdmmc`, 4-bit, up to SDR104, 1.8/3.3 V switching. **Tested:** SDR104, but the card tried needs re-tuning and some readahead reads fail | ✅               |
+| microSD                      | ✅ `&sdmmc`, 4-bit, up to SDR104, 1.8/3.3 V switching. **Tested:** SDR104 at 148.5 MHz, but the card re-tunes and re-initialises often, and 0 to 8 readahead reads fail per boot (no file system error). FriendlyElec's tree tunes this controller its own way (`rockchip,use-v2-tuning`), which mainline lacks; a diagnostic image compares the bus modes | ✅               |
 | USB 2.0 Type-A host          | ✅ `&usb_host0_ehci`, `&usb_host0_ohci`, `&usb2phy_host`. Controllers start; no device tried yet   | ✅               |
 | USB-C device mode            | ❔ the DWC3 controller is enabled with `dr_mode = "otg"`; gadget mode untested                   | ✅               |
 | RTC                          | ✅ HYM8563 on `&i2c1`. **Tested:** keeps the time across reboots                                  | ✅               |
@@ -47,7 +49,7 @@ Realtek RTL8822CE Wi-Fi card in the M.2 slot (PCIe ID seen as
 | LEDs                         | ✅ `gpio-leds`: red heartbeat, green status. **Tested:** the heartbeat beats                       | ✅               |
 | CPU frequency scaling        | ✅ OPP table, `vdd_arm` PWM regulator. **Tested:** `cpufreq-dt`, 1.2 to 2.016 GHz                  | ✅               |
 | Watchdog                     | ✅ in `rk3528.dtsi`                                                                              | ✅               |
-| M.2 Key-E (PCIe)             | 🩹 the SoC's PCIe controller works upstream (ArmSoM Sige1, Radxa E20C, ROCK 2) but is not enabled for the Zero2; we carry a DTS patch (the PCIe pins of mux 1, as on the Radxa E20C and in the vendor tree). **Tested:** link down ("Device not found") with the patch's first version, which muxed PERST# only; the second adds CLKREQ# and WAKE# (`7.3.7-4`), to test | ✅ |
+| M.2 Key-E (PCIe)             | 🩹 the SoC's PCIe controller works upstream (ArmSoM Sige1, Radxa E20C, ROCK 2) but is not enabled for the Zero2; we carry a DTS patch (the PCIe pins of mux 1, as on the Radxa E20C and in the vendor tree). **Tested** without a card: the controller starts and reports "Device not found", as it should with an empty slot. Not tested with a card | ✅ |
 | Wi-Fi RTL8822CE (M.2)        | Upstream driver `rtw88_8822ce`, firmware `rtw88/rtw8822c_fw.bin` from Debian's `firmware-realtek`; needs the PCIe patch above | ✅ |
 | Bluetooth of the RTL8822CE   | ❔ goes over USB on M.2 cards; whether the Zero2's slot wires USB is not known | ❔ |
 | Temperature sensor, throttling | ❌ no `tsadc` node or thermal zones upstream, still missing in 7.4-rc5                        | ✅               |
@@ -66,7 +68,8 @@ Realtek RTL8822CE Wi-Fi card in the M.2 slot (PCIe ID seen as
 | 2026-12-03 | Image A, kernel `7.3.7-3` (Daniel Bozeman's fix) | 🟡 the kernel runs past the crash: the red LED beats (heartbeat trigger). No network: init hangs, see the diagnostic row below |
 | 2026-12-03 | Image B, kernel `7.3.7-3` (Jonas Karlman's fix) | 🟡 the same as A: the red LED beats, no network, for the same reason. Both fixes get past the crash |
 | 2026-12-03 | Diagnostic image, kernel `7.3.7-3` | 🔎 the kernel boots through: Ethernet controller found (RGMII), microSD in SDR104 with both partitions, then `Run /init`. In variants 1–3 nothing follows, and the root file system is never mounted; variant 4, without the USB serial gadget, mounts it. Cause: `/dev/console` was the gadget (`console=ttyGS0`), and writing to it blocks until a computer opens the port, so on a charger init hung at its first message. Fixed by putting UART0 last on the command line ([ADR 0004](adr/0004-a-console-without-a-debug-uart.md)), to test |
-| 2026-12-03 | Diagnostic image A, kernel `7.3.7-3`, console fixed | ✅ all four variants reach Debian, write their logs and reboot on their own. Ethernet: DHCP lease, 1000 Mb/s full duplex. microSD in SDR104, with re-tuning and failed readahead reads, to watch. USB host controllers start (no device plugged). The RTC keeps the time across reboots. LEDs and ADC keys found. CPU frequency 1.2 to 2.016 GHz. zram swap works, without zstd (fixed in `7.3.7-4`). ❌ PCIe: link down, "Device not found" (`7.3.7-4` muxes CLKREQ# and WAKE# too, to test). The GPU driver fails: its power domain is skipped (patch 0003), no use without a screen |
+| 2026-12-03 | Diagnostic image A, kernel `7.3.7-3`, console fixed | ✅ all four variants reach Debian, write their logs and reboot on their own. Ethernet: DHCP lease, 1000 Mb/s full duplex. microSD in SDR104, with re-tuning and failed readahead reads, to watch. USB host controllers start (no device plugged). The RTC keeps the time across reboots. LEDs and ADC keys found. CPU frequency 1.2 to 2.016 GHz. zram swap works, without zstd (fixed in `7.3.7-4`). PCIe: the controller starts, "Device not found": the slot was empty. The GPU driver fails: its power domain is skipped (patch 0003), no use without a screen |
+| 2026-12-03 | Diagnostic image B, kernel `7.3.7-3` (Jonas Karlman's fix), console fixed | ✅ the same as A: all four variants reach Debian, write their logs and reboot on their own; 1000 Mb/s, a DHCP lease in three of them (none within 30 s in variant 3). Both power-domain fixes work. microSD: failed readahead reads in three variants (8 in the first), none in the second, and "Card stuck being busy" at boot in the fourth: it changes from one boot to the next, at the same speed. Card or kernel: see [Not known yet](#not-known-yet) |
 
 ## Bootloader
 
@@ -87,6 +90,9 @@ See [ADR 0003](adr/0003-rockchip-binaries-for-ddr-init-and-bl31.md).
   ([bring-up.md](bring-up.md)).
 - Which the BootROM tries first, eMMC or microSD (the J1 test tells).
 - Whether the M.2 slot carries USB, for the RTL8822CE's Bluetooth.
+- Whether the microSD's failed reads come from the card or from SDR104
+  with mainline's tuning (the `sdmmc` diagnostic image; another card would
+  tell too).
 - How hot the board runs under load without throttling.
 
 [cnx]: https://www.cnx-software.com/2024/09/13/nanopi-zero2-tiny-headless-arm-linux-computer-with-gigabit-ethernet-usb-port-and-m-2-key-e-socket/

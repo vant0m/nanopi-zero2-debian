@@ -83,9 +83,9 @@ the kernel version, the crash without the fix, and the result of each.
 kernel runs on into the initramfs and the red LED's heartbeat starts, where
 `7.3.7-2` died in the power-domain driver. The rest of the boot (network,
 PCIe, Wi-Fi) waited on an unrelated fix of our own (the console,
-[ADR 0004](adr/0004-a-console-without-a-debug-uart.md)). With it, A boots
-Debian to the network in all four diagnostic variants; B's full boot is
-next, then the report goes out.
+[ADR 0004](adr/0004-a-console-without-a-debug-uart.md)). With it, A and B
+both boot Debian to the network in all four diagnostic variants: the report
+can go out.
 
 Worth telling the thread: with "skip domains that defer", PD_GPU is never
 registered. It defers because the CRU, a `builtin_platform_driver`,

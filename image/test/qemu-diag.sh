@@ -66,6 +66,11 @@ if mtype -i "$fat" ::/v1-system.txt 2>/dev/null | grep -q '===== journalctl -b';
 else
 	fail "no log from the system"
 fi
+if mtype -i "$fat" ::/v1-system.txt 2>/dev/null | sed -n '/^===== microSD read test/,/^===== dmesg/p' | grep -q ' copied, '; then
+	pass "system ran the read test of the boot disk"
+else
+	fail "no read test in v1-system.txt"
+fi
 if grep -aqE 'reboot: Restarting system|Reached target.*Reboot' "$work/console.log"; then
 	pass "the system rebooted afterwards"
 else
