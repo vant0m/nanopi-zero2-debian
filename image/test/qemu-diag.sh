@@ -4,7 +4,8 @@
 # Usage: image/test/qemu-diag.sh [IMAGE.img.xz]  (default: the newest diag image)
 #
 # QEMU cannot run U-Boot's script, so this boots the image's kernel and
-# initramfs as variant 1 would, with the image as the disk, and checks that
+# initramfs as variant 1 would (root=PARTUUID= of partition 2, as the script
+# passes it), with the image as the disk, and checks that
 # the initramfs and then the system write their logs to the DIAG partition,
 # and that the system reboots afterwards.
 set -euo pipefail
@@ -13,7 +14,7 @@ ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 # shellcheck source=lib/common.sh
 . "$ROOT/lib/common.sh"
 
-need_tools qemu-system-aarch64 xz debugfs mtype timeout
+need_tools qemu-system-aarch64 xz debugfs mtype sfdisk timeout
 IMAGE=${1:-$(find "${OUT_DIR:-$ROOT/out}/image" -name 'nanopi-zero2-diag-*.img.xz' -printf '%T@ %p\n' 2>/dev/null | sort -n | tail -1 | cut -d' ' -f2-)}
 [[ -n $IMAGE && -f $IMAGE ]] || die "no diagnostic image: run image/mk-diag-image.sh, or give one"
 
@@ -35,6 +36,9 @@ initrd=$(debugfs -R 'ls -p /boot' "$work/root.ext4" 2>/dev/null | tr '/' '\n' | 
 debugfs -R "dump /boot/$vmlinuz $work/vmlinuz" "$work/root.ext4" >/dev/null 2>&1
 debugfs -R "dump /boot/$initrd $work/initrd" "$work/root.ext4" >/dev/null 2>&1
 rm -f "$work/root.ext4"
+# U-Boot's "part uuid" prints it in lower case.
+partuuid=$(sfdisk --part-uuid "$work/disk.img" 2)
+partuuid=${partuuid,,}
 
 # QEMU boots with its own console below; the board uses boot.scr's.
 fat="$work/disk.img@@16M"
@@ -46,12 +50,18 @@ elif console=$(check_board_console "$cmdline"); then
 else
 	fail "/dev/console on the board would be $console: init would hang without a computer on the USB-C port"
 fi
+# shellcheck disable=SC2016 # U-Boot's variables, not the shell's
+if [[ $cmdline == '${diag_rootarg} '* ]] && mtype -i "$fat" ::/boot.scr 2>/dev/null | grep -qF 'setenv diag_rootarg root=PARTUUID=${diag_root}'; then
+	pass "boot.scr passes the root file system by its partition UUID"
+else
+	fail "boot.scr does not pass root=PARTUUID=: a system on the eMMC labelled rootfs could be mounted instead"
+fi
 
 read -ra accel <<<"$(qemu_accel)"
 log "Booting variant 1 in QEMU (${accel[*]}), until it reboots"
 timeout 900 qemu-system-aarch64 -M virt "${accel[@]}" -smp 4 -m 2048 -nographic -no-reboot \
 	-kernel "$work/vmlinuz" -initrd "$work/initrd" \
-	-append "root=LABEL=rootfs rootwait panic=10 console=ttyAMA0 diag.variant=1" \
+	-append "root=PARTUUID=$partuuid rootwait panic=10 console=ttyAMA0 diag.variant=1" \
 	-drive if=none,file="$work/disk.img",format=raw,id=disk -device virtio-blk-device,drive=disk \
 	-netdev user,id=net -device virtio-net-device,netdev=net \
 	>"$work/console.log" 2>&1 </dev/null || true
