@@ -139,7 +139,7 @@ of [docs/hardware.md](hardware.md) the boards can test has been tested.
 **Done when** a release-style image boots from microSD and from eMMC with no
 manual step.
 
-## J4 — CI and releases 🚧
+## J4 — CI and releases ✅
 
 - [x] `.github/workflows/build.yml`: on every push, to any branch, and every
   pull request, on GitHub's native arm64 runners (free for public
@@ -163,7 +163,8 @@ manual step.
 - [x] The whole chain built and tested in the development container: U-Boot,
   kernel (smoke test passes), root file system (198 packages), image
   (104 MB compressed), boot test in QEMU (first boot, login, SSH).
-- [ ] First release (`v0.1.0`), once the board tests pass.
+- [x] First release, [`v0.1.0`](https://github.com/vant0m/nanopi-zero2-debian/releases/tag/v0.1.0): the image, the
+  kernel packages and U-Boot, built and published by `release.yml`.
 
 ## J5 — Gaps and upkeep 🚧
 

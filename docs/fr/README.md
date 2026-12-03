@@ -379,7 +379,7 @@ dire sur une carte ; le reste est lu dans les sources. Détails et sources :
 | J1    | U-Boot démarre sur microSD ; vérifications sur la carte                    | ✅ testé sur la carte |
 | J2    | Noyau 7.3.y en `.deb`, démarrage jusqu'au login Debian, matériel de base   | 🔧 Debian démarre depuis la microSD et l'eMMC ; reste à tester : les boutons |
 | J3    | Image flashable, installation sur eMMC, premier démarrage                  | ✅ démarre depuis la microSD et depuis l'eMMC sur la carte |
-| J4    | Builds en CI et GitHub Releases                                            | 🚧 en cours   |
+| J4    | Builds en CI et GitHub Releases                                            | ✅ v0.1.0 publiée |
 | J5    | Patches en amont, thermique, suivi de 7.3.y et des noyaux suivants         | 🚧 patches testés sur les cartes, à envoyer |
 
 Détails, critères de fin et questions ouvertes :
@@ -395,8 +395,11 @@ Détails, critères de fin et questions ouvertes :
 
 Les versions suivent le [versionnage sémantique](https://semver.org/lang/fr/) ;
 chaque changement est dans [CHANGELOG.md](CHANGELOG.md)
-([Keep a Changelog](https://keepachangelog.com/fr/)). Pas encore de version
-publiée.
+([Keep a Changelog](https://keepachangelog.com/fr/)).
+
+| Version | Date | Résumé |
+| ------- | ---- | ------ |
+| [0.1.0](https://github.com/vant0m/nanopi-zero2-debian/releases/tag/v0.1.0) | 2026-12-03 | Première version : Debian 13 avec Linux 7.3.7 pour la NanoPi Zero2, qui démarre depuis la microSD et l'eMMC, testée sur deux cartes. |
 
 <div align="right">
 

@@ -7,6 +7,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0] — 2026-12-03
+
+First release: Debian 13 with Linux 7.3.7 for the NanoPi Zero2, booting from microSD and from eMMC, tested on two boards.
+
 ### Added
 
 - Repository skeleton (milestone J0): README with a French mirror, roadmap
@@ -159,10 +163,11 @@ All notable changes to this project are documented here. The format follows
   that must wait no longer tears the others down, and a clock that was never
   got is no longer put. Kernel packages `7.3.7-3`. Both fixes proposed
   upstream (images A and B) get past the crash on the board.
-- The first image did not boot on the board: the kernel stopped before the
-  LED driver. Removed the ramoops region the device tree reserved at
-  0x110000, inside the memory U-Boot keeps for BL31, the most likely cause;
-  kernel packages `7.3.7-2`. The kernel now reboots 10 s after a panic.
+- The device tree reserved a ramoops region at 0x110000, inside the memory
+  U-Boot keeps for BL31: removed (kernel packages `7.3.7-2`). It was
+  suspected when the first image stopped before the LED driver, but the
+  next test stopped the same way: the cause was the power-domain driver
+  (above, `7.3.7-3`). The kernel now reboots 10 s after a panic.
 - CI: `actions/checkout` 4 could not check out this repository, whose
   object IDs are SHA-256; the workflows use version 7.
 - Tests: `qemu-diag.sh` could report a missing log that was there, and
@@ -171,4 +176,5 @@ All notable changes to this project are documented here. The format follows
 - CI: package installs retry while the Ubuntu mirror is being updated
   (`scripts/ci-apt-install.sh`), instead of failing on its 404s.
 
-[Unreleased]: https://github.com/vant0m/nanopi-zero2-debian/commits/main
+[Unreleased]: https://github.com/vant0m/nanopi-zero2-debian/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/vant0m/nanopi-zero2-debian/releases/tag/v0.1.0

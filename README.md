@@ -369,7 +369,7 @@ board; the rest is read in the sources. Details and sources:
 | J1        | U-Boot boots from microSD; checks run on the board                   | ✅ tested on a board |
 | J2        | Kernel 7.3.y as `.deb`, boots to a Debian login, core hardware works | 🔧 boots Debian from microSD and eMMC; left to test: the buttons |
 | J3        | Flashable image, eMMC install, first-boot setup                      | ✅ boots from microSD and from eMMC on the board |
-| J4        | CI builds and GitHub Releases                                        | 🚧 in progress |
+| J4        | CI builds and GitHub Releases                                        | ✅ v0.1.0 released |
 | J5        | Patches upstream, thermal, following 7.3.y and the next kernels      | 🚧 patches tested on the boards, to send |
 
 Details, acceptance criteria and open questions: [docs/roadmap.md](docs/roadmap.md).
@@ -384,7 +384,9 @@ Details, acceptance criteria and open questions: [docs/roadmap.md](docs/roadmap.
 
 Versions follow [Semantic Versioning](https://semver.org/); every change is in
 [CHANGELOG.md](CHANGELOG.md) ([Keep a Changelog](https://keepachangelog.com/)).
-No release yet.
+| Version | Date | Summary |
+| ------- | ---- | ------- |
+| [0.1.0](https://github.com/vant0m/nanopi-zero2-debian/releases/tag/v0.1.0) | 2026-12-03 | First release: Debian 13 with Linux 7.3.7 for the NanoPi Zero2, booting from microSD and from eMMC, tested on two boards. |
 
 <div align="right">
 

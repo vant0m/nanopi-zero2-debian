@@ -158,7 +158,7 @@ tester a été testée.
 **Terminé quand** une image de type release démarre sur microSD et sur eMMC
 sans étape manuelle.
 
-## J4 — CI et releases 🚧
+## J4 — CI et releases ✅
 
 - [x] `.github/workflows/build.yml` : à chaque push, sur n'importe quelle
   branche, et à chaque pull request, sur les machines arm64 natives de
@@ -185,8 +185,9 @@ sans étape manuelle.
   développement : U-Boot, noyau (le test du noyau passe), système de
   fichiers (198 paquets), image (104 Mo compressée), test de démarrage dans
   QEMU (premier démarrage, login, SSH).
-- [ ] Première version publiée (`v0.1.0`), une fois les tests sur la carte
-  réussis.
+- [x] Première version publiée, [`v0.1.0`](https://github.com/vant0m/nanopi-zero2-debian/releases/tag/v0.1.0) :
+  l'image, les paquets du noyau et U-Boot, construits et publiés par
+  `release.yml`.
 
 ## J5 — Manques et entretien 🚧
 

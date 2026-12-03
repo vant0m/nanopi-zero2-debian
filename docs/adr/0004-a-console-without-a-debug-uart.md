@@ -33,11 +33,13 @@ before the network comes up leaves nothing to look at.
 - **The last kernel log should survive a reboot**, with pstore and a RAM
   backend (ramoops): to be added back in a region of the RAM Linux owns (J5).
   The first version reserved 0x110000, the address FriendlyElec's kernel
-  uses, through a device tree patch. The first image tried on a board never
-  got as far as the LED driver (the red LED did not start its heartbeat),
-  and that address is inside the first 2 MiB that U-Boot keeps for BL31
-  (TF-A): Linux touching memory the secure firmware owns is the most likely
-  cause, as pstore starts before the LED driver. The patch was removed.
+  uses, through a device tree patch. That address is inside the first 2 MiB
+  that U-Boot keeps for BL31 (TF-A), so the patch was removed when the
+  first image tried on a board never got as far as the LED driver. It was
+  not the cause: the next image, without it, stopped the same way, and the
+  diagnostic image then showed the crash in the power-domain driver
+  (patches `0002`–`0004`). The region stays out all the same, being the
+  secure firmware's memory.
 - **The kernel reboots 10 seconds after a panic** (`panic=10`), so a crash
   shows as a board that restarts, rather than one that stays frozen.
 

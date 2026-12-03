@@ -7,6 +7,10 @@ Les changements notables du projet sont consignés ici. Le format suit
 
 ## [Non publié]
 
+## [0.1.0] — 2026-12-03
+
+Première version : Debian 13 avec Linux 7.3.7 pour la NanoPi Zero2, qui démarre depuis la microSD et l'eMMC, testée sur deux cartes.
+
 ### Ajouté
 
 - Squelette du dépôt (jalon J0) : README avec miroir français, feuille de
@@ -173,11 +177,12 @@ Les changements notables du projet sont consignés ici. Le format suit
   plus démonter les autres, et une horloge jamais obtenue n'est plus rendue.
   Paquets du noyau `7.3.7-3`. Les deux correctifs proposés en amont
   (images A et B) passent le plantage sur la carte.
-- La première image ne démarrait pas sur la carte : le noyau s'arrêtait
-  avant le pilote des LEDs. Retrait de la zone ramoops que le device tree
-  réservait à 0x110000, dans la mémoire que U-Boot garde pour BL31, la cause
-  la plus probable ; paquets du noyau `7.3.7-2`. Le noyau redémarre
-  maintenant 10 s après un plantage.
+- Le device tree réservait une zone ramoops à 0x110000, dans la mémoire
+  que U-Boot garde pour BL31 : retirée (paquets du noyau `7.3.7-2`). Elle
+  était soupçonnée quand la première image s'arrêtait avant le pilote des
+  LEDs, mais le test suivant s'est arrêté de la même façon : la cause était
+  le pilote des domaines d'alimentation (plus haut, `7.3.7-3`). Le noyau
+  redémarre maintenant 10 s après un plantage.
 - CI : `actions/checkout` 4 ne pouvait pas récupérer ce dépôt, dont les
   identifiants d'objets sont en SHA-256 ; les workflows utilisent la
   version 7.
@@ -188,4 +193,5 @@ Les changements notables du projet sont consignés ici. Le format suit
 - CI : l'installation des paquets réessaie pendant la mise à jour du miroir
   Ubuntu (`scripts/ci-apt-install.sh`), au lieu d'échouer sur ses 404.
 
-[Non publié]: https://github.com/vant0m/nanopi-zero2-debian/commits/main
+[Non publié]: https://github.com/vant0m/nanopi-zero2-debian/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/vant0m/nanopi-zero2-debian/releases/tag/v0.1.0
