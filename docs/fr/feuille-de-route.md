@@ -78,10 +78,15 @@ console série, et voit la microSD, l'eMMC (`mmc list`) et le lien Ethernet.
 - [x] Image de diagnostic B (le correctif des domaines d'alimentation de
   Jonas Karlman) : le même démarrage complet que A, donc les deux
   correctifs en amont fonctionnent.
-- [ ] microSD : des lectures en échec en SDR104, quelques-unes par
-  démarrage, pas à chaque démarrage. La carte ou le noyau ? Image de
-  diagnostic `sdmmc` (`7.3.7-4`) : SDR104, SDR50 et High Speed, chacun
-  avec un test de lecture de 1 Gio.
+- [x] microSD, la carte ou le noyau ? Image de diagnostic `sdmmc` avec deux
+  cartes : SDR50 et High Speed marchent sur les deux ; SDR104 marche sur C2
+  (55–58 Mo/s) et échoue sur C1 dès que le réglage trouve que toutes les
+  phases marchent et se rabat sur la phase par défaut, 90°
+  ([materiel.md](materiel.md#testé-sur-une-carte)).
+- [ ] microSD en SDR104 pour les cartes comme C1 : l'image de diagnostic
+  `sdphase` essaie les phases par défaut 180°, 225°, 270° et 315°. Ensuite,
+  en fixer une dans le device tree de la Zero2, ou passer en SDR50, et le
+  signaler aux mainteneurs MMC de Rockchip.
 - [ ] PCIe et la RTL8822CE, avec une carte dans le port M.2 : les tests
   jusqu'ici n'en avaient pas (le contrôleur démarre et signale « Device not
   found »). `7.3.7-4` configure aussi CLKREQ# et WAKE#, comme sur la Radxa

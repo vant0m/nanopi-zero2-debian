@@ -73,9 +73,13 @@ console, sees the microSD, the eMMC (`mmc list`) and the Ethernet link.
   CPU frequency scaling and zram work ([hardware.md](hardware.md#tested-on-a-board)).
 - [x] Diagnostic image B (Jonas Karlman's power-domain fix): the same full
   boot as A, so both upstream fixes work.
-- [ ] microSD: failed reads in SDR104, a few per boot, not every boot. The
-  card or the kernel? Diagnostic image `sdmmc` (`7.3.7-4`): SDR104, SDR50
-  and High Speed, each with a 1 GiB read test.
+- [x] microSD, the card or the kernel? Diagnostic image `sdmmc` with two
+  cards: SDR50 and High Speed work on both; SDR104 works on C2 (55–58 MB/s)
+  and fails on C1 whenever tuning finds that every phase works and falls
+  back to the default phase, 90° ([hardware.md](hardware.md#tested-on-a-board)).
+- [ ] microSD in SDR104 for cards like C1: the `sdphase` diagnostic image
+  tries default phases of 180°, 225°, 270° and 315°. Then set one in the
+  Zero2's device tree, or use SDR50, and tell the Rockchip MMC maintainers.
 - [ ] PCIe and the RTL8822CE, with a card in the M.2 slot: the tests so far
   had none (the controller starts and reports "Device not found").
   `7.3.7-4` muxes CLKREQ# and WAKE# as well, as on the Radxa E20C.

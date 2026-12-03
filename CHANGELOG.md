@@ -81,8 +81,9 @@ All notable changes to this project are documented here. The format follows
   their logs to a FAT partition `DIAG`. `image/test/qemu-diag.sh` checks the
   Linux side in QEMU.
 - Variant sets for the diagnostic image (`DIAG_SET`): `boot`, the four
-  kernel variants above, and `sdmmc`, which compares the microSD's bus
-  modes (SDR104, SDR50, High Speed) by editing the device tree in U-Boot.
+  kernel variants above; `sdmmc`, which compares the microSD's bus modes
+  (SDR104, SDR50, High Speed) by editing the device tree in U-Boot; and
+  `sdphase`, which compares the default sample phases of SDR104.
   Every diagnostic boot now also reads 1 GiB of the card and counts the
   re-tunings, card re-initialisations and failed reads.
 

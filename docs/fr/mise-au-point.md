@@ -231,6 +231,12 @@ device tree dans U-Boot :
 | 3        | High Speed, 50 MHz, 3,3 V, sans réglage             |
 | 4        | SDR104 à nouveau : l'écart entre deux démarrages    |
 
+Le jeu `sdphase` garde le SDR104 et change `rockchip,default-sample-phase`,
+la phase d'échantillonnage que le noyau prend quand son réglage trouve que
+toutes les phases marchent : 180°, 225°, 270° et 315° (`rk3528.dtsi` a
+90°). Il sert pour une carte dont le réglage passe à toutes les phases,
+comme la carte C1 ([materiel.md](materiel.md#testé-sur-une-carte)).
+
 Le noyau garde son log en RAM dès ses premiers messages, même sans console.
 Après un blocage, un **reset** (le bouton RESET, pas l'alimentation) laisse
 en général le contenu de la RAM en place, et le démarrage suivant copie le

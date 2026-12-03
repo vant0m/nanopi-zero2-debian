@@ -41,7 +41,7 @@ in the M.2 slot.
 | Serial console (UART0)       | ✅ `stdout-path = "serial0:1500000n8"`                                                           | ✅               |
 | Gigabit Ethernet             | ✅ `&gmac1`, `rgmii-id`, RTL8211F on `&mdio1`. **Tested:** DHCP, 1000 Mb/s full duplex             | ✅               |
 | eMMC                         | ✅ `&sdhci`, 8-bit, HS200                                                                        | ✅               |
-| microSD                      | ✅ `&sdmmc`, 4-bit, up to SDR104, 1.8/3.3 V switching. **Tested:** SDR104 at 148.5 MHz, but the card re-tunes and re-initialises often, and 0 to 8 readahead reads fail per boot (no file system error). FriendlyElec's tree tunes this controller its own way (`rockchip,use-v2-tuning`), which mainline lacks; a diagnostic image compares the bus modes | ✅               |
+| microSD                      | ✅ `&sdmmc`, 4-bit, up to SDR104, 1.8/3.3 V switching. **Tested** with two cards, 1 GiB read in each mode: SDR50 (40 MB/s) and High Speed (20 MB/s) without an error on both. In SDR104, card C2 reads 55–58 MB/s without an error; card C1 fails reads whenever tuning finds that every phase works and falls back to the default phase of `rk3528.dtsi`, 90°, while the phases tuning picks otherwise are 241–281°. FriendlyElec's tree tunes this controller its own way (`rockchip,use-v2-tuning`), which mainline lacks | ✅               |
 | USB 2.0 Type-A host          | ✅ `&usb_host0_ehci`, `&usb_host0_ohci`, `&usb2phy_host`. Controllers start; no device tried yet   | ✅               |
 | USB-C device mode            | ❔ the DWC3 controller is enabled with `dr_mode = "otg"`; gadget mode untested                   | ✅               |
 | RTC                          | ✅ HYM8563 on `&i2c1`. **Tested:** keeps the time across reboots                                  | ✅               |
@@ -69,7 +69,8 @@ in the M.2 slot.
 | 2026-12-03 | Image B, kernel `7.3.7-3` (Jonas Karlman's fix) | 🟡 the same as A: the red LED beats, no network, for the same reason. Both fixes get past the crash |
 | 2026-12-03 | Diagnostic image, kernel `7.3.7-3` | 🔎 the kernel boots through: Ethernet controller found (RGMII), microSD in SDR104 with both partitions, then `Run /init`. In variants 1–3 nothing follows, and the root file system is never mounted; variant 4, without the USB serial gadget, mounts it. Cause: `/dev/console` was the gadget (`console=ttyGS0`), and writing to it blocks until a computer opens the port, so on a charger init hung at its first message. Fixed by putting UART0 last on the command line ([ADR 0004](adr/0004-a-console-without-a-debug-uart.md)), to test |
 | 2026-12-03 | Diagnostic image A, kernel `7.3.7-3`, console fixed | ✅ all four variants reach Debian, write their logs and reboot on their own. Ethernet: DHCP lease, 1000 Mb/s full duplex. microSD in SDR104, with re-tuning and failed readahead reads, to watch. USB host controllers start (no device plugged). The RTC keeps the time across reboots. LEDs and ADC keys found. CPU frequency 1.2 to 2.016 GHz. zram swap works, without zstd (fixed in `7.3.7-4`). PCIe: the controller starts, "Device not found": the slot was empty. The GPU driver fails: its power domain is skipped (patch 0003), no use without a screen |
-| 2026-12-03 | Diagnostic image B, kernel `7.3.7-3` (Jonas Karlman's fix), console fixed | ✅ the same as A: all four variants reach Debian, write their logs and reboot on their own; 1000 Mb/s, a DHCP lease in three of them (variant 2 from another subnet and variant 3 none within 30 s: a network device's update had dropped the board's VLAN, nothing on the board). Both power-domain fixes work. microSD: failed readahead reads in three variants (8 in the first), none in the second, and "Card stuck being busy" at boot in the fourth: it changes from one boot to the next, at the same speed. Card or kernel: see [Not known yet](#not-known-yet) |
+| 2026-12-03 | Diagnostic image B, kernel `7.3.7-3` (Jonas Karlman's fix), console fixed | ✅ the same as A: all four variants reach Debian, write their logs and reboot on their own; 1000 Mb/s, a DHCP lease in three of them (variant 2 from another subnet and variant 3 none within 30 s: a network device's update had dropped the board's VLAN, nothing on the board). Both power-domain fixes work. microSD: failed readahead reads in three variants (8 in the first), none in the second, and "Card stuck being busy" at boot in the fourth: it changes from one boot to the next, at the same speed. Card or kernel: see the next row |
+| 2026-12-03 | Diagnostic image `sdmmc`, kernel `7.3.7-4`, two microSD cards: C1 (`SE32G`) and C2 (`EB2MW`) | 🔎 1 GiB read in each mode. C2: SDR104 55–58 MB/s (tuned phases 241° and 247°), SDR50 39 MB/s, High Speed 20 MB/s, no error. C1: SDR50 40 MB/s and High Speed 20 MB/s, no error. C1 in SDR104: the read failed after 8 MiB in the first boot, where every tuning found that all phases work and used the default phase, 90°; in the fourth, tuning found a window and picked 281°, and 1 GiB read without an error (20 MB/s). C1's tuning block passes at every phase but its data does not, and the default phase does not suit this board. Both `7.3.7-4` fixes work: zstd for zram, no host name from DHCP. A DHCP lease in every boot |
 
 ## Bootloader
 
@@ -90,9 +91,9 @@ See [ADR 0003](adr/0003-rockchip-binaries-for-ddr-init-and-bl31.md).
   ([bring-up.md](bring-up.md)).
 - Which the BootROM tries first, eMMC or microSD (the J1 test tells).
 - Whether the M.2 slot carries USB, for the RTL8822CE's Bluetooth.
-- Whether the microSD's failed reads come from the card or from SDR104
-  with mainline's tuning (the `sdmmc` diagnostic image; another card would
-  tell too).
+- Which default sample phase suits SDR104 on this board, for cards like C1
+  whose tuning passes at every phase (the `sdphase` diagnostic image, with
+  C1); if none does, SDR50.
 - How hot the board runs under load without throttling.
 
 [cnx]: https://www.cnx-software.com/2024/09/13/nanopi-zero2-tiny-headless-arm-linux-computer-with-gigabit-ethernet-usb-port-and-m-2-key-e-socket/

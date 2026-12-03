@@ -2,12 +2,13 @@
 # Build the diagnostic image, for a board where the image does not boot and
 # there is no serial console (docs/bring-up.md).
 #
-# Usage: [DIAG_SET=boot|sdmmc] image/mk-diag-image.sh
+# Usage: [DIAG_SET=boot|sdmmc|sdphase] image/mk-diag-image.sh
 #        (after u-boot/build.sh, kernel/build.sh, rootfs/build.sh; as root)
 #
 # DIAG_SET picks the four variants (image/diag/variants-<set>.cmd): "boot"
 # (the default) for a kernel that does not get to userspace, "sdmmc" to
-# compare the microSD's bus modes.
+# compare the microSD's bus modes, "sdphase" to compare the sample phases
+# SDR104 falls back to.
 #
 # Layout (GPT):
 #   sector 64            u-boot-rockchip.bin
@@ -19,7 +20,7 @@
 # U-Boot finds boot.scr on partition 1 first; each power-on boots the next
 # of four variants and records how far it got (see diag-boot.cmd).
 #
-# Output: out/image/nanopi-zero2-diag[-sdmmc]-linux<version>-<revision>.img.xz
+# Output: out/image/nanopi-zero2-diag[-<set>]-linux<version>-<revision>.img.xz
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)

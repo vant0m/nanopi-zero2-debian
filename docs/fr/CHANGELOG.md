@@ -86,9 +86,10 @@ Les changements notables du projet sont consignés ici. Le format suit
   système écrivent leurs journaux sur une partition FAT `DIAG`.
   `image/test/qemu-diag.sh` vérifie la partie Linux dans QEMU.
 - Des jeux de variantes pour l'image de diagnostic (`DIAG_SET`) : `boot`,
-  les quatre variantes du noyau ci-dessus, et `sdmmc`, qui compare les
+  les quatre variantes du noyau ci-dessus ; `sdmmc`, qui compare les
   modes du bus de la microSD (SDR104, SDR50, High Speed) en modifiant le
-  device tree dans U-Boot. Chaque démarrage de diagnostic lit aussi 1 Gio
+  device tree dans U-Boot ; et `sdphase`, qui compare les phases
+  d'échantillonnage par défaut du SDR104. Chaque démarrage de diagnostic lit aussi 1 Gio
   de la carte et compte les réajustements, les réinitialisations de la
   carte et les lectures en échec.
 

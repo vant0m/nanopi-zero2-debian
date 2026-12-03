@@ -222,6 +222,12 @@ removing or adding `sd-uhs-*` properties of our device tree in U-Boot:
 | 3       | High Speed, 50 MHz, 3.3 V, no tuning            |
 | 4       | SDR104 again: how much two boots differ         |
 
+The set `sdphase` keeps SDR104 and changes `rockchip,default-sample-phase`,
+the sample phase the kernel uses when its tuning finds that every phase
+works: 180°, 225°, 270° and 315° (`rk3528.dtsi` has 90°). It is for a card
+whose tuning passes at every phase, such as card C1
+([hardware.md](hardware.md#tested-on-a-board)).
+
 The kernel keeps its log in RAM from its first messages, even with no
 console. After a board stops, a **reset** (the RESET button, not the power)
 usually leaves the RAM's content in place, and the next boot copies the
