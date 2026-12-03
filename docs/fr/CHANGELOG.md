@@ -93,6 +93,12 @@ Les changements notables du projet sont consignés ici. Le format suit
 
 ### Corrigé
 
+- Patch PCIe : le lien du port M.2 ne montait pas (« Device not found ») ;
+  il configure maintenant les broches PCIe du mux 1 (CLKREQ#, WAKE#,
+  PERST#), comme la Radxa E20C et l'arbre de FriendlyElec, au lieu de
+  PERST# seul. Le swap zram demandait zstd, absent du noyau
+  (`CONFIG_ZRAM_BACKEND_ZSTD`). Paquets du noyau `7.3.7-4`.
+  `systemd-networkd` n'essaie plus de prendre le nom d'hôte du serveur DHCP.
 - La Debian de l'image ne dépassait jamais l'initramfs sur une carte
   alimentée par un chargeur : `/dev/console` était le gadget série USB
   (`console=ttyGS0`), dont les écritures bloquent tant qu'un ordinateur n'a

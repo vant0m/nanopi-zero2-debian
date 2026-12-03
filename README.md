@@ -221,7 +221,7 @@ To test on a board: [docs/bring-up.md](docs/bring-up.md).
 | --------------- | ---------------------------------- | ------------------------------------------ |
 | `LINUX_VERSION` | `7.3.7`                            | Kernel release from the 7.3.y stable branch |
 | `LINUX_COMMIT`  | `c75c928b…`                        | Commit the tag `v7.3.7` must point to      |
-| `LINUX_PKG_REVISION` | `3`                           | Debian revision of our kernel packages (`7.3.7-3`) |
+| `LINUX_PKG_REVISION` | `4`                           | Debian revision of our kernel packages (`7.3.7-4`) |
 | `UBOOT_VERSION` | `v2026.10`                         | U-Boot tag                                 |
 | `UBOOT_COMMIT`  | `55084065…`                        | Commit the tag must point to               |
 | `RKBIN_COMMIT`  | `3e288fe8…`                        | rkbin commit the two blobs come from       |

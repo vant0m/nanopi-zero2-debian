@@ -87,6 +87,12 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- PCIe patch: the M.2 slot's link did not come up ("Device not found"); it
+  now muxes the PCIe pins of mux 1 (CLKREQ#, WAKE#, PERST#), as the Radxa
+  E20C and FriendlyElec's tree do, instead of PERST# alone. The zram swap
+  asked for zstd, which the kernel lacked (`CONFIG_ZRAM_BACKEND_ZSTD`).
+  Kernel packages `7.3.7-4`. `systemd-networkd` no longer tries to take
+  the DHCP server's host name.
 - The image's Debian never got past the initramfs on a board powered by a
   charger: `/dev/console` was the USB serial gadget (`console=ttyGS0`),
   whose writes block until a computer opens the port, so init hung at its

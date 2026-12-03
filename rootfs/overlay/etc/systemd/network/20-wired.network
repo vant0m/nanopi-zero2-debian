@@ -5,3 +5,8 @@ Name=end* eth* enx*
 
 [Network]
 DHCP=yes
+
+# The host name is /etc/hostname's; without this, networkd asks hostnamed to
+# take the DHCP server's and logs "Could not set hostname: Access denied".
+[DHCPv4]
+UseHostname=no
