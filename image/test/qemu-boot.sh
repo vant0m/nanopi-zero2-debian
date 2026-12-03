@@ -7,6 +7,8 @@
 # and initramfs (from /boot) on QEMU's "virt" machine with a Cortex-A53, the
 # image as its disk, 512 MiB larger than the image (KVM instead when the host
 # is arm64 and allows it). It checks that:
+#   - the board's kernel command line does not make the USB serial gadget
+#     /dev/console (QEMU has no USB device port to show that hang),
 #   - the root file system is found by its label and mounted,
 #   - the first-boot service grows it and creates the SSH host keys,
 #   - systemd reaches the login prompt,
@@ -48,7 +50,18 @@ initrd=$(debugfs -R 'ls -p /boot' "$work/part.ext4" 2>/dev/null | tr '/' '\n' | 
 [[ -n $vmlinuz && -n $initrd ]] || die "no kernel or initramfs in /boot"
 debugfs -R "dump /boot/$vmlinuz $work/vmlinuz" "$work/part.ext4" >/dev/null 2>&1
 debugfs -R "dump /boot/$initrd $work/initrd" "$work/part.ext4" >/dev/null 2>&1
+debugfs -R 'cat /boot/extlinux/extlinux.conf' "$work/part.ext4" >"$work/extlinux.conf" 2>/dev/null || true
 rm -f "$work/part.ext4"
+
+# QEMU boots with its own console below; the board uses extlinux.conf's.
+cmdline=$(sed -n '/^[[:space:]]*append[[:space:]]/{s/^[[:space:]]*append[[:space:]]*//;p;q}' "$work/extlinux.conf")
+if [[ -z $cmdline ]]; then
+	fail "no kernel command line in /boot/extlinux/extlinux.conf"
+elif console=$(check_board_console "$cmdline"); then
+	pass "/dev/console on the board is $console, not the USB serial gadget"
+else
+	fail "/dev/console on the board would be $console: init would hang without a computer on the USB-C port"
+fi
 
 read -ra accel <<<"$(qemu_accel)"
 log "Booting $vmlinuz in QEMU (${accel[*]}; emulated, it takes a few minutes)"

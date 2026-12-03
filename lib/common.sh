@@ -86,3 +86,22 @@ qemu_accel() {
 		echo "-accel tcg -cpu cortex-a53"
 	fi
 }
+
+# check_board_console CMDLINE
+# Prints the console that /dev/console is on the board for this kernel command
+# line (the last console=; none means the device tree's stdout-path, UART0),
+# and fails if it is the USB serial gadget (ttyGS*). Writes to the gadget block
+# until a computer opens the port, so init would hang at its first message on
+# a board powered by a charger. QEMU has no USB device port and cannot show
+# it, hence this check of the command line (docs/adr/0004).
+check_board_console() {
+	local word console=
+	local -a words
+	read -ra words <<<"$1"
+	for word in "${words[@]}"; do
+		if [[ $word == console=* ]]; then console=${word#console=}; fi
+	done
+	console=${console%%,*}
+	echo "${console:-stdout-path}"
+	[[ $console != ttyGS* ]]
+}

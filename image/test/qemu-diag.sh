@@ -36,6 +36,17 @@ debugfs -R "dump /boot/$vmlinuz $work/vmlinuz" "$work/root.ext4" >/dev/null 2>&1
 debugfs -R "dump /boot/$initrd $work/initrd" "$work/root.ext4" >/dev/null 2>&1
 rm -f "$work/root.ext4"
 
+# QEMU boots with its own console below; the board uses boot.scr's.
+fat="$work/disk.img@@16M"
+cmdline=$(mtype -i "$fat" ::/boot.scr 2>/dev/null | sed -n '/^setenv bootargs "/{s/^setenv bootargs "//;s/"$//;p;q}')
+if [[ -z $cmdline ]]; then
+	fail "no kernel command line in boot.scr"
+elif console=$(check_board_console "$cmdline"); then
+	pass "/dev/console on the board is $console, not the USB serial gadget"
+else
+	fail "/dev/console on the board would be $console: init would hang without a computer on the USB-C port"
+fi
+
 read -ra accel <<<"$(qemu_accel)"
 log "Booting variant 1 in QEMU (${accel[*]}), until it reboots"
 timeout 900 qemu-system-aarch64 -M virt "${accel[@]}" -smp 4 -m 2048 -nographic -no-reboot \
@@ -45,7 +56,6 @@ timeout 900 qemu-system-aarch64 -M virt "${accel[@]}" -smp 4 -m 2048 -nographic 
 	-netdev user,id=net -device virtio-net-device,netdev=net \
 	>"$work/console.log" 2>&1 </dev/null || true
 
-fat="$work/disk.img@@16M"
 if mtype -i "$fat" ::/v1-initramfs.txt 2>/dev/null | grep -q 'Linux version'; then
 	pass "initramfs wrote v1-initramfs.txt (kernel log)"
 else

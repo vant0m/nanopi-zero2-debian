@@ -139,8 +139,9 @@ xzcat nanopi-zero2-debian13-linux7.3.7-YYYYMMDD.img.xz | sudo dd of=/dev/sdX bs=
 
 ### 2. Boot
 
-Ethernet cable on the network, USB-C cable from a computer. Without a debug
-UART, the board shows how it is doing in three ways:
+Ethernet cable on the network; power over USB-C, from a computer to get the
+console, or from a charger. Without a debug UART, the board shows how it is
+doing in three ways:
 
 | What                                   | Meaning                                                         |
 | -------------------------------------- | --------------------------------------------------------------- |

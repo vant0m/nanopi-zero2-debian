@@ -141,8 +141,9 @@ xzcat nanopi-zero2-debian13-linux7.3.7-AAAAMMJJ.img.xz | sudo dd of=/dev/sdX bs=
 
 ### 2. Démarrer
 
-Câble Ethernet sur le réseau, câble USB-C depuis un ordinateur. Sans UART de
-debug, la carte montre où elle en est de trois façons :
+Câble Ethernet sur le réseau ; alimentation par l'USB-C, depuis un ordinateur
+pour avoir la console, ou depuis un chargeur. Sans UART de debug, la carte
+montre où elle en est de trois façons :
 
 | Quoi                                        | Signification                                                    |
 | ------------------------------------------- | ---------------------------------------------------------------- |

@@ -15,6 +15,18 @@ before the network comes up leaves nothing to look at.
   end of the cable as `/dev/ttyACM0` (Linux), `/dev/tty.usbmodem*` (macOS) or
   a COM port (Windows). Built in rather than a module, so it works before
   any file system is mounted.
+- **`/dev/console` is UART0, not the USB port** (added after the first
+  board tests). The command line is
+  `console=ttyGS0,115200 console=ttyS0,1500000n8`: kernel messages go to
+  both, and the last one, UART0 on the debug header, is `/dev/console`,
+  which init and systemd write to. The serial gadget accepts no write until
+  a computer has opened the port (`gs_write_room()` reports no room without
+  a host), so with `console=ttyGS0` alone, init stopped at its first message
+  on a board powered by a charger: the kernel ran (the red LED beat), the
+  root file system was never mounted, the network never came up. A UART
+  never blocks, whether anything listens or not. systemd's getty generator
+  starts a login prompt on each kernel console, so the USB-C port should
+  still give one when a computer opens it (not yet seen on a board).
 - **netconsole is built in**, for messages over Ethernet
   (`netconsole=` on the command line) when the board is not on a computer.
 - **The last kernel log should survive a reboot**, with pstore and a RAM
@@ -34,6 +46,11 @@ before the network comes up leaves nothing to look at.
   while the serial gadget holds it. Revisit if one is ever wanted.
 - Messages printed before the USB controller starts only reach the
   computer once the port is opened, if at all.
+- Whatever init and systemd print goes to the debug header, which the
+  boards in hand have no pins for; their messages are in the journal.
+- QEMU has no USB device port, so its tests cannot show a console that
+  blocks; they check the board's command line instead
+  (`check_board_console` in `lib/common.sh`).
 - Until pstore is back, a kernel that crashes before the network or the
   USB console come up leaves no log; the LEDs are the only sign.
 

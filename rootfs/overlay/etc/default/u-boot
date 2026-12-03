@@ -8,8 +8,11 @@ U_BOOT_FDT="rockchip/rk3528-nanopi-zero2.dtb"
 # The root file system, by label: the same image boots from microSD or eMMC.
 U_BOOT_ROOT="root=LABEL=rootfs"
 
-# No debug UART on the board: the console is the USB-C port (USB serial
-# gadget, ttyGS0). See docs/adr/0004-a-console-without-a-debug-uart.md.
-U_BOOT_PARAMETERS="rootwait panic=10 console=ttyGS0,115200"
+# Kernel messages go to the USB-C port (USB serial gadget, ttyGS0) and to
+# UART0 (ttyS0, on the debug header). The last console= is /dev/console,
+# which init and systemd write to: it must be ttyS0, never ttyGS0, whose
+# writes block until a computer opens the port, so a board on a charger would
+# hang at init's first message. See docs/adr/0004-a-console-without-a-debug-uart.md.
+U_BOOT_PARAMETERS="rootwait panic=10 console=ttyGS0,115200 console=ttyS0,1500000n8"
 
 U_BOOT_TIMEOUT="10"

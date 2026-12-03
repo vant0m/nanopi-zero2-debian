@@ -108,7 +108,9 @@ else
 	setenv fdt_size failed
 fi
 
-setenv bootargs "root=LABEL=rootfs rootwait panic=10 console=ttyGS0,115200 diag.variant=${variant} ${diag_args}"
+# The same consoles as the image (rootfs/overlay/etc/default/u-boot): UART0
+# last, so that /dev/console is not the USB serial gadget.
+setenv bootargs "root=LABEL=rootfs rootwait panic=10 console=ttyGS0,115200 console=ttyS0,1500000n8 diag.variant=${variant} ${diag_args}"
 setenv diag_stage booti
 env export -t ${log_addr} variant diag_stage diag_fdt diag_args kernel_size initrd_size fdt_size bootargs ethaddr ipaddr
 fatwrite ${diag} ${log_addr} v${variant}.started ${filesize}

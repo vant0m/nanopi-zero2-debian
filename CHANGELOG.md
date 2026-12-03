@@ -87,6 +87,14 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- The image's Debian never got past the initramfs on a board powered by a
+  charger: `/dev/console` was the USB serial gadget (`console=ttyGS0`),
+  whose writes block until a computer opens the port, so init hung at its
+  first message, with no network. UART0 is now the last console
+  (`console=ttyGS0,115200 console=ttyS0,1500000n8`); kernel messages still
+  go to both. Found with the diagnostic image: only the variant without the
+  gadget mounted the root file system. The QEMU tests now check the board's
+  command line, since QEMU has no USB device port to show the hang.
 - A relative `OUT_DIR` made `rootfs/build.sh` fail: mmdebstrap read the
   kernel package's path as a package name. `OUT_DIR` and `BUILD_DIR` are now
   made absolute.
@@ -95,7 +103,8 @@ All notable changes to this project are documented here. The format follows
   next PMU access faulted. Found with the diagnostic image's log capture.
   `kernel/patches/0002`–`0004`: such domains are no longer idled, a domain
   that must wait no longer tears the others down, and a clock that was never
-  got is no longer put. Kernel packages `7.3.7-3`.
+  got is no longer put. Kernel packages `7.3.7-3`. Both fixes proposed
+  upstream (images A and B) get past the crash on the board.
 - The first image did not boot on the board: the kernel stopped before the
   LED driver. Removed the ramoops region the device tree reserved at
   0x110000, inside the memory U-Boot keeps for BL31, the most likely cause;

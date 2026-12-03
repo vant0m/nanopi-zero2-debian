@@ -93,6 +93,16 @@ Les changements notables du projet sont consignés ici. Le format suit
 
 ### Corrigé
 
+- La Debian de l'image ne dépassait jamais l'initramfs sur une carte
+  alimentée par un chargeur : `/dev/console` était le gadget série USB
+  (`console=ttyGS0`), dont les écritures bloquent tant qu'un ordinateur n'a
+  pas ouvert le port ; init restait donc bloqué à son premier message, sans
+  réseau. L'UART0 est maintenant la dernière console
+  (`console=ttyGS0,115200 console=ttyS0,1500000n8`) ; les messages du noyau
+  vont toujours aux deux. Trouvé avec l'image de diagnostic : seule la
+  variante sans le gadget a monté le système de fichiers racine. Les tests
+  QEMU vérifient maintenant la ligne de commande de la carte, puisque QEMU
+  n'a pas de port USB périphérique pour montrer le blocage.
 - Un `OUT_DIR` relatif faisait échouer `rootfs/build.sh` : mmdebstrap lisait
   le chemin du paquet noyau comme un nom de paquet. `OUT_DIR` et `BUILD_DIR`
   sont maintenant rendus absolus.
@@ -102,7 +112,8 @@ Les changements notables du projet sont consignés ici. Le format suit
   capture du log de l'image de diagnostic. `kernel/patches/0002`–`0004` : ces
   domaines ne sont plus mis au repos, un domaine qui doit attendre ne fait
   plus démonter les autres, et une horloge jamais obtenue n'est plus rendue.
-  Paquets du noyau `7.3.7-3`.
+  Paquets du noyau `7.3.7-3`. Les deux correctifs proposés en amont
+  (images A et B) passent le plantage sur la carte.
 - La première image ne démarrait pas sur la carte : le noyau s'arrêtait
   avant le pilote des LEDs. Retrait de la zone ramoops que le device tree
   réservait à 0x110000, dans la mémoire que U-Boot garde pour BL31, la cause
