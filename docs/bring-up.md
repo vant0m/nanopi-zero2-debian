@@ -369,10 +369,13 @@ on to the microSD. ZP2's eMMC was erased this way on 2026-12-03. Once the
 board runs our system, the image can go on the eMMC
 ([README, Usage](../README.md#usage)).
 
-**Which disk the BootROM tries first** is then one boot away: with our boot
-loader on the eMMC too (the image installed there), boot the diagnostic
-image from the card. `diag_bootsource` in `v1.started` names the disk whose
-first stage ran.
+**The BootROM tries the eMMC first** (`diag_bootsource` in `v1.started`
+names the disk whose first stage ran; ZP2, with our boot loader on both
+disks: [hardware.md](hardware.md#bootloader)). With a boot loader on the
+eMMC, the card's U-Boot does not run: ours, from the eMMC, still boots the
+card's system first, so the diagnostic image runs from a card on such a
+board (seen on ZP2), but a U-Boot under test on a card does not run until
+the eMMC's first 32 MiB are erased.
 
 ## Notes
 

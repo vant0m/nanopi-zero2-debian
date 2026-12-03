@@ -31,8 +31,9 @@ le dépôt pour J0 et J4.
   (`j1_dhcp=ok`, `j1_mmc1_sd=found`). Cette carte (ZP1) n'a pas de module
   eMMC. Sur ZP2, notre U-Boot a démarré depuis la microSD avec le chargeur
   de FriendlyElec sur l'eMMC, et Linux lit l'eMMC ; le `mmc list` d'U-Boot
-  n'y a pas été vérifié, et le disque que le BootROM essaie en premier
-  reste à trouver.
+  n'y a pas été vérifié. Le BootROM essaie l'eMMC en premier : avec un
+  chargeur dessus, celui de la carte ne tourne pas, mais notre U-Boot de
+  l'eMMC démarre quand même d'abord le système de la carte.
 
 **Terminé quand** la carte affiche la bannière et le prompt d'U-Boot sur la
 console série, et voit la microSD, l'eMMC (`mmc list`) et le lien Ethernet.
@@ -108,9 +109,10 @@ console série, et voit la microSD, l'eMMC (`mmc list`) et le lien Ethernet.
 - [x] ZP2, image normale : un scan Wi-Fi trouve 17 réseaux (2,4 et
   5 GHz) ; la Gen 1 du lien PCIe est la limite de la carte (`LnkCap`
   2,5 GT/s).
-- [ ] ZP2 : le disque que le BootROM essaie en premier (`diag_bootsource`, avec notre
-  chargeur sur les deux disques,
-  [mise-au-point.md](mise-au-point.md#une-carte-avec-un-système-sur-son-emmc)).
+- [x] ZP2 : le disque que le BootROM essaie en premier : l'eMMC
+  (`diag_bootsource` est le contrôleur de l'eMMC dans les quatre
+  démarrages, avec notre chargeur sur les deux disques,
+  [materiel.md](materiel.md#chargeur-damorçage)).
 - [x] `kernel/test/smoke.sh` : contenu des paquets, device tree, démarrage
   jusqu'à l'espace utilisateur dans QEMU sur un Cortex-A53.
 - [x] Testé sur une carte avec l'image de J3 : ZP2 la démarre depuis la
@@ -219,24 +221,14 @@ sans étape manuelle.
 
 ## Questions ouvertes
 
-- Le BootROM essaie-t-il l'eMMC ou la microSD en premier ? Pas lu dans les
-  sources : Rockchip ne publie pas l'ordre du RK3528. Sur ses autres SoC le
-  BootROM essaie l'eMMC avant la microSD, et des utilisateurs de NanoPi
-  disent avoir dû effacer l'eMMC pour démarrer sur une carte. Sur ZP2, avec
-  le chargeur de FriendlyElec sur l'eMMC, notre U-Boot de la carte a
-  tourné, mais avec le CPU à la fréquence plus basse que notre SPL aurait
-  relevée : le plus probable est que le premier étage de FriendlyElec a
-  démarré depuis l'eMMC et passé la main à notre U-Boot
-  ([materiel.md](materiel.md#encore-inconnu)). L'image de diagnostic
-  enregistre maintenant le disque utilisé par le BootROM
-  (`diag_bootsource`) ; avec notre chargeur sur les deux disques, un
-  démarrage le dira. Une fois notre
-  U-Boot lancé, depuis l'un ou l'autre, il cherche d'abord un système sur la
-  microSD (`boot_targets=mmc1 mmc0 ...`).
+Aucune pour l'instant.
 
-Réponses obtenues : le port M.2 n'a pas d'USB, le Bluetooth d'une carte
-M.2 ne peut donc pas marcher : les deux ports USB 2.0 du SoC vont aux
-connecteurs Type-A et USB-C. `root=LABEL=rootfs` pouvait monter la racine
+Réponses obtenues : le BootROM essaie l'eMMC avant la microSD (vu sur
+ZP2, avec notre chargeur sur les deux disques :
+[materiel.md](materiel.md#chargeur-damorçage)) ; notre U-Boot, depuis l'un
+ou l'autre, démarre d'abord un système sur la microSD. Le port M.2 n'a pas
+d'USB, le Bluetooth d'une carte M.2 ne peut donc pas marcher : les deux
+ports USB 2.0 du SoC vont aux connecteurs Type-A et USB-C. `root=LABEL=rootfs` pouvait monter la racine
 d'un autre disque, comme un démarrage de diagnostic l'a fait sur ZP2 avec
 le système de FriendlyElec sur l'eMMC : les deux images désignent
 maintenant la partition racine par son PARTUUID, propre à chaque copie une

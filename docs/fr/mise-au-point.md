@@ -387,10 +387,15 @@ lancer sur l'eMMC et passe à la microSD. L'eMMC de ZP2 a été effacé ainsi le
 2026-12-03. Une fois notre système lancé sur la carte, l'image peut aller
 sur l'eMMC ([README, Utiliser](README.md#utiliser)).
 
-**Ce que le BootROM essaie en premier** se voit alors en un démarrage : avec
-notre chargeur sur l'eMMC aussi (l'image installée dessus), démarrer l'image
-de diagnostic depuis la carte. `diag_bootsource` dans `v1.started` nomme le
-disque dont le premier étage a tourné.
+**Le BootROM essaie l'eMMC en premier** (`diag_bootsource` dans
+`v1.started` nomme le disque dont le premier étage a tourné ; ZP2, avec
+notre chargeur sur les deux disques :
+[materiel.md](materiel.md#chargeur-damorçage)). Avec un chargeur sur
+l'eMMC, l'U-Boot de la carte ne tourne pas : le nôtre, depuis l'eMMC,
+démarre quand même d'abord le système de la carte, donc l'image de
+diagnostic tourne depuis une carte sur une telle carte mère (vu sur ZP2),
+mais un U-Boot en test sur une carte ne tourne pas tant que les 32 premiers
+Mio de l'eMMC ne sont pas effacés.
 
 ## Remarques
 

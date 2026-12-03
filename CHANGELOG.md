@@ -7,6 +7,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Tested on ZP2: the BootROM tries the eMMC before the microSD
+  (`diag_bootsource`, with our boot loader on both disks). With a boot
+  loader on the eMMC, the card's never runs; our U-Boot from the eMMC still
+  boots the card's system first. The roadmap has no open question left.
+
 ### Fixed
 
 - The diagnostic image, once its four variants were done, could go on to

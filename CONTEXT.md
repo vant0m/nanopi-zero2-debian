@@ -9,7 +9,7 @@ The words this project uses, in the sense it uses them.
 | **Stable (7.3.y)**      | The kernel.org branch that gets fixes for 7.3 after its release; `7.3.7` is one of its releases.         |
 | **DTS / DTB**           | Device tree source / blob: the description of the board's hardware the kernel reads at boot.            |
 | **Config fragment**     | A short list of kernel options merged on top of `defconfig` (`kernel/zero2.config`).                     |
-| **BootROM**             | Code inside the SoC that runs first and looks for a bootloader on the boot media in a fixed order (on Rockchip, typically SPI flash, eMMC, then microSD), falling back to Maskrom. The RK3528's order is not published; ZP2 points to the eMMC first, not proven yet ([hardware.md](docs/hardware.md#not-known-yet)). |
+| **BootROM**             | Code inside the SoC that runs first and looks for a bootloader on the boot media in a fixed order (on Rockchip, typically SPI flash, eMMC, then microSD), falling back to Maskrom. The RK3528's order is not published; it tries the eMMC before the microSD (seen on ZP2, [hardware.md](docs/hardware.md#bootloader)). |
 | **Maskrom**             | The BootROM's USB recovery mode, entered with the MASK button; driven with `rkdeveloptool`.             |
 | **TPL / DDR init**      | The first stage loaded by the BootROM: trains the RAM. Rockchip binary only for the RK3528.             |
 | **SPL**                 | U-Boot's small first stage, which loads BL31 and U-Boot proper.                                          |

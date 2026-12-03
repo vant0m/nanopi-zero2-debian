@@ -77,13 +77,14 @@ M.2 slot, for the eMMC, PCIe and Wi-Fi rows.
 | 2026-12-03 | Diagnostic image `sdmmc`, kernel `7.3.7-4`, two microSD cards: C1 (SanDisk Extreme 32 GB, `SE32G`) and C2 (Samsung EVO Plus 32 GB, `EB2MW`) | 🔎 1 GiB read in each mode. C2: SDR104 55–58 MB/s (tuned phases 241° and 247°), SDR50 39 MB/s, High Speed 20 MB/s, no error. C1: SDR50 40 MB/s and High Speed 20 MB/s, no error. C1 in SDR104: the read failed after 8 MiB in the first boot, where every tuning found that all phases work and used the default phase, 90°; in the fourth, tuning found a window and picked 281°, and 1 GiB read without an error (20 MB/s). C1's tuning block passes at every phase but its data does not, and the default phase does not suit this board (next row). Both `7.3.7-4` fixes work: zstd for zram, no host name from DHCP. A DHCP lease in every boot |
 | 2026-12-03 | Diagnostic image `sdphase`, kernel `7.3.7-4`, card C1 | ✅ SDR104 with the default sample phase set to 180°, 225°, 270° and 315° (U-Boot edits the device tree). In all four, tuning found that every phase works and used the default; 1 GiB read without an error, re-tuning or re-initialisation: 56, 67, 69 and 68 MB/s. C1 reads well once the phase is right: 90° was the problem, not the card. Patch 0005 sets 270° in `7.3.7-5` |
 | 2026-12-03 | Diagnostic image `sdmmc`, kernel `7.3.7-5` (patch 0005), ZP1, card C1 | ✅ 1 GiB read in each mode, without an error, re-tuning or re-initialisation: SDR104 55 and 68 MB/s, SDR50 47 MB/s, High Speed 24 MB/s. Every tuning found that all phases work and used 270°, in SDR50 too. `vN.started` and the report show our U-Boot (`2026.10-g5508406582f6`, `boot_targets=mmc1 mmc0 ...`). A DHCP lease in every boot. The RTC had lost the time while the board was unpowered; NTP set it again in the first boot. "mmc0: Failed to initialize a non-removable card": ZP1 has no eMMC module |
-| 2026-12-03 | Diagnostic image `sdmmc`, kernel `7.3.7-5`, ZP2, card C1, FriendlyElec's system still on the eMMC | 🔎 Our U-Boot ran (`2026.10-g5508406582f6`, our `boot_targets`) although FriendlyElec's boot loader was on the eMMC; Linux's early boot ran 2.7 times slower than in every other run, a sign that FriendlyElec's first stage started our U-Boot ([Not known yet](#not-known-yet)). Variants 1 and 2 reach Debian. microSD: SDR104 55 MB/s and SDR50 47 MB/s at 270°, no error. eMMC: HS200, 8-bit, 198 MHz, 1 GiB read at 171 MB/s, no error, in both. PCIe: link up at Gen 1 x1, the RTL8822CE seen; `rtw88_8822ce` loads its firmware and creates `wlp1s0`. No USB device, so no Bluetooth. A DHCP lease at 1000 Mb/s; no failed unit. The RTC had lost the time. Variant 3 mounted the eMMC's root file system instead of the card's: both are labelled `rootfs`, and with `root=LABEL=rootfs` the kernel takes whichever it finds first. FriendlyElec's system then ran on our kernel, from its read-only root, and wrote no log; variant 4 never started. The diagnostic image now passes `root=PARTUUID=` of its own partition. The eMMC's first 32 MiB were then erased ([bring-up.md](bring-up.md#a-board-with-a-system-on-its-emmc)) |
+| 2026-12-03 | Diagnostic image `sdmmc`, kernel `7.3.7-5`, ZP2, card C1, FriendlyElec's system still on the eMMC | 🔎 Our U-Boot ran (`2026.10-g5508406582f6`, our `boot_targets`) although FriendlyElec's boot loader was on the eMMC; Linux's early boot ran 2.7 times slower than in every other run, a sign that FriendlyElec's first stage started our U-Boot ([Bootloader](#bootloader)). Variants 1 and 2 reach Debian. microSD: SDR104 55 MB/s and SDR50 47 MB/s at 270°, no error. eMMC: HS200, 8-bit, 198 MHz, 1 GiB read at 171 MB/s, no error, in both. PCIe: link up at Gen 1 x1, the RTL8822CE seen; `rtw88_8822ce` loads its firmware and creates `wlp1s0`. No USB device, so no Bluetooth. A DHCP lease at 1000 Mb/s; no failed unit. The RTC had lost the time. Variant 3 mounted the eMMC's root file system instead of the card's: both are labelled `rootfs`, and with `root=LABEL=rootfs` the kernel takes whichever it finds first. FriendlyElec's system then ran on our kernel, from its read-only root, and wrote no log; variant 4 never started. The diagnostic image now passes `root=PARTUUID=` of its own partition. The eMMC's first 32 MiB were then erased ([bring-up.md](bring-up.md#a-board-with-a-system-on-its-emmc)) |
 | 2026-12-03 | Diagnostic image `sdmmc`, kernel `7.3.7-5`, ZP2 with its eMMC erased, card C1 again (its root file system already grown: no first boot) | ✅ All four variants reach Debian, write their logs and reboot on their own; our U-Boot. microSD, 1 GiB read in each, without an error, re-tuning or re-initialisation: SDR104 68 MB/s twice (tuning found a window and picked 280°), SDR50 46 MB/s (every phase works, 270°), High Speed 15 MB/s (20–24 on ZP1). The empty eMMC: HS200, 170–172 MB/s in all four, no error. PCIe link up and `rtw88_8822ce` loaded in all four; still no USB device. A DHCP lease at 1000 Mb/s every time; no failed unit. The RTC kept the time through the power-off after the erase. Linux's early boot as fast as on ZP1 |
 | 2026-12-03 | Normal image, kernel `7.3.7-5`, ZP2, card C1, empty eMMC | ✅ U-Boot boots Debian from the microSD through `extlinux.conf`, without the diagnostic script; the first boot grows the root file system and creates the SSH host keys; login over SSH. Wi-Fi: a scan finds 17 networks, on 2.4 and 5 GHz. PCIe: the RTL8822CE's `LnkCap` is 2.5 GT/s, the root port's 5 GT/s: Gen 1 is the card's limit. A DHCP lease at 1000 Mb/s; no failed unit. The RTC had lost the time again |
 | 2026-12-03 | Normal image on the eMMC, kernel `7.3.7-5`, ZP2, no microSD | ✅ The board boots from the eMMC: our U-Boot from the eMMC, Debian through `extlinux.conf`, root `/dev/mmcblk0p1`. The image was written with `dd` from the microSD's system (850 MiB in 6 s). The file system fills the 57 GiB; the SSH host keys are there; login over SSH. Wi-Fi scan: 18 networks. A DHCP lease at 1000 Mb/s; no failed unit. The journal says an earlier boot did not shut down cleanly: the power had been cut during the first boot, which ran again at the next one. The RTC had lost the time in a 10-minute power-off |
 | 2026-12-03 | Normal image on the eMMC, kernel `7.3.7-5`, ZP2: USB host, watchdog | ✅ A USB stick on the Type-A port (SanDisk Ultra, `0781:5581`): seen on the EHCI bus, `sda`, 57.3 GiB, its partition read. The watchdog: `dw_wdt`, timeout 44 s; the board restarted 44 s after `/dev/watchdog0` was opened and left unfed. `evtest`, for the buttons, was not found by apt: the image comes without package lists until `apt update` |
 | 2026-12-03 | Normal image on the eMMC, kernel `7.3.7-5`, ZP2: Wi-Fi connection | ✅ Connected to a phone's hotspot with `wpa_supplicant@wlp1s0` and a `systemd-networkd` file for DHCP: `wlp1s0` up, with an address from the hotspot, next to Ethernet's. `ping` failed for the user `zero2` ("missing cap_net_raw"): Debian 13's `ping` relies on `net.ipv4.ping_group_range`, set by `linux-sysctl-defaults`, which the image lacked; added to the image since. `iw` is in `/usr/sbin`: `sudo iw` |
 | 2026-12-03 | Normal image on the eMMC, kernel `7.3.7-5`, ZP2: USB-C device mode | ✅ Powered by a computer over the USB-C cable alone: `/sys/class/udc/fe500000.usb/state` says `configured`, and `screen /dev/ttyACM0 115200` on the computer gives a login prompt, with which the board was logged into: the USB serial gadget and systemd's getty on `ttyGS0` work ([ADR 0004](adr/0004-a-console-without-a-debug-uart.md)) |
+| 2026-12-03 | Diagnostic image `sdmmc`, kernel `7.3.7-5`, ZP2 with our normal image on the eMMC, card C1 | ✅ **The BootROM tries the eMMC first:** `bootsource` is `/soc/mmc@ffbf0000`, the eMMC's controller, in all four boots, for the first stage and for the SPL. Our U-Boot from the eMMC then ran the card's diagnostic script, and the four variants reached Debian on the card's root file system (`root=PARTUUID=`) and wrote their logs. When `ums` returned after the four, U-Boot went on to the eMMC's system, an image from before the PARTUUID change: with `root=LABEL=rootfs`, it mounted the card's root file system ([ADR 0005](adr/0005-the-root-partition-by-partuuid.md)). The diagnostic script now stays in `ums` until the power is cut. The variants' reads are not analysed here yet |
 
 ## Bootloader
 
@@ -95,6 +96,18 @@ M.2 slot, for the eMMC, PCIe and Wi-Fi rows.
 
 See [ADR 0003](adr/0003-rockchip-binaries-for-ddr-init-and-bl31.md).
 
+**Boot order** (tested on ZP2, 2026-12-03): the BootROM tries the eMMC
+before the microSD. With our boot loader on both disks, the diagnostic
+image recorded `bootsource` = `/soc/mmc@ffbf0000`, the eMMC's controller, in
+all four boots. With a boot loader on the eMMC, ours or FriendlyElec's, the
+card's never runs; earlier, FriendlyElec's first stage on ZP2's eMMC
+started our U-Boot from the card, at the lower CPU clock our SPL would have
+raised. Our U-Boot, from either disk, then looks for a system on the
+microSD first (`boot_targets=mmc1 mmc0 ...`, `mmc1` being `&sdmmc`): a card
+still boots its own system, through the eMMC's U-Boot. To try another
+U-Boot from a card on a board whose eMMC has one, erase the eMMC's first
+32 MiB ([bring-up.md](bring-up.md#a-board-with-a-system-on-its-emmc)).
+
 ## Not known yet
 
 - The debug UART: photos of the board show a 2 × 4 pin header marked
@@ -102,20 +115,6 @@ See [ADR 0003](adr/0003-rockchip-binaries-for-ddr-init-and-bl31.md).
   spec summaries; its pinout is not known here. The boards in hand were
   reported without debug pins, so tests run without a console
   ([bring-up.md](bring-up.md)).
-- Which the BootROM tries first, eMMC or microSD. Rockchip does not publish
-  the RK3528's order; on its other SoCs the eMMC comes first. ZP2 points to
-  the eMMC, without proving it. With FriendlyElec's boot loader on the eMMC
-  and ours on the card, our U-Boot ran, but Linux's early boot, before its
-  CPU frequency driver starts, took 2.7 times as long as on ZP1 or on ZP2
-  once its eMMC was erased (`Freeing initrd memory` at 2.18 s against
-  0.63 s): the CPU still ran at a lower clock. Only our SPL raises it, to
-  1.2 GHz (`rk3528_clk_init()` sets the CPU clock in SPL builds only); U-Boot
-  proper leaves it alone. So most likely our SPL did not run: the BootROM
-  started FriendlyElec's first stage from the eMMC, and that loaded our
-  U-Boot from the card. The diagnostic image now records `bootsource`, the
-  disk the BootROM loaded our first stage from: with our boot loader on both
-  disks, one boot tells for sure. Our U-Boot itself looks on the microSD
-  first (`boot_targets=mmc1 mmc0 ...`, `mmc1` being `&sdmmc`).
 - Whether 270° suits other cards and other Zero2 boards: the right phase
   depends on the board's wiring and on the card. Tested with C1 on ZP1 and
   ZP2; C2 is next. Why C1 read at 20 MB/s at a tuned 281° on ZP1 (`sdmmc`

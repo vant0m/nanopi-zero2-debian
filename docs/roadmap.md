@@ -30,7 +30,9 @@ the repository for J0 and J4.
   (`j1_dhcp=ok`, `j1_mmc1_sd=found`). That board (ZP1) has no eMMC module.
   On ZP2, our U-Boot started from the microSD with FriendlyElec's boot
   loader on the eMMC, and Linux reads the eMMC; U-Boot's own `mmc list` was
-  not checked there, and which disk the BootROM tries first is still open.
+  not checked there. The BootROM tries the eMMC first: with a boot loader
+  there, the card's does not run, but our U-Boot from the eMMC still boots
+  the card's system first.
 
 **Done when** the board prints the U-Boot banner and prompt on the serial
 console, sees the microSD, the eMMC (`mmc list`) and the Ethernet link.
@@ -98,8 +100,9 @@ console, sees the microSD, the eMMC (`mmc list`) and the Ethernet link.
   no error; the Wi-Fi driver loads in all four.
 - [x] ZP2, normal image: a Wi-Fi scan finds 17 networks (2.4 and 5 GHz);
   the PCIe link's Gen 1 is the card's limit (`LnkCap` 2.5 GT/s).
-- [ ] ZP2: which disk the BootROM tries first (`diag_bootsource`, with our boot loader on both
-  disks, [bring-up.md](bring-up.md#a-board-with-a-system-on-its-emmc)).
+- [x] ZP2: which disk the BootROM tries first: the eMMC (`diag_bootsource`
+  is the eMMC's controller in all four boots, with our boot loader on both
+  disks, [hardware.md](hardware.md#bootloader)).
 - [x] `kernel/test/smoke.sh`: package contents, device tree, boot to
   userspace in QEMU on a Cortex-A53.
 - [x] Tested on a board with the J3 image: ZP2 boots it from microSD and
@@ -193,20 +196,13 @@ manual step.
 
 ## Open questions
 
-- Does the BootROM try the eMMC or the microSD first? Not read in the
-  sources: Rockchip does not publish the RK3528's order. On its other SoCs
-  the BootROM tries the eMMC before the microSD, and NanoPi users report
-  wiping the eMMC to boot from a card. On ZP2, with FriendlyElec's boot
-  loader on the eMMC, our U-Boot from the card ran, but with the CPU at the
-  slower clock our SPL would have raised: most likely FriendlyElec's first
-  stage started from the eMMC and handed over to our U-Boot
-  ([hardware.md](hardware.md#not-known-yet)). The diagnostic image now
-  records the disk the BootROM used (`diag_bootsource`); with our boot
-  loader on both disks, one boot tells. Once our U-Boot runs, from either,
-  it looks for a system on the microSD first (`boot_targets=mmc1 mmc0 ...`).
+None at the moment.
 
-Answered: the M.2 slot carries no USB, so an M.2 card's Bluetooth cannot
-work: the SoC's two USB 2.0 ports go to the Type-A and USB-C connectors.
+Answered: the BootROM tries the eMMC before the microSD (seen on ZP2, with
+our boot loader on both disks: [hardware.md](hardware.md#bootloader)); our
+U-Boot, from either, boots a system on the microSD first. The M.2 slot
+carries no USB, so an M.2 card's Bluetooth cannot work: the SoC's two USB
+2.0 ports go to the Type-A and USB-C connectors.
 `root=LABEL=rootfs` could mount another disk's root, as a diagnostic boot
 did on ZP2 with FriendlyElec's system on the eMMC: both images now name
 the root partition by its PARTUUID, unique to each copy once it has booted

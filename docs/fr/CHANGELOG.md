@@ -7,6 +7,14 @@ Les changements notables du projet sont consignés ici. Le format suit
 
 ## [Non publié]
 
+### Ajouté
+
+- Testé sur ZP2 : le BootROM essaie l'eMMC avant la microSD
+  (`diag_bootsource`, avec notre chargeur sur les deux disques). Avec un
+  chargeur sur l'eMMC, celui de la carte ne tourne jamais ; notre U-Boot de
+  l'eMMC démarre quand même d'abord le système de la carte. La feuille de
+  route n'a plus de question ouverte.
+
 ### Corrigé
 
 - L'image de diagnostic, une fois ses quatre variantes faites, pouvait
