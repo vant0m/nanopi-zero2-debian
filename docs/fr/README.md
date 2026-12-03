@@ -27,9 +27,9 @@ _Debian 13 sur un noyau Linux 7.3 officiel pour la NanoPi Zero2 de FriendlyElec 
 > diagnostic démarre notre noyau et Debian jusqu'au réseau. La microSD lit à
 > pleine vitesse avec la phase d'échantillonnage corrigée dans `7.3.7-5`.
 > Sur une deuxième carte, l'eMMC lit à 171 Mo/s et l'image normale démarre
-> depuis la microSD et depuis l'eMMC ; une clé USB, le watchdog et une
-> connexion Wi-Fi fonctionnent. Reste à tester : l'USB-C
-> en mode périphérique, les boutons
+> depuis la microSD et depuis l'eMMC ; une clé USB, le watchdog, une
+> connexion Wi-Fi et la console par l'USB-C fonctionnent. Reste à tester :
+> les boutons
 > ([mise au point](mise-au-point.md), [feuille de route](feuille-de-route.md)).
 
 <details>
@@ -360,7 +360,7 @@ dire sur une carte ; le reste est lu dans les sources. Détails et sources :
 | microSD                                                      | ✅ testé ; 🩹 phase d'échantillonnage SDR104 (`7.3.7-5`) | ✅ |
 | eMMC                                                         | ✅ testé (lecture, démarrage) | ✅      |
 | Boutons                                                      | ✅ à tester          | ✅                     |
-| USB-C en mode périphérique                                   | ❔ à tester          | ✅                     |
+| USB-C en mode périphérique (console série)                   | ✅ testé             | ✅                     |
 | M.2 Key-E (PCIe 2.1, Wi-Fi)                                  | 🩹 patch DTS ; testé : la RTL8822CE se connecte | ✅ |
 | Sonde de température et bridage thermique                    | ❌                   | ✅                     |
 | Crypto et générateur aléatoire matériels                     | ❌                   | ✅                     |
@@ -377,7 +377,7 @@ dire sur une carte ; le reste est lu dans les sources. Détails et sources :
 | ----- | -------------------------------------------------------------------------- | ------------- |
 | J0    | Squelette du dépôt, décisions, inventaire du matériel                      | ✅ terminé    |
 | J1    | U-Boot démarre sur microSD ; vérifications sur la carte                    | ✅ testé sur la carte |
-| J2    | Noyau 7.3.y en `.deb`, démarrage jusqu'au login Debian, matériel de base   | 🔧 Debian démarre depuis la microSD et l'eMMC ; reste à tester : l'USB-C en mode périphérique, les boutons |
+| J2    | Noyau 7.3.y en `.deb`, démarrage jusqu'au login Debian, matériel de base   | 🔧 Debian démarre depuis la microSD et l'eMMC ; reste à tester : les boutons |
 | J3    | Image flashable, installation sur eMMC, premier démarrage                  | ✅ démarre depuis la microSD et depuis l'eMMC sur la carte |
 | J4    | Builds en CI et GitHub Releases                                            | 🚧 en cours   |
 | J5    | Patches en amont, thermique, suivi de 7.3.y et des noyaux suivants         | 🚧 patches testés sur les cartes, à envoyer |

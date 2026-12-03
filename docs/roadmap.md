@@ -106,10 +106,10 @@ console, sees the microSD, the eMMC (`mmc list`) and the Ethernet link.
   from eMMC.
 - [x] ZP2, normal image on the eMMC: a USB stick on the Type-A port is seen
   (`sda`); the watchdog restarts the board 44 s after it stops being fed;
-  connected to a phone's hotspot, the Wi-Fi gets a DHCP address.
-- [ ] The lines of [hardware.md](hardware.md) not tested yet: USB-C device
-  mode with a computer at the other end, the buttons. UART0 cannot be: the
-  boards have no header for it.
+  connected to a phone's hotspot, the Wi-Fi gets a DHCP address; powered
+  by a computer over USB-C, the board is a serial port that gives a login.
+- [ ] The lines of [hardware.md](hardware.md) not tested yet: the buttons.
+  UART0 cannot be: the boards have no header for it.
 
 **Done when** the image boots to a Debian login on the board and every line
 of [docs/hardware.md](hardware.md) the boards can test has been tested.

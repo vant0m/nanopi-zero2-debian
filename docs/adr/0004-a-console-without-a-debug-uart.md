@@ -25,8 +25,9 @@ before the network comes up leaves nothing to look at.
   on a board powered by a charger: the kernel ran (the red LED beat), the
   root file system was never mounted, the network never came up. A UART
   never blocks, whether anything listens or not. systemd's getty generator
-  starts a login prompt on each kernel console, so the USB-C port should
-  still give one when a computer opens it (not yet seen on a board).
+  starts a login prompt on each kernel console, so the USB-C port still
+  gives one when a computer opens it (seen on ZP2: `screen /dev/ttyACM0
+  115200` on the computer, then a login).
 - **netconsole is built in**, for messages over Ethernet
   (`netconsole=` on the command line) when the board is not on a computer.
 - **The last kernel log should survive a reboot**, with pstore and a RAM

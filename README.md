@@ -27,8 +27,8 @@ _Debian 13 on a mainline Linux 7.3 kernel for the FriendlyElec NanoPi Zero2 (RK3
 > image boots our kernel and Debian to the network. The microSD reads at
 > full speed with the sample phase fixed in `7.3.7-5`. On a second board, the
 > eMMC reads at 171 MB/s and the normal image boots from microSD and from
-> the eMMC; a USB stick, the watchdog and a Wi-Fi connection work. Still to
-> test: USB-C device mode, the buttons
+> the eMMC; a USB stick, the watchdog, a Wi-Fi connection and the console
+> over USB-C work. Still to test: the buttons
 > ([bring-up](docs/bring-up.md), [roadmap](docs/roadmap.md)).
 
 <details>
@@ -350,7 +350,7 @@ board; the rest is read in the sources. Details and sources:
 | microSD                                               | ✅ tested; 🩹 SDR104 sample phase (`7.3.7-5`) | ✅ |
 | eMMC                                                  | ✅ tested (reads, boots) | ✅           |
 | Buttons                                               | ✅ to test           | ✅               |
-| USB-C device mode                                     | ❔ to test           | ✅               |
+| USB-C device mode (serial console)                    | ✅ tested            | ✅               |
 | M.2 Key-E (PCIe 2.1, Wi-Fi)                           | 🩹 needs a DTS patch; tested: the RTL8822CE connects | ✅ |
 | Temperature sensor and thermal throttling             | ❌                   | ✅               |
 | Hardware crypto and RNG                               | ❌                   | ✅               |
@@ -367,7 +367,7 @@ board; the rest is read in the sources. Details and sources:
 | --------- | -------------------------------------------------------------------- | -------------- |
 | J0        | Repository skeleton, decisions, hardware survey                      | ✅ done        |
 | J1        | U-Boot boots from microSD; checks run on the board                   | ✅ tested on a board |
-| J2        | Kernel 7.3.y as `.deb`, boots to a Debian login, core hardware works | 🔧 boots Debian from microSD and eMMC; left to test: USB-C device mode, the buttons |
+| J2        | Kernel 7.3.y as `.deb`, boots to a Debian login, core hardware works | 🔧 boots Debian from microSD and eMMC; left to test: the buttons |
 | J3        | Flashable image, eMMC install, first-boot setup                      | ✅ boots from microSD and from eMMC on the board |
 | J4        | CI builds and GitHub Releases                                        | 🚧 in progress |
 | J5        | Patches upstream, thermal, following 7.3.y and the next kernels      | 🚧 patches tested on the boards, to send |

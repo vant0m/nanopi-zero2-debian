@@ -214,7 +214,7 @@ without the SSID if you prefer. `sudo systemctl stop wpa_supplicant@wlp1s0`
 ends it; `sudo systemctl enable wpa_supplicant@wlp1s0` keeps it at each
 boot.
 
-**USB-C device mode**: power the board from a computer through the USB-C
+**USB-C device mode** (tested on ZP2): power the board from a computer through the USB-C
 cable, with no other power supply. On the board (over SSH),
 `cat /sys/class/udc/*/state` says `configured` once the computer has taken
 the board as a USB device. On the computer, the board is a serial port:

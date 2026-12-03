@@ -219,7 +219,7 @@ le SSID si tu préfères. `sudo systemctl stop wpa_supplicant@wlp1s0`
 l'arrête ; `sudo systemctl enable wpa_supplicant@wlp1s0` la garde à chaque
 démarrage.
 
-**L'USB-C en mode périphérique** : alimenter la carte par un ordinateur, par
+**L'USB-C en mode périphérique** (testé sur ZP2) : alimenter la carte par un ordinateur, par
 le câble USB-C, sans autre alimentation. Sur la carte (en SSH),
 `cat /sys/class/udc/*/state` dit `configured` une fois que l'ordinateur a
 pris la carte comme périphérique USB. Sur l'ordinateur, la carte est un

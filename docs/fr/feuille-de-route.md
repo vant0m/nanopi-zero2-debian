@@ -118,10 +118,11 @@ console série, et voit la microSD, l'eMMC (`mmc list`) et le lien Ethernet.
 - [x] ZP2, image normale sur l'eMMC : une clé USB sur le port Type-A est
   vue (`sda`) ; le watchdog redémarre la carte 44 s après qu'on a cessé de
   le nourrir ; connecté au partage de connexion d'un téléphone, le Wi-Fi
-  obtient une adresse DHCP.
-- [ ] Les lignes de [materiel.md](materiel.md) pas encore testées : l'USB-C
-  en mode périphérique avec un ordinateur au bout, les boutons. L'UART0 ne
-  peut pas l'être : les cartes n'ont pas de connecteur pour lui.
+  obtient une adresse DHCP ; alimentée par un ordinateur en USB-C, la carte
+  est un port série qui donne une invite de connexion.
+- [ ] Les lignes de [materiel.md](materiel.md) pas encore testées : les
+  boutons. L'UART0 ne peut pas l'être : les cartes n'ont pas de connecteur
+  pour lui.
 
 **Terminé quand** l'image démarre jusqu'au login Debian sur la carte et que
 chaque ligne de [materiel.md](materiel.md) que les cartes permettent de
