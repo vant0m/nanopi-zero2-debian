@@ -205,9 +205,12 @@ Each power-on boots the next of four variants, from the set chosen with
 | 3       | upstream, no patch     | `nokaslr nosmp`                                              |
 | 4       | upstream, no patch     | `nokaslr nosmp mitigations=off mem=1G`, no USB gadget, no CPU frequency scaling, unused clocks and power domains kept on |
 
-For each, U-Boot writes `vN.started` (what it loaded, whether it started the
-kernel, and its `fdtfile` and `boot_targets`, which tell our U-Boot from
-another one); Linux writes `vN-initramfs.txt` (its log, as soon as the initramfs
+For each, U-Boot writes `vN.started`: what it loaded, whether it started the
+kernel, its `fdtfile` and `boot_targets`, which tell our U-Boot from another
+one, `diag_bootsource`, the disk the BootROM loaded the first stage from
+(`/soc/mmc@ffbf0000` the eMMC, `/soc/mmc@ffc30000` the microSD, `none` if
+another boot loader's first stage started our U-Boot), and `diag_root`, the
+card's root partition, passed to the kernel as `root=PARTUUID=`. Linux writes `vN-initramfs.txt` (its log, as soon as the initramfs
 runs) and `vN-system.txt` (log, journal, `nanopi-report`), then reboots.
 Before writing `vN-system.txt`, the system reads 1 GiB of the card, then
 of the eMMC if the board has one, and counts the re-tunings, card
@@ -251,18 +254,33 @@ previous attempt's log buffer to `vN-logbuf.bin` before loading anything.
 
 ### A board with a system on its eMMC
 
-If the BootROM tries the eMMC before the microSD (expected, not tested yet),
-the boot loader on the eMMC starts instead of ours. Two signs:
+ZP2 came with FriendlyElec's system on its eMMC. Our U-Boot still started
+from the card and ran the diagnostic; the trouble came later. That system's
+root file system is labelled `rootfs`, like ours, and while the image passed
+`root=LABEL=rootfs`, the kernel mounted whichever it found first: in one
+variant out of three, the eMMC's. FriendlyElec's system then started on our
+kernel and wrote no log. The signs:
 
-- the eMMC's system starts as usual, and the card's `DIAG` partition gets
-  no `v1.started`;
-- or `v1.started` is there, but with an `fdtfile` other than
-  `rockchip/rk3528-nanopi-zero2.dtb` or a `boot_targets` other than
-  `mmc1 mmc0 nvme scsi usb pxe dhcp spi`: another U-Boot ran the script.
+- the board stays up and does not reboot; the card's `DIAG` partition has
+  `vN.started` and `vN-initramfs.txt` for that variant, but no
+  `vN-system.txt`;
+- the board answers SSH as `FriendlyElec` (user `root`, password `fa`), with
+  a read-only root: to read the card there, mount it under `/run`
+  (`mkdir /run/diag && mount /dev/mmcblk1p1 /run/diag`), not `/mnt`.
 
-Then take the eMMC module out (the tests then skip the eMMC), or, if what
-is on the eMMC can go, erase its boot loader from the system it runs, over
-SSH. **This cannot be undone:** the system on the eMMC no longer starts.
+Images built since pass the card's own partition, `root=PARTUUID=`, and do
+not mount the eMMC's. Another boot loader on the eMMC could still start
+before ours: then the card's `DIAG` partition gets no `v1.started`, or
+`v1.started` shows an `fdtfile` other than
+`rockchip/rk3528-nanopi-zero2.dtb`, a `boot_targets` other than
+`mmc1 mmc0 nvme scsi usb pxe dhcp spi`, or `diag_bootsource=none`. Linux's
+early boot is then slower too (`Freeing initrd memory` near 2.2 s instead of
+0.6 s): only our SPL raises the CPU clock, and it did not run.
+
+To test with an empty eMMC, take the module out (the tests then skip the
+eMMC), or, if what is on the eMMC can go, erase its start from the system
+it runs, over SSH. **This cannot be undone:** the system on the eMMC no
+longer starts.
 
 ```sh
 ls /dev/mmcblk*boot0     # the eMMC is the only disk with boot partitions: /dev/mmcblkNboot0
@@ -276,9 +294,15 @@ The boot partitions tell the eMMC from the microSD whatever system runs
 and whatever the names (the vendor kernel numbers the disks differently).
 
 The first 32 MiB hold the boot loader (from sector 64) and the partition
-table; without them the BootROM goes on to the microSD. Once the board runs
-our system, the image can go on the eMMC
+table; without them the BootROM finds nothing to start on the eMMC and goes
+on to the microSD. ZP2's eMMC was erased this way on 2026-12-03. Once the
+board runs our system, the image can go on the eMMC
 ([README, Usage](../README.md#usage)).
+
+**Which disk the BootROM tries first** is then one boot away: with our boot
+loader on the eMMC too (the image installed there), boot the diagnostic
+image from the card. `diag_bootsource` in `v1.started` names the disk whose
+first stage ran.
 
 ## Notes
 

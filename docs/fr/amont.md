@@ -14,10 +14,11 @@ device tree (`kernel/test/dtbs-check.sh`, lancée aussi par la CI).
 
 **Avant d'envoyer :**
 
-1. **Le tester sur une carte**, avec une carte dans le port M.2 : `lspci` la
-   montre, son pilote se charge (`rtw88_8822ce` pour la RTL8822CE), et elle
-   fonctionne (un scan Wi-Fi). Les mainteneurs demandent sur quoi un patch a
-   été testé.
+1. **Testé sur ZP2**, avec une RTL8822CE dans le port M.2, en six
+   démarrages : le lien monte (Gen 1 x1), `lspci` montre la carte
+   (`[10ec:c822]`), et `rtw88_8822ce` charge son firmware et crée `wlp1s0`.
+   Utile avant l'envoi, puisque les mainteneurs demandent sur quoi un patch
+   a été testé : un scan Wi-Fi (`nanopi-report` en fait un maintenant).
 2. **Le rebaser sur l'arbre Rockchip**, pas sur la 7.3 : dans Linux 7.4, les
    parties communes des cartes NanoPi sont passées dans
    `rk3528-nanopi.dtsi`. Le nœud PCIe reste dans `rk3528-nanopi-zero2.dts`
@@ -125,8 +126,9 @@ toutes et n'a pas besoin de l'élément de retard fin. Résultats dans
 **Avant d'envoyer :**
 
 1. **Testé avec `7.3.7-5`** sur ZP1 avec C1 : SDR104 55 et 68 Mo/s, SDR50
-   47 Mo/s, sans erreur (le message du patch le dit). Utile avant l'envoi :
-   C2 à 270°, et une deuxième carte.
+   47 Mo/s, sans erreur (le message du patch le dit) ; et sur ZP2 avec C1 :
+   SDR104 55 et 68 Mo/s, SDR50 46–47 Mo/s, sans erreur, en six démarrages.
+   Utile avant l'envoi : C2 à 270°.
 2. **Le rebaser sur l'arbre Rockchip** (`for-next`, comme 0001) : dans 7.4
    les parties communes des NanoPi sont passées dans `rk3528-nanopi.dtsi`.
    Garder la propriété dans `rk3528-nanopi-zero2.dts` tant qu'elle n'est pas

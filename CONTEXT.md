@@ -9,7 +9,7 @@ The words this project uses, in the sense it uses them.
 | **Stable (7.3.y)**      | The kernel.org branch that gets fixes for 7.3 after its release; `7.3.7` is one of its releases.         |
 | **DTS / DTB**           | Device tree source / blob: the description of the board's hardware the kernel reads at boot.            |
 | **Config fragment**     | A short list of kernel options merged on top of `defconfig` (`kernel/zero2.config`).                     |
-| **BootROM**             | Code inside the SoC that runs first and looks for a bootloader on the boot media in a fixed order (on Rockchip, typically SPI flash, eMMC, then microSD), falling back to Maskrom. The RK3528's order is not published and not tested yet (it needs a board with an eMMC module). |
+| **BootROM**             | Code inside the SoC that runs first and looks for a bootloader on the boot media in a fixed order (on Rockchip, typically SPI flash, eMMC, then microSD), falling back to Maskrom. The RK3528's order is not published; ZP2 points to the eMMC first, not proven yet ([hardware.md](docs/hardware.md#not-known-yet)). |
 | **Maskrom**             | The BootROM's USB recovery mode, entered with the MASK button; driven with `rkdeveloptool`.             |
 | **TPL / DDR init**      | The first stage loaded by the BootROM: trains the RAM. Rockchip binary only for the RK3528.             |
 | **SPL**                 | U-Boot's small first stage, which loads BL31 and U-Boot proper.                                          |
@@ -31,5 +31,7 @@ The words this project uses, in the sense it uses them.
 | **Tuning, sample phase** | In SDR104 and SDR50, the controller tries each phase at which it can sample the card's data and keeps the middle of the window that works. When every phase works, `dw_mmc-rockchip` uses the device tree's `rockchip,default-sample-phase`. |
 | **ZP1, ZP2**            | The project's two boards: ZP1 (2 GB, no eMMC module, empty M.2 slot), ZP2 (an eMMC module whose content can be erased, an RTL8822CE in the M.2 slot). |
 | **C1, C2**              | The test microSD cards: a SanDisk Extreme 32 GB and a Samsung EVO Plus 32 GB.                            |
+| **PARTUUID**            | The ID of a partition in the GPT. `root=PARTUUID=` names one partition, where `root=LABEL=rootfs` takes the first file system with that label on any disk. |
+| **bootsource**          | The disk the BootROM loaded the first stage from, which our SPL writes in U-Boot's device tree (`/chosen/bootsource`); the diagnostic image records it as `diag_bootsource`. |
 | **Upstream-Status**     | Line in each patch saying whether it was sent upstream, and where.                                       |
 | **J0…J5**               | The roadmap's milestones (`docs/roadmap.md`).                                                            |

@@ -13,9 +13,11 @@ missing `Signed-off-by`, see below) and the DT binding check
 
 **Before sending:**
 
-1. **Test it on a board**, with a card in the M.2 slot: `lspci` shows it,
-   its driver loads (`rtw88_8822ce` for the RTL8822CE), and it works (a Wi-Fi
-   scan). Upstream maintainers ask what a patch was tested on.
+1. **Tested on ZP2**, with an RTL8822CE in the M.2 slot, in six boots: the
+   link comes up (Gen 1 x1), `lspci` shows the card (`[10ec:c822]`), and
+   `rtw88_8822ce` loads its firmware and creates `wlp1s0`. Worth adding
+   before sending, since maintainers ask what a patch was tested on: a
+   Wi-Fi scan (`nanopi-report` now runs one).
 2. **Rebase it on the Rockchip tree**, not on 7.3: in Linux 7.4 the NanoPi
    boards' common parts moved to `rk3528-nanopi.dtsi`. The PCIe node stays in
    `rk3528-nanopi-zero2.dts` (the NanoPi NEO3 Plus and R28S use PCIe for
@@ -117,8 +119,9 @@ element. Results in [hardware.md](hardware.md#tested-on-a-board).
 **Before sending:**
 
 1. **Tested with `7.3.7-5`** on ZP1 with C1: SDR104 55 and 68 MB/s, SDR50
-   47 MB/s, no error (the patch's message says so). Worth adding before
-   sending: C2 at 270°, and a second board.
+   47 MB/s, no error (the patch's message says so); and on ZP2 with C1:
+   SDR104 55 and 68 MB/s, SDR50 46–47 MB/s, no error, in six boots. Worth
+   adding before sending: C2 at 270°.
 2. **Rebase it on the Rockchip tree** (`for-next`, as for 0001): in 7.4 the
    NanoPi boards' common parts moved to `rk3528-nanopi.dtsi`. Keep the
    property in `rk3528-nanopi-zero2.dts` unless it is tested on the other

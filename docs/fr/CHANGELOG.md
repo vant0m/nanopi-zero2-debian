@@ -96,7 +96,13 @@ Les changements notables du projet sont consignés ici. Le format suit
   échec. `vN.started` note les `fdtfile` et `boot_targets` d'U-Boot, qui
   distinguent notre U-Boot d'un autre resté sur l'eMMC.
 - `nanopi-report` indique quel U-Boot a lancé le noyau
-  (`/chosen/u-boot,version` dans le device tree).
+  (`/chosen/u-boot,version` dans le device tree), la vitesse du lien PCIe
+  (`LnkCap`, `LnkSta`), et fait un scan Wi-Fi dont il ne garde que le nombre
+  de réseaux et leurs fréquences.
+- `vN.started` note aussi `diag_bootsource`, le disque d'où le BootROM a
+  chargé le premier étage, tel que notre SPL l'écrit dans le device tree
+  d'U-Boot : avec notre chargeur sur les deux disques, il dit lequel le
+  BootROM essaie en premier.
 
 ### Modifié
 
@@ -104,8 +110,8 @@ Les changements notables du projet sont consignés ici. Le format suit
   UART de debug.
 - Patch PCIe : il configure les broches PCIe du mux 1 (CLKREQ#, WAKE#,
   PERST#), comme la Radxa E20C et l'arbre de FriendlyElec, au lieu de
-  PERST# seul. Pas testé avec une carte : la carte essayée a un port M.2
-  vide, où « Device not found » est normal.
+  PERST# seul. Testé avec une RTL8822CE sur ZP2 : le lien monte en Gen 1 x1
+  et `rtw88_8822ce` charge son firmware.
 
 ### Corrigé
 
@@ -117,8 +123,14 @@ Les changements notables du projet sont consignés ici. Le format suit
   270°, dans toutes les fenêtres trouvées par le réglage avec deux cartes.
   Trouvé avec les jeux de diagnostic `sdmmc` et `sdphase` : la même carte
   lit 1 Gio sans erreur de 180° à 315° (56–69 Mo/s). Paquets du noyau
-  `7.3.7-5` ; sur la carte, C1 lit alors à 55–68 Mo/s en SDR104 sans
-  erreur.
+  `7.3.7-5` ; sur les deux cartes, C1 lit alors à 55–68 Mo/s en SDR104
+  sans erreur.
+- L'image de diagnostic pouvait démarrer le système de fichiers racine d'un
+  autre système : elle passait `root=LABEL=rootfs`, et l'image de
+  FriendlyElec sur l'eMMC de ZP2 a aussi une partition étiquetée `rootfs`,
+  que le noyau a montée dans une variante. U-Boot lit maintenant l'UUID de
+  la partition racine de la carte (`part uuid`) et passe `root=PARTUUID=` ;
+  `image/test/qemu-diag.sh` démarre ainsi et vérifie que le script le fait.
 - Le swap zram demandait zstd, absent du noyau
   (`CONFIG_ZRAM_BACKEND_ZSTD`). Paquets du noyau `7.3.7-4`.
   `systemd-networkd` n'essaie plus de prendre le nom d'hôte du serveur DHCP.

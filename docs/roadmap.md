@@ -27,9 +27,10 @@ the repository for J0 and J4.
 - [x] Test procedure: [bring-up.md](bring-up.md)
 - [x] Tested on a board: U-Boot starts from microSD, runs the test, sees
   the microSD, starts USB and gets a DHCP address
-  (`j1_dhcp=ok`, `j1_mmc1_sd=found`). That board (ZP1) has no eMMC module:
-  the eMMC, and which of eMMC and microSD the BootROM tries first, wait for
-  ZP2, which has one.
+  (`j1_dhcp=ok`, `j1_mmc1_sd=found`). That board (ZP1) has no eMMC module.
+  On ZP2, our U-Boot started from the microSD with FriendlyElec's boot
+  loader on the eMMC, and Linux reads the eMMC; U-Boot's own `mmc list` was
+  not checked there, and which disk the BootROM tries first is still open.
 
 **Done when** the board prints the U-Boot banner and prompt on the serial
 console, sees the microSD, the eMMC (`mmc list`) and the Ethernet link.
@@ -85,12 +86,18 @@ console, sees the microSD, the eMMC (`mmc list`) and the Ethernet link.
 - [x] `7.3.7-5` on ZP1, with C1 (diagnostic image `sdmmc`): SDR104
   55–68 MB/s, SDR50 47 MB/s, High Speed 24 MB/s, no error, every tuning on
   270°.
-- [ ] ZP2, with an eMMC module and an RTL8822CE in the M.2 slot: which of
-  eMMC and microSD the BootROM tries first, the eMMC (the
-  diagnostic images read 1 GiB of it too), PCIe and the Wi-Fi card. The
-  tests so far had an empty slot (the controller starts and reports "Device
-  not found"); `7.3.7-4` muxes CLKREQ# and WAKE# as well, as on the Radxa
-  E20C.
+- [x] ZP2 (an eMMC module, an RTL8822CE in the M.2 slot), diagnostic image
+  `sdmmc` with C1: the eMMC reads 171 MB/s in HS200; the PCIe link comes
+  up, the card is seen and `rtw88_8822ce` loads its firmware; the microSD
+  as on ZP1. One variant mounted FriendlyElec's root file system from the
+  eMMC, labelled `rootfs` like ours: the diagnostic image now passes
+  `root=PARTUUID=` ([hardware.md](hardware.md#tested-on-a-board)).
+- [x] ZP2 again, its eMMC erased: all four variants reach Debian; microSD
+  SDR104 68 MB/s, SDR50 46 MB/s, High Speed 15 MB/s, the eMMC 170–172 MB/s,
+  no error; the Wi-Fi driver loads in all four.
+- [ ] ZP2: a Wi-Fi scan (`nanopi-report` now runs one), and which disk the
+  BootROM tries first (`diag_bootsource`, with our boot loader on both
+  disks, [bring-up.md](bring-up.md#a-board-with-a-system-on-its-emmc)).
 - [x] `kernel/test/smoke.sh`: package contents, device tree, boot to
   userspace in QEMU on a Cortex-A53.
 - [ ] Tested on a board, with the J3 image.
@@ -149,11 +156,12 @@ manual step.
 - [x] The M.2/PCIe patch passes `checkpatch.pl --strict` and the DT binding
   check (`kernel/test/dtbs-check.sh`, run by the CI); the steps to send it
   are in [upstream.md](upstream.md).
-- [ ] Send it, once tested on a board with the Wi-Fi card.
+- [ ] Send it: on ZP2 the link comes up and the card's driver loads; a
+  Wi-Fi scan would complete the test.
 - [ ] Power domains (`0002`–`0004`): a `Tested-by:` on the upstream thread,
   and `0004` on its own ([upstream.md](upstream.md)).
-- [ ] The microSD's sample phase (`0005`): tested on ZP1 with C1; send it,
-  ideally after C2 and ZP2.
+- [ ] The microSD's sample phase (`0005`): tested on ZP1 and ZP2 with C1;
+  send it, ideally after C2.
 - Thermal: follow upstream `tsadc` work for RK3528, or carry a patch.
 - pstore/ramoops back, in a region of the RAM Linux owns (ADR 0004).
 - Follow 7.3.y stable releases, then move to the next kernel once it is
@@ -163,19 +171,30 @@ manual step.
 
 ## Open questions
 
-- Does the BootROM try the eMMC or the microSD first? Not tested: the board
-  of the J1 test had no eMMC. Not read in the sources either: Rockchip does
-  not publish the RK3528's order. On its other SoCs the BootROM tries the
-  eMMC before the microSD, and NanoPi users report wiping the eMMC to boot
-  from a card, so expect the eMMC first; ZP2 tells. Once our
-  U-Boot runs, from either, it looks for a system on the microSD first
-  (`boot_targets=mmc1 mmc0 ...`).
-- Does the M.2 slot carry USB, for the RTL8822CE's Bluetooth?
-- With the same image on microSD and eMMC, `root=LABEL=rootfs` may mount
-  the other one: for now, take the microSD card out after installing to
-  eMMC. A unique file system ID per board would fix it (J5).
+- Does the BootROM try the eMMC or the microSD first? Not read in the
+  sources: Rockchip does not publish the RK3528's order. On its other SoCs
+  the BootROM tries the eMMC before the microSD, and NanoPi users report
+  wiping the eMMC to boot from a card. On ZP2, with FriendlyElec's boot
+  loader on the eMMC, our U-Boot from the card ran, but with the CPU at the
+  slower clock our SPL would have raised: most likely FriendlyElec's first
+  stage started from the eMMC and handed over to our U-Boot
+  ([hardware.md](hardware.md#not-known-yet)). The diagnostic image now
+  records the disk the BootROM used (`diag_bootsource`); with our boot
+  loader on both disks, one boot tells. Once our U-Boot runs, from either,
+  it looks for a system on the microSD first (`boot_targets=mmc1 mmc0 ...`).
+- Does the M.2 slot carry USB, for the RTL8822CE's Bluetooth? With the card
+  on ZP2, no USB device appeared: either the slot has no USB, or the card's
+  Bluetooth was held off.
+- `root=LABEL=rootfs` mounts the first file system labelled `rootfs` the
+  kernel finds, on either disk. It happened on ZP2: a diagnostic boot
+  mounted FriendlyElec's root file system from the eMMC. The diagnostic
+  image now passes `root=PARTUUID=`, which U-Boot reads from the card it
+  loaded its script from. The normal image still passes `root=LABEL=rootfs`
+  (`/etc/default/u-boot`, written into `extlinux.conf` by `u-boot-menu`):
+  with the same image on microSD and eMMC, take the microSD card out after
+  installing to eMMC. A unique ID per board would fix it (J5).
 
-Answered: ZP1 has 2 GB of RAM, no eMMC module and an empty M.2 slot; ZP2
-has an eMMC module and the Wi-Fi card, a Realtek RTL8822CE; neither has
-debug UART pins fitted. Networking uses `systemd-networkd` (chosen by
-default; `ifupdown` can be installed instead).
+Answered: ZP1 and ZP2 have 2 GB of RAM; ZP1 has no eMMC module and an
+empty M.2 slot; ZP2 has a 64 GB eMMC module and the Wi-Fi card, a Realtek
+RTL8822CE; neither has debug UART pins fitted. Networking uses
+`systemd-networkd` (chosen by default; `ifupdown` can be installed instead).

@@ -25,9 +25,9 @@ _Debian 13 on a mainline Linux 7.3 kernel for the FriendlyElec NanoPi Zero2 (RK3
 > [!WARNING]
 > **Work in progress.** On the board, U-Boot works (J1), and the diagnostic
 > image boots our kernel and Debian to the network. The microSD reads at
-> full speed with the sample phase fixed in `7.3.7-5`. Still to test: the
-> normal image's own boot, the eMMC and the M.2 slot with a Wi-Fi card, on a
-> second board that has both
+> full speed with the sample phase fixed in `7.3.7-5`. On a second board, the
+> eMMC reads at 171 MB/s and the Wi-Fi card's driver loads. Still to test:
+> the normal image's own boot, booting from the eMMC, a Wi-Fi connection
 > ([bring-up](docs/bring-up.md), [roadmap](docs/roadmap.md)).
 
 <details>
@@ -251,8 +251,8 @@ Each rkbin binary also has its SHA-256 (`RKBIN_BL31_SHA256`,
 ## <a name="usage"></a>🎮 Usage
 
 _The board runs this image's kernel and Debian (through the diagnostic
-image), but not yet its own boot through `extlinux.conf`, nor the eMMC; the
-details may change during bring-up._
+image), but not yet its own boot through `extlinux.conf`, nor a boot from
+the eMMC; the details may change during bring-up._
 
 1. Flash the image to a microSD card, plug in Ethernet and power. The first
    boot takes a minute longer: it grows the partition to the whole card and
@@ -328,9 +328,10 @@ board; the rest is read in the sources. Details and sources:
 | ----------------------------------------------------- | :------------------: | :--------------: |
 | Gigabit Ethernet (RTL8211F), RTC, LEDs, CPU frequency scaling | ✅ tested    | ✅               |
 | microSD                                               | ✅ tested; 🩹 SDR104 sample phase (`7.3.7-5`) | ✅ |
-| eMMC, USB 2.0 Type-A, buttons                         | ✅ to test           | ✅               |
+| eMMC                                                  | ✅ tested (read; booting from it to test) | ✅ |
+| USB 2.0 Type-A, buttons                               | ✅ to test           | ✅               |
 | USB-C device mode                                     | ❔ to test           | ✅               |
-| M.2 Key-E (PCIe 2.1, Wi-Fi)                           | 🩹 needs a DTS patch, to test | ✅      |
+| M.2 Key-E (PCIe 2.1, Wi-Fi)                           | 🩹 needs a DTS patch; tested: the RTL8822CE's driver loads | ✅ |
 | Temperature sensor and thermal throttling             | ❌                   | ✅               |
 | Hardware crypto and RNG                               | ❌                   | ✅               |
 
@@ -345,11 +346,11 @@ board; the rest is read in the sources. Details and sources:
 | Milestone | Goal                                                                 | Status         |
 | --------- | -------------------------------------------------------------------- | -------------- |
 | J0        | Repository skeleton, decisions, hardware survey                      | ✅ done        |
-| J1        | U-Boot boots from microSD; checks run on the board                   | ✅ tested on a board (eMMC on the second board) |
-| J2        | Kernel 7.3.y as `.deb`, boots to a Debian login, core hardware works | 🔧 boots Debian on the board (diagnostic image); eMMC and Wi-Fi to test |
+| J1        | U-Boot boots from microSD; checks run on the board                   | ✅ tested on a board |
+| J2        | Kernel 7.3.y as `.deb`, boots to a Debian login, core hardware works | 🔧 boots Debian on both boards (diagnostic image); eMMC and Wi-Fi card work, a Wi-Fi connection to test |
 | J3        | Flashable image, eMMC install, first-boot setup                      | 🔨 boots in QEMU, board test pending |
 | J4        | CI builds and GitHub Releases                                        | 🚧 in progress |
-| J5        | Patches upstream, thermal, following 7.3.y and the next kernels      | 🚧 patches ready, to send once tested |
+| J5        | Patches upstream, thermal, following 7.3.y and the next kernels      | 🚧 patches tested on the boards, to send |
 
 Details, acceptance criteria and open questions: [docs/roadmap.md](docs/roadmap.md).
 

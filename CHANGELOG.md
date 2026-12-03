@@ -90,15 +90,20 @@ All notable changes to this project are documented here. The format follows
   and failed reads. `vN.started` records U-Boot's `fdtfile` and
   `boot_targets`, which tell our U-Boot from one left on the eMMC.
 - `nanopi-report` shows which U-Boot started the kernel
-  (`/chosen/u-boot,version` in the device tree).
+  (`/chosen/u-boot,version` in the device tree), the PCIe link's speed
+  (`LnkCap`, `LnkSta`), and runs a Wi-Fi scan, keeping only the number of
+  networks and their frequencies.
+- `vN.started` also records `diag_bootsource`, the disk the BootROM loaded
+  the first stage from, as our SPL writes it in U-Boot's device tree: with
+  our boot loader on both disks, it tells which one the BootROM tries first.
 
 ### Changed
 
 - The serial adapter is optional: the boards have no debug UART header.
 - PCIe patch: it muxes the PCIe pins of mux 1 (CLKREQ#, WAKE#, PERST#), as
-  the Radxa E20C and FriendlyElec's tree do, instead of PERST# alone. Not
-  tested with a card: the board tried has an empty M.2 slot, where
-  "Device not found" is expected.
+  the Radxa E20C and FriendlyElec's tree do, instead of PERST# alone.
+  Tested with an RTL8822CE on ZP2: the link comes up at Gen 1 x1 and
+  `rtw88_8822ce` loads its firmware.
 
 ### Fixed
 
@@ -109,8 +114,14 @@ All notable changes to this project are documented here. The format follows
   sets 270°, inside every window the tuning found with two cards. Found
   with the `sdmmc` and `sdphase` diagnostic sets: the same card reads
   1 GiB without an error at 180° to 315° (56–69 MB/s). Kernel packages
-  `7.3.7-5`; on the board, C1 then reads 55–68 MB/s in SDR104 without an
+  `7.3.7-5`; on both boards, C1 then reads 55–68 MB/s in SDR104 without an
   error.
+- The diagnostic image could boot another system's root file system: it
+  passed `root=LABEL=rootfs`, and FriendlyElec's image on ZP2's eMMC has a
+  partition labelled `rootfs` too, which the kernel mounted in one variant.
+  U-Boot now reads the card's root partition UUID (`part uuid`) and passes
+  `root=PARTUUID=`; `image/test/qemu-diag.sh` boots that way and checks the
+  script does.
 - The zram swap asked for zstd, which the kernel lacked
   (`CONFIG_ZRAM_BACKEND_ZSTD`). Kernel packages `7.3.7-4`.
   `systemd-networkd` no longer tries to take the DHCP server's host name.

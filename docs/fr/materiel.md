@@ -28,11 +28,11 @@ ci-dessous devient ✅ / ❌ « testé » quand un rapport le confirme.
 
 Sources : [CNX Software][cnx], les device trees ci-dessus.
 
-**Les cartes de ce projet :** 2 Go de RAM, un module eMMC de 64 Go, une
-carte Wi-Fi Realtek RTL8822CE dans le port M.2 (vue en PCIe comme
-`01:00.0 Network controller: Realtek RTL8822CE`), et pas de connecteur pour
-l'UART de debug. La carte des tests jusqu'ici n'a ni le module eMMC ni de
-carte dans le port M.2.
+**Les cartes de ce projet :** deux, toutes deux avec 2 Go de RAM et sans
+connecteur pour l'UART de debug. ZP2 a un module eMMC de 64 Go (57,6 Gio,
+`A3A561`) et une carte Wi-Fi Realtek RTL8822CE dans le port M.2 (ID PCIe
+`[10ec:c822]`) ; ZP1 n'a ni l'un ni l'autre
+([Testé sur une carte](#testé-sur-une-carte)).
 
 ## Prise en charge par noyau
 
@@ -40,18 +40,18 @@ carte dans le port M.2.
 | -------------------------------- | --------------------------------------------------------------------------------------------- | :--------------------: |
 | Console série (UART0)            | ✅ `stdout-path = "serial0:1500000n8"`                                                         | ✅                     |
 | Ethernet Gigabit                 | ✅ `&gmac1`, `rgmii-id`, RTL8211F sur `&mdio1`. **Testé :** DHCP, 1000 Mb/s en duplex intégral    | ✅                     |
-| eMMC                             | ✅ `&sdhci`, 8 bits, HS200                                                                     | ✅                     |
-| microSD                          | ✅ `&sdmmc`, 4 bits, jusqu'à SDR104, bascule 1,8/3,3 V. **Testé** avec deux cartes, C1 (SanDisk Extreme 32 Go) et C2 (Samsung EVO Plus 32 Go), lecture de 1 Gio dans chaque mode : SDR50 (40 Mo/s) et High Speed (20 Mo/s) sans erreur sur les deux. En SDR104, quand le réglage trouve que toutes les phases marchent, le pilote se rabat sur la phase par défaut de `rk3528.dtsi`, 90°, et C1 échoue alors en lecture ; avec 180°, 225°, 270° ou 315° par défaut elle lit à 56–69 Mo/s sans erreur, et C2 lit à 55–58 Mo/s aux phases choisies par le réglage (241–281°). Le patch 0005 fixe 270° : avec `7.3.7-5`, C1 lit à 55–68 Mo/s en SDR104 et 47 Mo/s en SDR50, sans erreur. L'arbre de FriendlyElec règle ce contrôleur à sa façon (`rockchip,use-v2-tuning`), ce qui manque en mainline | ✅                     |
+| eMMC                             | ✅ `&sdhci`, 8 bits, HS200. **Testé** sur ZP2 : HS200, 8 bits, 198 MHz, 1 Gio lu à 170–172 Mo/s sans erreur, en six démarrages. Au démarrage le pilote affiche trois fois « Can't reduce the clock below 52MHz in HS200/HS400 mode », sans effet sur les lectures. Démarrer depuis l'eMMC pas encore testé | ✅                     |
+| microSD                          | ✅ `&sdmmc`, 4 bits, jusqu'à SDR104, bascule 1,8/3,3 V. **Testé** avec deux cartes, C1 (SanDisk Extreme 32 Go) et C2 (Samsung EVO Plus 32 Go), lecture de 1 Gio dans chaque mode : SDR50 (40 Mo/s) et High Speed (20 Mo/s) sans erreur sur les deux. En SDR104, quand le réglage trouve que toutes les phases marchent, le pilote se rabat sur la phase par défaut de `rk3528.dtsi`, 90°, et C1 échoue alors en lecture ; avec 180°, 225°, 270° ou 315° par défaut elle lit à 56–69 Mo/s sans erreur, et C2 lit à 55–58 Mo/s aux phases choisies par le réglage (241–281°). Le patch 0005 fixe 270° : avec `7.3.7-5`, C1 lit à 55–68 Mo/s en SDR104 et 47 Mo/s en SDR50, sans erreur, sur ZP1 comme sur ZP2. L'arbre de FriendlyElec règle ce contrôleur à sa façon (`rockchip,use-v2-tuning`), ce qui manque en mainline | ✅                     |
 | USB 2.0 Type-A hôte              | ✅ `&usb_host0_ehci`, `&usb_host0_ohci`, `&usb2phy_host`. Les contrôleurs démarrent ; aucun périphérique essayé | ✅                     |
 | USB-C en mode périphérique       | ❔ le contrôleur DWC3 est activé en `dr_mode = "otg"` ; mode gadget non testé                  | ✅                     |
-| RTC                              | ✅ HYM8563 sur `&i2c1`. **Testé :** garde l'heure d'un démarrage à l'autre                       | ✅                     |
+| RTC                              | ✅ HYM8563 sur `&i2c1`. **Testé :** garde l'heure d'un démarrage à l'autre et pendant une courte mise hors tension ; les deux cartes l'avaient perdue après plus longtemps hors tension | ✅                     |
 | Boutons                          | ✅ `adc-keys` sur les canaux 0 et 1 du SARADC. Trouvés au démarrage ; appuis pas encore essayés  | ✅                     |
 | LEDs                             | ✅ `gpio-leds` : rouge (heartbeat), verte (status). **Testé :** la LED rouge bat                 | ✅                     |
 | Fréquence CPU variable           | ✅ table OPP, régulateur PWM `vdd_arm`. **Testé :** `cpufreq-dt`, de 1,2 à 2,016 GHz             | ✅                     |
 | Watchdog                         | ✅ dans `rk3528.dtsi`                                                                          | ✅                     |
-| M.2 Key-E (PCIe)                 | 🩹 le contrôleur PCIe du SoC fonctionne en amont (ArmSoM Sige1, Radxa E20C, ROCK 2) mais n'est pas activé pour la Zero2 ; nous gardons un patch DTS (les broches PCIe du mux 1, comme sur la Radxa E20C et dans l'arbre constructeur). **Testé** sans carte : le contrôleur démarre et signale « Device not found », comme il se doit avec un port vide. Pas testé avec une carte | ✅ |
-| Wi-Fi RTL8822CE (M.2)            | Pilote amont `rtw88_8822ce`, firmware `rtw88/rtw8822c_fw.bin` du paquet Debian `firmware-realtek` ; demande le patch PCIe ci-dessus | ✅ |
-| Bluetooth de la RTL8822CE        | ❔ passe par l'USB sur les cartes M.2 ; on ne sait pas si le port de la Zero2 câble l'USB | ❔ |
+| M.2 Key-E (PCIe)                 | 🩹 le contrôleur PCIe du SoC fonctionne en amont (ArmSoM Sige1, Radxa E20C, ROCK 2) mais n'est pas activé pour la Zero2 ; nous gardons un patch DTS (les broches PCIe du mux 1, comme sur la Radxa E20C et dans l'arbre constructeur). **Testé** sur ZP1 avec le port vide : le contrôleur démarre et signale « Device not found », comme il se doit. Sur ZP2 avec la RTL8822CE : le lien monte en Gen 1 x1 (le port permet la Gen 2 ; on ne sait pas si la carte peut aller plus vite), la carte est vue comme `[10ec:c822]`, ASPM L0s et L1 | ✅ |
+| Wi-Fi RTL8822CE (M.2)            | ✅ pilote amont `rtw88_8822ce`, firmware `rtw88/rtw8822c_fw.bin` du paquet Debian `firmware-realtek` ; demande le patch PCIe ci-dessus. **Testé** sur ZP2 : le pilote charge le firmware (9.9.15, et 9.9.4 pour le réveil par le Wi-Fi) et crée `wlp1s0`, non bloquée par rfkill. Scan et connexion pas encore essayés | ✅ |
+| Bluetooth de la RTL8822CE        | ❔ passe par l'USB sur les cartes M.2. Sur ZP2, carte en place, aucun périphérique USB n'apparaît (`lsusb` ne montre que les deux hubs racine du port Type-A) et `/sys/class/bluetooth` n'existe pas : soit le port ne câble pas l'USB, soit le Bluetooth de la carte est tenu coupé | ❔ |
 | Sonde de température, bridage    | ❌ pas de nœud `tsadc` ni de zones thermiques en amont, toujours absent en 7.4-rc5            | ✅                     |
 | Crypto et RNG matériels          | ❌ pas en amont                                                                                | ✅                     |
 | GPU, décodeur vidéo              | Sans objet : pas de sortie vidéo                                                               | ✅                     |
@@ -59,9 +59,9 @@ carte dans le port M.2.
 ## Testé sur une carte
 
 Deux cartes : **ZP1**, 2 Go de RAM, pas de module eMMC, port M.2 vide, sur
-laquelle toutes les lignes ci-dessous ont été testées ; et **ZP2**, avec un
-module eMMC (dont le contenu peut être effacé) et une carte RTL8822CE dans le
-port M.2, la suivante : les lignes eMMC, PCIe et Wi-Fi l'attendent.
+laquelle les lignes jusqu'à celle de `7.3.7-5` ont été testées ; et **ZP2**,
+2 Go de RAM, avec un module eMMC (dont le contenu peut être effacé) et une
+carte RTL8822CE dans le port M.2, pour les lignes eMMC, PCIe et Wi-Fi.
 
 | Date       | Quoi                         | Résultat                                                                                       |
 | ---------- | ---------------------------- | ---------------------------------------------------------------------------------------------- |
@@ -78,6 +78,8 @@ port M.2, la suivante : les lignes eMMC, PCIe et Wi-Fi l'attendent.
 | 2026-12-03 | Image de diagnostic `sdmmc`, noyau `7.3.7-4`, deux microSD : C1 (SanDisk Extreme 32 Go, `SE32G`) et C2 (Samsung EVO Plus 32 Go, `EB2MW`) | 🔎 lecture de 1 Gio dans chaque mode. C2 : SDR104 55–58 Mo/s (phases réglées 241° et 247°), SDR50 39 Mo/s, High Speed 20 Mo/s, sans erreur. C1 : SDR50 40 Mo/s et High Speed 20 Mo/s, sans erreur. C1 en SDR104 : la lecture a échoué après 8 Mio au premier démarrage, où chaque réglage a trouvé que toutes les phases marchent et a pris la phase par défaut, 90° ; au quatrième, le réglage a trouvé une fenêtre et choisi 281°, et 1 Gio a été lu sans erreur (20 Mo/s). Le bloc de réglage de C1 passe à toutes les phases, ses données non, et la phase par défaut ne convient pas à cette carte mère (ligne suivante). Les deux correctifs de `7.3.7-4` marchent : zstd pour zram, pas de nom d'hôte venu du DHCP. Un bail DHCP à chaque démarrage |
 | 2026-12-03 | Image de diagnostic `sdphase`, noyau `7.3.7-4`, carte C1 | ✅ SDR104 avec la phase d'échantillonnage par défaut à 180°, 225°, 270° et 315° (U-Boot modifie le device tree). Dans les quatre, le réglage a trouvé que toutes les phases marchent et a pris la phase par défaut ; 1 Gio lu sans erreur, sans nouveau réglage ni réinitialisation : 56, 67, 69 et 68 Mo/s. C1 lit bien dès que la phase est la bonne : le problème venait de 90°, pas de la carte. Le patch 0005 fixe 270° dans `7.3.7-5` |
 | 2026-12-03 | Image de diagnostic `sdmmc`, noyau `7.3.7-5` (patch 0005), ZP1, carte C1 | ✅ 1 Gio lu dans chaque mode, sans erreur, nouveau réglage ni réinitialisation : SDR104 55 et 68 Mo/s, SDR50 47 Mo/s, High Speed 24 Mo/s. Chaque réglage a trouvé que toutes les phases marchent et a pris 270°, en SDR50 aussi. `vN.started` et le rapport montrent notre U-Boot (`2026.10-g5508406582f6`, `boot_targets=mmc1 mmc0 ...`). Un bail DHCP à chaque démarrage. La RTC avait perdu l'heure pendant que la carte était hors tension ; NTP l'a remise au premier démarrage. « mmc0: Failed to initialize a non-removable card » : ZP1 n'a pas de module eMMC |
+| 2026-12-03 | Image de diagnostic `sdmmc`, noyau `7.3.7-5`, ZP2, carte C1, système de FriendlyElec encore sur l'eMMC | 🔎 Notre U-Boot a tourné (`2026.10-g5508406582f6`, nos `boot_targets`) alors que le chargeur de FriendlyElec était sur l'eMMC ; le début du démarrage de Linux a été 2,7 fois plus lent que dans toutes les autres séries, signe que le premier étage de FriendlyElec a lancé notre U-Boot ([Encore inconnu](#encore-inconnu)). Les variantes 1 et 2 vont jusqu'à Debian. microSD : SDR104 55 Mo/s et SDR50 47 Mo/s à 270°, sans erreur. eMMC : HS200, 8 bits, 198 MHz, 1 Gio lu à 171 Mo/s, sans erreur, dans les deux. PCIe : lien monté en Gen 1 x1, la RTL8822CE vue ; `rtw88_8822ce` charge son firmware et crée `wlp1s0`. Aucun périphérique USB, donc pas de Bluetooth. Un bail DHCP à 1000 Mb/s ; aucune unité en échec. La RTC avait perdu l'heure. La variante 3 a monté le système de fichiers racine de l'eMMC au lieu de celui de la carte : les deux portent l'étiquette `rootfs`, et avec `root=LABEL=rootfs` le noyau prend le premier qu'il trouve. Le système de FriendlyElec a alors tourné sur notre noyau, depuis sa racine en lecture seule, sans écrire de log ; la variante 4 n'a jamais démarré. L'image de diagnostic passe maintenant `root=PARTUUID=` de sa propre partition. Les 32 premiers Mio de l'eMMC ont ensuite été effacés ([mise-au-point.md](mise-au-point.md#une-carte-avec-un-système-sur-son-emmc)) |
+| 2026-12-03 | Image de diagnostic `sdmmc`, noyau `7.3.7-5`, ZP2 avec son eMMC effacé, carte C1 à nouveau (son système de fichiers déjà agrandi : pas de premier démarrage) | ✅ Les quatre variantes vont jusqu'à Debian, écrivent leurs logs et redémarrent seules ; notre U-Boot. microSD, 1 Gio lu dans chacune, sans erreur, nouveau réglage ni réinitialisation : SDR104 68 Mo/s deux fois (le réglage a trouvé une fenêtre et pris 280°), SDR50 46 Mo/s (toutes les phases marchent, 270°), High Speed 15 Mo/s (20–24 sur ZP1). L'eMMC vide : HS200, 170–172 Mo/s dans les quatre, sans erreur. Lien PCIe monté et `rtw88_8822ce` chargé dans les quatre ; toujours aucun périphérique USB. Un bail DHCP à 1000 Mb/s à chaque fois ; aucune unité en échec. La RTC a gardé l'heure pendant la mise hors tension qui a suivi l'effacement. Le début du démarrage de Linux aussi rapide que sur ZP1 |
 
 ## Chargeur d'amorçage
 
@@ -97,24 +99,47 @@ Voir l'[ADR 0003](../adr/0003-rockchip-binaries-for-ddr-init-and-bl31.md)
   UART 8 broches » des fiches techniques ; son brochage n'est pas connu ici.
   Les cartes du projet ont été signalées sans broches de debug : les tests
   se font donc sans console ([mise-au-point.md](mise-au-point.md)).
-- Ce que le BootROM essaie en premier, l'eMMC ou la microSD. La carte du
-  test J1 n'avait pas d'eMMC, et Rockchip ne publie pas l'ordre du RK3528 ;
-  sur ses autres SoC l'eMMC passe en premier. ZP2 le dira.
-  Notre U-Boot, lui, cherche d'abord sur la microSD (`boot_targets=mmc1 mmc0
-  ...`, `mmc1` étant `&sdmmc`).
-- Si le port M.2 câble l'USB, pour le Bluetooth de la RTL8822CE.
+- Ce que le BootROM essaie en premier, l'eMMC ou la microSD. Rockchip ne
+  publie pas l'ordre du RK3528 ; sur ses autres SoC l'eMMC passe en premier.
+  ZP2 désigne l'eMMC, sans le prouver. Avec le chargeur de FriendlyElec sur
+  l'eMMC et le nôtre sur la carte, notre U-Boot a tourné, mais le début du
+  démarrage de Linux, avant que son pilote de fréquence CPU démarre, a pris
+  2,7 fois plus de temps que sur ZP1 ou sur ZP2 une fois son eMMC effacé
+  (`Freeing initrd memory` à 2,18 s contre 0,63 s) : le CPU tournait encore
+  à une fréquence plus basse. Seul notre SPL la relève, à 1,2 GHz
+  (`rk3528_clk_init()` ne règle l'horloge du CPU que dans le SPL) ; U-Boot
+  lui-même n'y touche pas. Le plus probable est donc que notre SPL n'a pas
+  tourné : le BootROM a lancé le premier étage de FriendlyElec depuis
+  l'eMMC, qui a chargé notre U-Boot depuis la carte. L'image de diagnostic
+  enregistre maintenant `bootsource`, le disque d'où le BootROM a chargé
+  notre premier étage : avec notre chargeur sur les deux disques, un
+  démarrage tranchera. Notre U-Boot, lui, cherche d'abord sur la microSD
+  (`boot_targets=mmc1 mmc0 ...`, `mmc1` étant `&sdmmc`).
+- Si le port M.2 câble l'USB, pour le Bluetooth de la RTL8822CE : avec la
+  carte sur ZP2, aucun périphérique USB n'est apparu. On ne sait pas si le
+  Bluetooth de la carte était tenu coupé (sa broche `W_DISABLE2#`) ou si le
+  port n'a pas d'USB.
+- Pourquoi le lien PCIe monte en Gen 1 alors que le port permet la Gen 2 :
+  limite de la carte ou du lien. `nanopi-report` montre maintenant `LnkCap`
+  et `LnkSta`.
 - Si 270° convient à d'autres cartes microSD et à d'autres Zero2 : la bonne
   phase dépend du routage de la carte mère et de la carte microSD. Testé
-  avec C1 sur ZP1 ; C2 et ZP2 sont les suivantes. Pourquoi C1 a lu à
-  20 Mo/s à 281° réglés (jeu `sdmmc` avec `7.3.7-4`, variante 4) mais à
-  68 Mo/s à 270° n'est pas connu.
-- Pourquoi la variante 1 lit plus lentement que les autres : 55–56 Mo/s
-  contre 67–69, dans le jeu `sdphase` (à 180°) et avec `7.3.7-5` (à 270°).
-  Sans doute le premier démarrage : il agrandit le système de fichiers, et
-  ext4 initialise ensuite les nouvelles tables d'inodes en arrière-plan
-  pendant la lecture. Pas vérifié.
-- Si la RTC peut garder l'heure carte hors tension : celle de ZP1 l'avait
-  perdue (2026-12-03).
+  avec C1 sur ZP1 et ZP2 ; C2 est la suivante. Pourquoi C1 a lu à
+  20 Mo/s à 281° réglés sur ZP1 (jeu `sdmmc` avec `7.3.7-4`, variante 4),
+  mais à 68 Mo/s à 270° sur la même carte et à 280° réglés sur ZP2, n'est
+  pas connu.
+- Pourquoi C1 a lu à 15 Mo/s en High Speed sur ZP2, contre 20–24 Mo/s sur
+  ZP1.
+- Ce qui ralentit la microSD au premier démarrage d'une carte fraîchement
+  écrite : la variante 1 a lu à 55–56 Mo/s contre 67–69 dans les autres,
+  dans le jeu `sdphase` (à 180°) et avec `7.3.7-5` (à 270°, sur ZP1 et
+  ZP2). Dans la deuxième série sur ZP2, où la variante 1 n'était pas un
+  premier démarrage, elle a lu à 68 Mo/s. Sans doute ext4 qui initialise
+  les nouvelles tables d'inodes en arrière-plan après l'agrandissement du
+  système de fichiers ; pas vérifié.
+- Combien de temps la RTC garde l'heure carte hors tension : celle de ZP2
+  l'a gardée pendant une coupure de moins d'une demi-heure, mais celles de
+  ZP1 et de ZP2 l'avaient perdue après plus longtemps (2026-12-03).
 - La température de la carte en charge, sans bridage thermique.
 
 [cnx]: https://www.cnx-software.com/2024/09/13/nanopi-zero2-tiny-headless-arm-linux-computer-with-gigabit-ethernet-usb-port-and-m-2-key-e-socket/
