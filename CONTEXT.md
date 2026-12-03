@@ -31,7 +31,7 @@ The words this project uses, in the sense it uses them.
 | **Tuning, sample phase** | In SDR104 and SDR50, the controller tries each phase at which it can sample the card's data and keeps the middle of the window that works. When every phase works, `dw_mmc-rockchip` uses the device tree's `rockchip,default-sample-phase`. |
 | **ZP1, ZP2**            | The project's two boards: ZP1 (2 GB, no eMMC module, empty M.2 slot), ZP2 (an eMMC module whose content can be erased, an RTL8822CE in the M.2 slot). |
 | **C1, C2**              | The test microSD cards: a SanDisk Extreme 32 GB and a Samsung EVO Plus 32 GB.                            |
-| **PARTUUID**            | The ID of a partition in the GPT. `root=PARTUUID=` names one partition, where `root=LABEL=rootfs` takes the first file system with that label on any disk. |
+| **PARTUUID**            | The ID of a partition in the GPT. `root=PARTUUID=` names one partition, where `root=LABEL=rootfs` takes the first file system with that label on any disk. Our images name their root this way, and each copy gets its own at its first boot ([ADR 0005](docs/adr/0005-the-root-partition-by-partuuid.md)). |
 | **bootsource**          | The disk the BootROM loaded the first stage from, which our SPL writes in U-Boot's device tree (`/chosen/bootsource`); the diagnostic image records it as `diag_bootsource`. |
 | **Upstream-Status**     | Line in each patch saying whether it was sent upstream, and where.                                       |
 | **J0…J5**               | The roadmap's milestones (`docs/roadmap.md`).                                                            |

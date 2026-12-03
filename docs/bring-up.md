@@ -170,8 +170,78 @@ sudo nanopi-report > report.txt
 USB console, pstore, kernel errors). Send `report.txt` back, and say
 whether the red LED beats and whether the USB-C console appeared.
 
-To try the Wi-Fi as well: `sudo ip link set wlan0 up && sudo iw dev wlan0
-scan | grep SSID` (the interface name is in the report, under `iw dev`).
+The report also scans for Wi-Fi networks when the board has a card (their
+number and frequencies, not their names).
+
+### 4. What the report cannot test
+
+These need a hand on the board, or something at the other end. The image
+comes without apt's package lists: `sudo apt update` before installing
+anything.
+
+**A USB device on the Type-A port** (tested on ZP2): plug in a USB stick,
+then `lsusb; lsblk`: it shows as `sda`.
+
+**The watchdog** (tested on ZP2): `sudo wdctl` shows its timeout, 44 s.
+Then hold `/dev/watchdog0` open without feeding it; the board restarts
+when the timeout runs out:
+
+```sh
+sudo sh -c 'exec 3>/dev/watchdog0; sleep 120'
+```
+
+**A Wi-Fi connection**, to a phone's hotspot for instance. The image has
+`wpa_supplicant` but no network file for Wi-Fi: create one for DHCP, write
+the network's name and password, then start `wpa_supplicant` on the
+interface (`wlp1s0` for the card in the M.2 slot; the name is in the
+report, under `iw dev`). `country=` is the country the board is in: some
+5 GHz channels need it.
+
+```sh
+printf '[Match]\nName=wl*\n\n[Network]\nDHCP=yes\n' | sudo tee /etc/systemd/network/25-wireless.network
+{ echo 'country=FR'; wpa_passphrase '<network name>' '<password>'; } | sudo tee /etc/wpa_supplicant/wpa_supplicant-wlp1s0.conf >/dev/null
+sudo chmod 600 /etc/wpa_supplicant/wpa_supplicant-wlp1s0.conf
+sudo systemctl restart systemd-networkd
+sudo systemctl start wpa_supplicant@wlp1s0
+```
+
+After ten seconds or so, `sudo iw dev wlp1s0 link` shows the connection
+(SSID, frequency, bit rate; `iw` is in `/usr/sbin`), `ip -br address show
+wlp1s0` an address, and `ping -c 3 -I wlp1s0 debian.org` answers (tested on
+ZP2 with a phone's hotspot; images before `linux-sysctl-defaults` was added
+need `sudo ping`). Send these three outputs back,
+without the SSID if you prefer. `sudo systemctl stop wpa_supplicant@wlp1s0`
+ends it; `sudo systemctl enable wpa_supplicant@wlp1s0` keeps it at each
+boot.
+
+**USB-C device mode**: power the board from a computer through the USB-C
+cable, with no other power supply. On the board (over SSH),
+`cat /sys/class/udc/*/state` says `configured` once the computer has taken
+the board as a USB device. On the computer, the board is a serial port:
+`lsusb` lists a `Gadget Serial` (`0525:a4a7`) and `dmesg` a `ttyACM0` on
+Linux, `/dev/tty.usbmodem*` on macOS, a COM port in the Device Manager on
+Windows. Open it at 115200 baud (`tio /dev/ttyACM0`, or
+`screen /dev/ttyACM0 115200`, or PuTTY), press Enter: a login prompt should
+answer ([ADR 0004](adr/0004-a-console-without-a-debug-uart.md)). Send back
+the `state`, what the computer saw, and whether the prompt came.
+
+**The buttons**: the two buttons, MASK (`KEY_SETUP`) and
+RECOVERY (`KEY_VENDOR`), are read through the ADC, each as its own input
+device. With `evtest` (`sudo apt update && sudo apt install -y evtest`):
+`sudo evtest`, pick the first `adc-keys` device, press MASK; then again
+with the second one and RECOVERY. Each press should print a `value 1` and a
+`value 0` line. Without `evtest`, `sudo timeout 20 cat /dev/input/event0 |
+od -An -tx1 | head` prints bytes while a button is pressed (then
+`event1`).
+
+**The root partition's name** (from the image that names it by PARTUUID,
+[ADR 0005](adr/0005-the-root-partition-by-partuuid.md)): `cat /proc/cmdline`
+shows `root=PARTUUID=…`, and after the first boot it is the root
+partition's own (`lsblk -o NAME,PARTUUID,MOUNTPOINTS`), also in
+`/etc/fstab`. Installed to the eMMC (README, step 4) and powered on with the
+card left in, the board starts the card's system, on the card's root
+(`findmnt /` says `/dev/mmcblk1p1`); without the card, the eMMC's, which
+gets a PARTUUID of its own at its first boot.
 
 ### If nothing happens
 

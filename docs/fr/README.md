@@ -26,10 +26,10 @@ _Debian 13 sur un noyau Linux 7.3 officiel pour la NanoPi Zero2 de FriendlyElec 
 > **En chantier.** Sur la carte, U-Boot fonctionne (J1), et l'image de
 > diagnostic démarre notre noyau et Debian jusqu'au réseau. La microSD lit à
 > pleine vitesse avec la phase d'échantillonnage corrigée dans `7.3.7-5`.
-> Sur une deuxième carte, l'eMMC lit à 171 Mo/s, la carte Wi-Fi scanne, et
-> l'image normale démarre depuis la microSD et depuis l'eMMC. Reste à
-> tester : une connexion Wi-Fi, un périphérique USB, l'USB-C en mode
-> périphérique, les boutons, le watchdog
+> Sur une deuxième carte, l'eMMC lit à 171 Mo/s et l'image normale démarre
+> depuis la microSD et depuis l'eMMC ; une clé USB, le watchdog et une
+> connexion Wi-Fi fonctionnent. Reste à tester : l'USB-C
+> en mode périphérique, les boutons
 > ([mise au point](mise-au-point.md), [feuille de route](feuille-de-route.md)).
 
 <details>
@@ -266,8 +266,10 @@ détails peuvent changer pendant la mise au point._
 2. Se connecter en SSH (`ssh zero2@<adresse>`), ou sur la console par le
    câble USB-C (`/dev/ttyACM0` sur un ordinateur Linux). Utilisateur
    `zero2`, mot de passe `zero2`, à changer au premier login.
-3. Mettre à jour comme n'importe quelle Debian. Réseau : `systemd-networkd`,
-   DHCP sur l'Ethernet (`/etc/systemd/network/`).
+3. Mettre à jour comme n'importe quelle Debian. L'image est livrée sans les
+   listes de paquets d'apt : `sudo apt update` avant le premier
+   `apt install`. Réseau : `systemd-networkd`, DHCP sur l'Ethernet
+   (`/etc/systemd/network/`).
 4. Pour passer sur l'eMMC, depuis le système démarré sur la microSD.
    Copier l'image sur la carte, depuis l'ordinateur :
 
@@ -286,12 +288,15 @@ détails peuvent changer pendant la mise au point._
    sudo poweroff
    ```
 
-   Débrancher l'alimentation, retirer la microSD (les deux disques portent
-   maintenant un système de fichiers étiqueté `rootfs`), et rallumer. Le
-   premier démarrage sur l'eMMC est de nouveau un premier démarrage : une
-   minute de plus, de nouvelles clés SSH d'hôte (sur l'ordinateur,
-   `ssh-keygen -R <adresse>` retire l'ancienne), et le mot de passe `zero2`
-   à changer de nouveau.
+   Débrancher l'alimentation, retirer la microSD (U-Boot cherche d'abord un
+   système sur la carte : tant qu'elle est là, c'est le sien qui démarre), et
+   rallumer. Le premier démarrage sur l'eMMC est de nouveau un premier
+   démarrage : une minute de plus, de nouvelles clés SSH d'hôte (sur
+   l'ordinateur, `ssh-keygen -R <adresse>` retire l'ancienne), et le mot de
+   passe `zero2` à changer de nouveau. Il donne aussi à la partition racine
+   de l'eMMC son propre PARTUUID, le nom qu'utilise `root=` : les systèmes de
+   la carte et de l'eMMC ne prennent jamais la racine l'un de l'autre
+   ([ADR 0005](../adr/0005-the-root-partition-by-partuuid.md)).
 
 5. Rapport matériel, pour signaler un problème ou pour la mise au point :
    `sudo nanopi-report`.
@@ -325,7 +330,7 @@ flowchart LR
 | Position            | Contenu                                                                          |
 | ------------------- | -------------------------------------------------------------------------------- |
 | secteur 64 (32 Kio) | `u-boot-rockchip.bin` (9,4 Mo) : init RAM et U-Boot SPL, puis BL31 + U-Boot (FIT) à partir du secteur 16384 (8 Mio) |
-| 16 Mio              | Partition GPT 1, ext4, étiquette `rootfs` : Debian, avec `/boot/extlinux/extlinux.conf` ; agrandie à toute la carte au premier démarrage |
+| 16 Mio              | Partition GPT 1, ext4, étiquette `rootfs` : Debian, avec `/boot/extlinux/extlinux.conf`, dont le `root=` la désigne par son PARTUUID ; agrandie à toute la carte, et dotée de son propre PARTUUID, au premier démarrage |
 
 </details>
 
@@ -351,12 +356,12 @@ dire sur une carte ; le reste est lu dans les sources. Détails et sources :
 
 | Fonction                                                     | Linux 7.3 (officiel) | Constructeur 6.1 (BSP) |
 | ------------------------------------------------------------ | :------------------: | :--------------------: |
-| Ethernet Gigabit (RTL8211F), RTC, LEDs, fréquence CPU variable | ✅ testé           | ✅                     |
+| Ethernet Gigabit (RTL8211F), USB 2.0 Type-A, RTC, LEDs, fréquence CPU variable, watchdog | ✅ testé | ✅ |
 | microSD                                                      | ✅ testé ; 🩹 phase d'échantillonnage SDR104 (`7.3.7-5`) | ✅ |
 | eMMC                                                         | ✅ testé (lecture, démarrage) | ✅      |
-| USB 2.0 Type-A, boutons                                      | ✅ à tester          | ✅                     |
+| Boutons                                                      | ✅ à tester          | ✅                     |
 | USB-C en mode périphérique                                   | ❔ à tester          | ✅                     |
-| M.2 Key-E (PCIe 2.1, Wi-Fi)                                  | 🩹 patch DTS ; testé : la RTL8822CE scanne | ✅ |
+| M.2 Key-E (PCIe 2.1, Wi-Fi)                                  | 🩹 patch DTS ; testé : la RTL8822CE se connecte | ✅ |
 | Sonde de température et bridage thermique                    | ❌                   | ✅                     |
 | Crypto et générateur aléatoire matériels                     | ❌                   | ✅                     |
 
@@ -372,7 +377,7 @@ dire sur une carte ; le reste est lu dans les sources. Détails et sources :
 | ----- | -------------------------------------------------------------------------- | ------------- |
 | J0    | Squelette du dépôt, décisions, inventaire du matériel                      | ✅ terminé    |
 | J1    | U-Boot démarre sur microSD ; vérifications sur la carte                    | ✅ testé sur la carte |
-| J2    | Noyau 7.3.y en `.deb`, démarrage jusqu'au login Debian, matériel de base   | 🔧 Debian démarre depuis la microSD et l'eMMC ; quelques lignes de materiel.md restent à tester |
+| J2    | Noyau 7.3.y en `.deb`, démarrage jusqu'au login Debian, matériel de base   | 🔧 Debian démarre depuis la microSD et l'eMMC ; reste à tester : l'USB-C en mode périphérique, les boutons |
 | J3    | Image flashable, installation sur eMMC, premier démarrage                  | ✅ démarre depuis la microSD et depuis l'eMMC sur la carte |
 | J4    | Builds en CI et GitHub Releases                                            | 🚧 en cours   |
 | J5    | Patches en amont, thermique, suivi de 7.3.y et des noyaux suivants         | 🚧 patches testés sur les cartes, à envoyer |

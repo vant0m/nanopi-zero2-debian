@@ -26,9 +26,9 @@ _Debian 13 on a mainline Linux 7.3 kernel for the FriendlyElec NanoPi Zero2 (RK3
 > **Work in progress.** On the board, U-Boot works (J1), and the diagnostic
 > image boots our kernel and Debian to the network. The microSD reads at
 > full speed with the sample phase fixed in `7.3.7-5`. On a second board, the
-> eMMC reads at 171 MB/s, the Wi-Fi card scans, and the normal image boots
-> from microSD and from the eMMC. Still to test: a Wi-Fi connection, a USB
-> device, USB-C device mode, the buttons, the watchdog
+> eMMC reads at 171 MB/s and the normal image boots from microSD and from
+> the eMMC; a USB stick, the watchdog and a Wi-Fi connection work. Still to
+> test: USB-C device mode, the buttons
 > ([bring-up](docs/bring-up.md), [roadmap](docs/roadmap.md)).
 
 <details>
@@ -260,8 +260,9 @@ change during bring-up._
 2. Log in over SSH (`ssh zero2@<address>`), or on the console over the USB-C
    cable (`/dev/ttyACM0` on a Linux computer). User `zero2`, password
    `zero2`, to be changed at the first login.
-3. Update like any Debian machine. Network: `systemd-networkd`, DHCP on
-   Ethernet (`/etc/systemd/network/`).
+3. Update like any Debian machine. The image comes without apt's package
+   lists: `sudo apt update` before the first `apt install`. Network:
+   `systemd-networkd`, DHCP on Ethernet (`/etc/systemd/network/`).
 4. To move to eMMC, from the system running on the microSD card. Copy the
    image to the board, from the computer:
 
@@ -280,11 +281,14 @@ change during bring-up._
    sudo poweroff
    ```
 
-   Unplug the power, take the microSD card out (both disks now hold a
-   file system labelled `rootfs`), and power on. The eMMC's first boot is a
-   first boot again: a minute longer, new SSH host keys (on the computer,
-   `ssh-keygen -R <address>` drops the old one), and the password `zero2`
-   to change again.
+   Unplug the power, take the microSD card out (U-Boot looks for a system
+   on the card first: with it in, the card's system keeps starting), and
+   power on. The eMMC's first boot is a first boot again: a minute longer,
+   new SSH host keys (on the computer, `ssh-keygen -R <address>` drops the
+   old one), and the password `zero2` to change again. It also gives the
+   eMMC's root partition a PARTUUID of its own, the name `root=` uses: the
+   card's and the eMMC's systems never take each other's root
+   ([ADR 0005](docs/adr/0005-the-root-partition-by-partuuid.md)).
 
 5. Hardware report for bug reports and bring-up: `sudo nanopi-report`.
 
@@ -317,7 +321,7 @@ flowchart LR
 | Offset            | Content                                                                 |
 | ----------------- | ----------------------------------------------------------------------- |
 | sector 64 (32 KiB) | `u-boot-rockchip.bin` (9.4 MB): DDR init and U-Boot SPL, then BL31 + U-Boot (FIT) from sector 16384 (8 MiB) |
-| 16 MiB            | GPT partition 1, ext4, label `rootfs`: Debian, with `/boot/extlinux/extlinux.conf`; grown to the whole card at the first boot |
+| 16 MiB            | GPT partition 1, ext4, label `rootfs`: Debian, with `/boot/extlinux/extlinux.conf`, whose `root=` names it by PARTUUID; grown to the whole card, and given a PARTUUID of its own, at the first boot |
 
 </details>
 
@@ -342,12 +346,12 @@ board; the rest is read in the sources. Details and sources:
 
 | Function                                              | Linux 7.3 (mainline) | Vendor 6.1 (BSP) |
 | ----------------------------------------------------- | :------------------: | :--------------: |
-| Gigabit Ethernet (RTL8211F), RTC, LEDs, CPU frequency scaling | ✅ tested    | ✅               |
+| Gigabit Ethernet (RTL8211F), USB 2.0 Type-A, RTC, LEDs, CPU frequency scaling, watchdog | ✅ tested | ✅ |
 | microSD                                               | ✅ tested; 🩹 SDR104 sample phase (`7.3.7-5`) | ✅ |
 | eMMC                                                  | ✅ tested (reads, boots) | ✅           |
-| USB 2.0 Type-A, buttons                               | ✅ to test           | ✅               |
+| Buttons                                               | ✅ to test           | ✅               |
 | USB-C device mode                                     | ❔ to test           | ✅               |
-| M.2 Key-E (PCIe 2.1, Wi-Fi)                           | 🩹 needs a DTS patch; tested: the RTL8822CE scans | ✅ |
+| M.2 Key-E (PCIe 2.1, Wi-Fi)                           | 🩹 needs a DTS patch; tested: the RTL8822CE connects | ✅ |
 | Temperature sensor and thermal throttling             | ❌                   | ✅               |
 | Hardware crypto and RNG                               | ❌                   | ✅               |
 
@@ -363,7 +367,7 @@ board; the rest is read in the sources. Details and sources:
 | --------- | -------------------------------------------------------------------- | -------------- |
 | J0        | Repository skeleton, decisions, hardware survey                      | ✅ done        |
 | J1        | U-Boot boots from microSD; checks run on the board                   | ✅ tested on a board |
-| J2        | Kernel 7.3.y as `.deb`, boots to a Debian login, core hardware works | 🔧 boots Debian from microSD and eMMC; a few lines of hardware.md left to test |
+| J2        | Kernel 7.3.y as `.deb`, boots to a Debian login, core hardware works | 🔧 boots Debian from microSD and eMMC; left to test: USB-C device mode, the buttons |
 | J3        | Flashable image, eMMC install, first-boot setup                      | ✅ boots from microSD and from eMMC on the board |
 | J4        | CI builds and GitHub Releases                                        | 🚧 in progress |
 | J5        | Patches upstream, thermal, following 7.3.y and the next kernels      | 🚧 patches tested on the boards, to send |

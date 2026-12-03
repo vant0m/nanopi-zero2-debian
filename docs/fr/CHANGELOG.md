@@ -108,6 +108,8 @@ Les changements notables du projet sont consignés ici. Le format suit
 
 - L'adaptateur série devient optionnel : les cartes n'ont pas de connecteur
   UART de debug.
+- README : l'image est livrée sans les listes de paquets d'apt, donc
+  `sudo apt update` avant le premier `apt install`.
 - Patch PCIe : il configure les broches PCIe du mux 1 (CLKREQ#, WAKE#,
   PERST#), comme la Radxa E20C et l'arbre de FriendlyElec, au lieu de
   PERST# seul. Testé avec une RTL8822CE sur ZP2 : le lien monte en Gen 1 x1
@@ -131,6 +133,22 @@ Les changements notables du projet sont consignés ici. Le format suit
   que le noyau a montée dans une variante. U-Boot lit maintenant l'UUID de
   la partition racine de la carte (`part uuid`) et passe `root=PARTUUID=` ;
   `image/test/qemu-diag.sh` démarre ainsi et vérifie que le script le fait.
+- L'image normale pouvait faire de même avec deux disques écrits à partir
+  d'elle, comme la microSD et l'eMMC de l'installation (README, étape 4) :
+  elle passait aussi `root=LABEL=rootfs`. Sa partition racine est
+  maintenant désignée par un PARTUUID tiré pour chaque image
+  (`image/mk-image.sh`, et `image/mk-diag-image.sh` pour `/etc/fstab`), dans
+  `extlinux.conf`, `/etc/default/u-boot` et `/etc/fstab`, et le premier
+  démarrage en donne un nouveau à chaque copie
+  ([ADR 0005](../adr/0005-the-root-partition-by-partuuid.md)).
+  `image/test/qemu-boot.sh` démarre maintenant deux fois : le premier
+  démarrage doit changer le PARTUUID et les trois fichiers, le second doit
+  trouver la racine par lui. Pas encore testé sur une carte.
+- `ping` échouait pour les utilisateurs autres que root (« missing
+  cap_net_raw ») : le `ping` de Debian 13 compte sur
+  `net.ipv4.ping_group_range`, que règle `linux-sysctl-defaults`, et se
+  contente de recommander ce paquet, que mmdebstrap n'installe pas. Il est
+  maintenant dans `rootfs/packages.list`.
 - Le swap zram demandait zstd, absent du noyau
   (`CONFIG_ZRAM_BACKEND_ZSTD`). Paquets du noyau `7.3.7-4`.
   `systemd-networkd` n'essaie plus de prendre le nom d'hôte du serveur DHCP.

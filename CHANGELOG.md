@@ -100,6 +100,8 @@ All notable changes to this project are documented here. The format follows
 ### Changed
 
 - The serial adapter is optional: the boards have no debug UART header.
+- README: the image comes without apt's package lists, so `sudo apt update`
+  comes before the first `apt install`.
 - PCIe patch: it muxes the PCIe pins of mux 1 (CLKREQ#, WAKE#, PERST#), as
   the Radxa E20C and FriendlyElec's tree do, instead of PERST# alone.
   Tested with an RTL8822CE on ZP2: the link comes up at Gen 1 x1 and
@@ -122,6 +124,20 @@ All notable changes to this project are documented here. The format follows
   U-Boot now reads the card's root partition UUID (`part uuid`) and passes
   `root=PARTUUID=`; `image/test/qemu-diag.sh` boots that way and checks the
   script does.
+- The normal image could do the same with two disks written from it, such
+  as the microSD and the eMMC of the install (README, step 4): it passed
+  `root=LABEL=rootfs` too. Its root partition is now named by a PARTUUID
+  drawn for each image (`image/mk-image.sh`, and `image/mk-diag-image.sh`
+  for `/etc/fstab`), in `extlinux.conf`, `/etc/default/u-boot` and
+  `/etc/fstab`, and the first boot gives each copy a new one
+  ([ADR 0005](docs/adr/0005-the-root-partition-by-partuuid.md)).
+  `image/test/qemu-boot.sh` now boots twice: the first boot must change the
+  PARTUUID and the three files, the second must find the root by it. Not
+  yet tested on a board.
+- `ping` failed for users other than root ("missing cap_net_raw"): Debian
+  13's `ping` relies on `net.ipv4.ping_group_range`, which
+  `linux-sysctl-defaults` sets, and only recommends that package, which
+  mmdebstrap does not install. It is now in `rootfs/packages.list`.
 - The zram swap asked for zstd, which the kernel lacked
   (`CONFIG_ZRAM_BACKEND_ZSTD`). Kernel packages `7.3.7-4`.
   `systemd-networkd` no longer tries to take the DHCP server's host name.

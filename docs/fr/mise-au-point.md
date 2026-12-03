@@ -174,9 +174,81 @@ fréquence CPU, console USB, pstore, erreurs du noyau). Renvoyer
 `report.txt`, et dire si la LED rouge bat et si la console USB-C est
 apparue.
 
-Pour essayer aussi le Wi-Fi : `sudo ip link set wlan0 up && sudo iw dev
-wlan0 scan | grep SSID` (le nom de l'interface est dans le rapport, sous
-`iw dev`).
+Le rapport cherche aussi les réseaux Wi-Fi quand la carte en a une (leur
+nombre et leurs fréquences, pas leurs noms).
+
+### 4. Ce que le rapport ne peut pas tester
+
+Il faut une main sur la carte, ou quelque chose à l'autre bout. L'image est
+livrée sans les listes de paquets d'apt : `sudo apt update` avant
+d'installer quoi que ce soit.
+
+**Un périphérique USB sur le port Type-A** (testé sur ZP2) : brancher une
+clé USB, puis `lsusb; lsblk` : elle apparaît comme `sda`.
+
+**Le watchdog** (testé sur ZP2) : `sudo wdctl` donne son délai, 44 s.
+Ensuite, garder `/dev/watchdog0` ouvert sans le nourrir ; la carte
+redémarre quand le délai est écoulé :
+
+```sh
+sudo sh -c 'exec 3>/dev/watchdog0; sleep 120'
+```
+
+**Une connexion Wi-Fi**, au partage de connexion d'un téléphone par
+exemple. L'image a `wpa_supplicant` mais pas de fichier réseau pour le
+Wi-Fi : en créer un pour le DHCP, écrire le nom et le mot de passe du
+réseau, puis lancer `wpa_supplicant` sur l'interface (`wlp1s0` pour la
+carte du port M.2 ; le nom est dans le rapport, sous `iw dev`). `country=`
+est le pays où se trouve la carte : certains canaux 5 GHz en ont besoin.
+
+```sh
+printf '[Match]\nName=wl*\n\n[Network]\nDHCP=yes\n' | sudo tee /etc/systemd/network/25-wireless.network
+{ echo 'country=FR'; wpa_passphrase '<nom du réseau>' '<mot de passe>'; } | sudo tee /etc/wpa_supplicant/wpa_supplicant-wlp1s0.conf >/dev/null
+sudo chmod 600 /etc/wpa_supplicant/wpa_supplicant-wlp1s0.conf
+sudo systemctl restart systemd-networkd
+sudo systemctl start wpa_supplicant@wlp1s0
+```
+
+Après une dizaine de secondes, `sudo iw dev wlp1s0 link` montre la
+connexion (SSID, fréquence, débit ; `iw` est dans `/usr/sbin`),
+`ip -br address show wlp1s0` une adresse, et `ping -c 3 -I wlp1s0
+debian.org` répond (testé sur ZP2 avec le partage de connexion d'un
+téléphone ; les images d'avant l'ajout de `linux-sysctl-defaults` demandent
+`sudo ping`). Renvoyer ces trois sorties, sans
+le SSID si tu préfères. `sudo systemctl stop wpa_supplicant@wlp1s0`
+l'arrête ; `sudo systemctl enable wpa_supplicant@wlp1s0` la garde à chaque
+démarrage.
+
+**L'USB-C en mode périphérique** : alimenter la carte par un ordinateur, par
+le câble USB-C, sans autre alimentation. Sur la carte (en SSH),
+`cat /sys/class/udc/*/state` dit `configured` une fois que l'ordinateur a
+pris la carte comme périphérique USB. Sur l'ordinateur, la carte est un
+port série : `lsusb` liste un `Gadget Serial` (`0525:a4a7`) et `dmesg` un
+`ttyACM0` sous Linux, `/dev/tty.usbmodem*` sous macOS, un port COM dans le
+Gestionnaire de périphériques sous Windows. L'ouvrir à 115200 bauds
+(`tio /dev/ttyACM0`, ou `screen /dev/ttyACM0 115200`, ou PuTTY), appuyer
+sur Entrée : une invite de connexion devrait répondre
+([ADR 0004](../adr/0004-a-console-without-a-debug-uart.md)). Renvoyer le
+`state`, ce que l'ordinateur a vu, et si l'invite est venue.
+
+**Les boutons** : les deux boutons, MASK (`KEY_SETUP`) et
+RECOVERY (`KEY_VENDOR`), sont lus par l'ADC, chacun comme un périphérique
+d'entrée à part. Avec `evtest` (`sudo apt update && sudo apt install -y
+evtest`) : `sudo evtest`, choisir le premier périphérique `adc-keys`,
+appuyer sur MASK ; puis de nouveau avec le second et RECOVERY. Chaque
+appui doit afficher une ligne `value 1` et une ligne `value 0`. Sans
+`evtest`, `sudo timeout 20 cat /dev/input/event0 | od -An -tx1 | head`
+affiche des octets pendant qu'on appuie (puis `event1`).
+
+**Le nom de la partition racine** (à partir de l'image qui la désigne par
+son PARTUUID, [ADR 0005](../adr/0005-the-root-partition-by-partuuid.md)) :
+`cat /proc/cmdline` montre `root=PARTUUID=…`, et après le premier démarrage
+c'est celui de la partition racine (`lsblk -o NAME,PARTUUID,MOUNTPOINTS`),
+aussi dans `/etc/fstab`. Installée sur l'eMMC (README, étape 4) et allumée
+avec la carte laissée en place, la carte démarre le système de la microSD,
+sur la racine de la microSD (`findmnt /` dit `/dev/mmcblk1p1`) ; sans la
+microSD, celui de l'eMMC, qui reçoit son propre PARTUUID à son premier
+démarrage.
 
 ### Si rien ne se passe
 

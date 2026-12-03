@@ -104,9 +104,11 @@ console, sees the microSD, the eMMC (`mmc list`) and the Ethernet link.
   userspace in QEMU on a Cortex-A53.
 - [x] Tested on a board with the J3 image: ZP2 boots it from microSD and
   from eMMC.
-- [ ] The lines of [hardware.md](hardware.md) not tested yet: a USB device
-  on the Type-A port, USB-C device mode with a computer at the other end,
-  the buttons, the watchdog, a Wi-Fi connection. UART0 cannot be: the
+- [x] ZP2, normal image on the eMMC: a USB stick on the Type-A port is seen
+  (`sda`); the watchdog restarts the board 44 s after it stops being fed;
+  connected to a phone's hotspot, the Wi-Fi gets a DHCP address.
+- [ ] The lines of [hardware.md](hardware.md) not tested yet: USB-C device
+  mode with a computer at the other end, the buttons. UART0 cannot be: the
   boards have no header for it.
 
 **Done when** the image boots to a Debian login on the board and every line
@@ -120,9 +122,10 @@ of [docs/hardware.md](hardware.md) the boards can test has been tested.
   `zero2` whose password must be changed at the first login.
 - [x] Network: `systemd-networkd` with DHCP on Ethernet, `systemd-resolved`.
 - [x] First boot (`nanopi-firstboot`): grow the root partition and file
-  system, create the SSH host keys.
+  system, give it a PARTUUID of its own (J5), create the SSH host keys.
 - [x] `image/mk-image.sh`: GPT image, U-Boot at sector 64, ext4 root at
-  16 MiB labelled `rootfs`, compressed to `.img.xz`.
+  16 MiB labelled `rootfs` and named by PARTUUID (J5), compressed to
+  `.img.xz`.
 - [x] `image/test/qemu-boot.sh`: the image's Debian boots in QEMU, the first
   boot does its work, the login prompt appears, SSH answers.
 - [x] `nanopi-report`: one command that gathers the board test's results.
@@ -173,6 +176,13 @@ manual step.
   and `0004` on its own ([upstream.md](upstream.md)).
 - [ ] The microSD's sample phase (`0005`): tested on ZP1 and ZP2 with C1;
   send it, ideally after C2.
+- [x] The root partition by PARTUUID rather than by label
+  ([ADR 0005](adr/0005-the-root-partition-by-partuuid.md)): each image draws
+  one, each copy another at its first boot, so the microSD and the eMMC
+  never take each other's root. Tested in QEMU (`image/test/qemu-boot.sh`
+  boots twice).
+- [ ] The same on a board: the new image on the microSD, installed to the
+  eMMC, then booted with the card left in and with it out.
 - Thermal: follow upstream `tsadc` work for RK3528, or carry a patch.
 - pstore/ramoops back, in a region of the RAM Linux owns (ADR 0004).
 - Follow 7.3.y stable releases, then move to the next kernel once it is
@@ -193,17 +203,16 @@ manual step.
   records the disk the BootROM used (`diag_bootsource`); with our boot
   loader on both disks, one boot tells. Once our U-Boot runs, from either,
   it looks for a system on the microSD first (`boot_targets=mmc1 mmc0 ...`).
-- `root=LABEL=rootfs` mounts the first file system labelled `rootfs` the
-  kernel finds, on either disk. It happened on ZP2: a diagnostic boot
-  mounted FriendlyElec's root file system from the eMMC. The diagnostic
-  image now passes `root=PARTUUID=`, which U-Boot reads from the card it
-  loaded its script from. The normal image still passes `root=LABEL=rootfs`
-  (`/etc/default/u-boot`, written into `extlinux.conf` by `u-boot-menu`):
-  with the same image on microSD and eMMC, take the microSD card out after
-  installing to eMMC. A unique ID per board would fix it (J5).
 
 Answered: the M.2 slot carries no USB, so an M.2 card's Bluetooth cannot
 work: the SoC's two USB 2.0 ports go to the Type-A and USB-C connectors.
+`root=LABEL=rootfs` could mount another disk's root, as a diagnostic boot
+did on ZP2 with FriendlyElec's system on the eMMC: both images now name
+the root partition by its PARTUUID, unique to each copy once it has booted
+([ADR 0005](adr/0005-the-root-partition-by-partuuid.md)). The image comes
+without apt's package lists (`apt update` first), which is why `evtest`
+was not found. `ping` failed without root because the image lacked
+`linux-sysctl-defaults`, which Debian 13's `ping` only recommends: added.
 ZP1 and ZP2 have 2 GB of RAM; ZP1 has no eMMC module and an
 empty M.2 slot; ZP2 has a 64 GB eMMC module and the Wi-Fi card, a Realtek
 RTL8822CE; neither has debug UART pins fitted. Networking uses

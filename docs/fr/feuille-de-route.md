@@ -115,10 +115,13 @@ console série, et voit la microSD, l'eMMC (`mmc list`) et le lien Ethernet.
   jusqu'à l'espace utilisateur dans QEMU sur un Cortex-A53.
 - [x] Testé sur une carte avec l'image de J3 : ZP2 la démarre depuis la
   microSD et depuis l'eMMC.
-- [ ] Les lignes de [materiel.md](materiel.md) pas encore testées : un
-  périphérique USB sur le port Type-A, l'USB-C en mode périphérique avec un
-  ordinateur au bout, les boutons, le watchdog, une connexion Wi-Fi. L'UART0
-  ne peut pas l'être : les cartes n'ont pas de connecteur pour lui.
+- [x] ZP2, image normale sur l'eMMC : une clé USB sur le port Type-A est
+  vue (`sda`) ; le watchdog redémarre la carte 44 s après qu'on a cessé de
+  le nourrir ; connecté au partage de connexion d'un téléphone, le Wi-Fi
+  obtient une adresse DHCP.
+- [ ] Les lignes de [materiel.md](materiel.md) pas encore testées : l'USB-C
+  en mode périphérique avec un ordinateur au bout, les boutons. L'UART0 ne
+  peut pas l'être : les cartes n'ont pas de connecteur pour lui.
 
 **Terminé quand** l'image démarre jusqu'au login Debian sur la carte et que
 chaque ligne de [materiel.md](materiel.md) que les cartes permettent de
@@ -132,9 +135,11 @@ tester a été testée.
   utilisateur `zero2` dont le mot de passe doit être changé au premier login.
 - [x] Réseau : `systemd-networkd` en DHCP sur l'Ethernet, `systemd-resolved`.
 - [x] Premier démarrage (`nanopi-firstboot`) : agrandir la partition et le
-  système de fichiers racine, créer les clés SSH de la machine.
+  système de fichiers racine, lui donner son propre PARTUUID (J5), créer les
+  clés SSH de la machine.
 - [x] `image/mk-image.sh` : image GPT, U-Boot au secteur 64, racine ext4 à
-  16 Mio étiquetée `rootfs`, compressée en `.img.xz`.
+  16 Mio étiquetée `rootfs` et désignée par son PARTUUID (J5), compressée en
+  `.img.xz`.
 - [x] `image/test/qemu-boot.sh` : la Debian de l'image démarre dans QEMU, le
   premier démarrage fait son travail, l'invite de connexion apparaît, SSH
   répond.
@@ -193,6 +198,14 @@ sans étape manuelle.
   amont, et `0004` seul ([amont.md](amont.md)).
 - [ ] La phase d'échantillonnage de la microSD (`0005`) : testée sur ZP1
   et ZP2 avec C1 ; l'envoyer, idéalement après C2.
+- [x] La partition racine par son PARTUUID plutôt que par son étiquette
+  ([ADR 0005](../adr/0005-the-root-partition-by-partuuid.md)) :
+  chaque image en tire un, chaque copie un autre à son premier démarrage ;
+  la microSD et l'eMMC ne prennent donc jamais la racine l'une de l'autre.
+  Testé dans QEMU (`image/test/qemu-boot.sh` démarre deux fois).
+- [ ] La même chose sur une carte : la nouvelle image sur la microSD,
+  installée sur l'eMMC, puis démarrée avec la carte laissée en place et
+  sans elle.
 - Thermique : suivre le travail amont sur le `tsadc` du RK3528, ou garder un
   patch.
 - Remettre pstore/ramoops, dans une zone de la RAM que possède Linux
@@ -218,19 +231,18 @@ sans étape manuelle.
   démarrage le dira. Une fois notre
   U-Boot lancé, depuis l'un ou l'autre, il cherche d'abord un système sur la
   microSD (`boot_targets=mmc1 mmc0 ...`).
-- `root=LABEL=rootfs` monte le premier système de fichiers étiqueté
-  `rootfs` que le noyau trouve, sur l'un ou l'autre disque. C'est arrivé
-  sur ZP2 : un démarrage de diagnostic a monté le système de fichiers racine
-  de FriendlyElec depuis l'eMMC. L'image de diagnostic passe maintenant
-  `root=PARTUUID=`, qu'U-Boot lit sur la carte d'où il a chargé son script.
-  L'image normale passe encore `root=LABEL=rootfs` (`/etc/default/u-boot`,
-  écrit dans `extlinux.conf` par `u-boot-menu`) : avec la même image sur la
-  microSD et l'eMMC, retirer la microSD après l'installation sur eMMC. Un
-  identifiant propre à chaque carte réglerait ça (J5).
 
 Réponses obtenues : le port M.2 n'a pas d'USB, le Bluetooth d'une carte
 M.2 ne peut donc pas marcher : les deux ports USB 2.0 du SoC vont aux
-connecteurs Type-A et USB-C. ZP1 et ZP2 ont 2 Go de RAM ; ZP1 n'a pas de module
+connecteurs Type-A et USB-C. `root=LABEL=rootfs` pouvait monter la racine
+d'un autre disque, comme un démarrage de diagnostic l'a fait sur ZP2 avec
+le système de FriendlyElec sur l'eMMC : les deux images désignent
+maintenant la partition racine par son PARTUUID, propre à chaque copie une
+fois démarrée ([ADR 0005](../adr/0005-the-root-partition-by-partuuid.md)).
+L'image est livrée sans les listes de paquets d'apt (`apt update`
+d'abord), d'où le `evtest` introuvable. `ping` échouait sans root parce
+qu'il manquait à l'image `linux-sysctl-defaults`, que le `ping` de
+Debian 13 se contente de recommander : ajouté. ZP1 et ZP2 ont 2 Go de RAM ; ZP1 n'a pas de module
 eMMC et un port M.2 vide ; ZP2 a un module eMMC de 64 Go et la carte Wi-Fi,
 une Realtek RTL8822CE ; aucune n'a de broches montées pour l'UART de
 debug. Le réseau utilise `systemd-networkd` (choix par défaut ; `ifupdown`
