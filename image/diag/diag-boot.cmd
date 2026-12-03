@@ -7,7 +7,8 @@
 # @VARIANTS@ below: a device tree (diag_fdt), kernel arguments (diag_args)
 # and U-Boot fdt commands that edit the device tree (diag_fdt_edit).
 #
-# For each one this script writes vN.started (how far U-Boot got), and Linux
+# For each one this script writes vN.started (how far U-Boot got; fdtfile
+# and boot_targets tell ours from a boot loader left on the eMMC), and Linux
 # writes vN-initramfs.txt (its log, as soon as the initramfs runs) and
 # vN-system.txt (log, journal, nanopi-report), then reboots.
 #
@@ -77,7 +78,7 @@ setenv diag_stage started
 setenv kernel_size none
 setenv initrd_size none
 setenv fdt_size none
-env export -t ${log_addr} variant diag_stage diag_fdt diag_args diag_fdt_edit kernel_size initrd_size fdt_size
+env export -t ${log_addr} fdtfile boot_targets variant diag_stage diag_fdt diag_args diag_fdt_edit kernel_size initrd_size fdt_size
 fatwrite ${diag} ${log_addr} v${variant}.started ${filesize}
 
 if load ${rootpart} ${kernel_addr_r} /boot/vmlinuz-@RELEASE@; then
@@ -110,7 +111,7 @@ fi
 # last, so that /dev/console is not the USB serial gadget.
 setenv bootargs "root=LABEL=rootfs rootwait panic=10 console=ttyGS0,115200 console=ttyS0,1500000n8 diag.variant=${variant} ${diag_args}"
 setenv diag_stage booti
-env export -t ${log_addr} variant diag_stage diag_fdt diag_args diag_fdt_edit kernel_size initrd_size fdt_size fdt_edit bootargs ethaddr ipaddr
+env export -t ${log_addr} fdtfile boot_targets variant diag_stage diag_fdt diag_args diag_fdt_edit kernel_size initrd_size fdt_size fdt_edit bootargs ethaddr ipaddr
 fatwrite ${diag} ${log_addr} v${variant}.started ${filesize}
 
 led led-0 off
@@ -119,7 +120,7 @@ booti ${kernel_addr_r} ${ramdisk_addr_r}:${initrd_size} ${fdt_addr_r}
 
 # Only reached if booti failed.
 setenv diag_stage booti-returned
-env export -t ${log_addr} variant diag_stage diag_fdt diag_args diag_fdt_edit kernel_size initrd_size fdt_size fdt_edit bootargs
+env export -t ${log_addr} fdtfile boot_targets variant diag_stage diag_fdt diag_args diag_fdt_edit kernel_size initrd_size fdt_size fdt_edit bootargs
 fatwrite ${diag} ${log_addr} v${variant}.started ${filesize}
 led led-1 off
 led led-0 on

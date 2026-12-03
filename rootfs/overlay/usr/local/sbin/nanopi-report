@@ -27,6 +27,8 @@ run free -h
 run swapon --show
 
 section "Boot"
+# Which boot loader started the kernel: ours writes its version here.
+show /proc/device-tree/chosen/u-boot,version
 run head -20 /boot/extlinux/extlinux.conf
 run systemctl --failed --no-legend
 run systemctl status nanopi-firstboot.service --no-pager --lines=5
