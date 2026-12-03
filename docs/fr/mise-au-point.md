@@ -277,15 +277,16 @@ système qui y tourne, par SSH. **C'est irréversible :** le système de l'eMMC
 ne démarre plus.
 
 ```sh
-disk=/dev/$(lsblk -no PKNAME "$(findmnt -no SOURCE /)")   # le disque qui porte / : l'eMMC
-lsblk "$disk"                                             # vérifier : sa taille, et ${disk}boot0 à côté
-[ -e "${disk}boot0" ] && sudo dd if=/dev/zero of="$disk" bs=1M count=32 conv=fsync
+ls /dev/mmcblk*boot0     # l'eMMC est le seul disque avec des partitions de démarrage : /dev/mmcblkNboot0
+disk=/dev/mmcblkN        # ce nom sans « boot0 »
+lsblk "$disk"            # vérifier : la taille de l'eMMC
+sudo dd if=/dev/zero of="$disk" bs=1M count=32 conv=fsync
 sudo poweroff
 ```
 
-À lancer seulement depuis le système de l'eMMC : depuis le nôtre, le disque
-qui porte `/` est la microSD. Le test sur `boot0` l'arrête alors, car seule
-une eMMC a des partitions de démarrage.
+Les partitions de démarrage distinguent l'eMMC de la microSD quel que soit
+le système lancé et quels que soient les noms (le noyau du fabricant
+numérote les disques autrement).
 
 Les 32 premiers Mio contiennent le chargeur d'amorçage (à partir du secteur
 64) et la table des partitions ; sans eux, le BootROM passe à la microSD.

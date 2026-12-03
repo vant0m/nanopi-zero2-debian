@@ -265,15 +265,15 @@ is on the eMMC can go, erase its boot loader from the system it runs, over
 SSH. **This cannot be undone:** the system on the eMMC no longer starts.
 
 ```sh
-disk=/dev/$(lsblk -no PKNAME "$(findmnt -no SOURCE /)")   # the disk holding /: the eMMC
-lsblk "$disk"                                             # check: its size, and ${disk}boot0 next to it
-[ -e "${disk}boot0" ] && sudo dd if=/dev/zero of="$disk" bs=1M count=32 conv=fsync
+ls /dev/mmcblk*boot0     # the eMMC is the only disk with boot partitions: /dev/mmcblkNboot0
+disk=/dev/mmcblkN        # that name without "boot0"
+lsblk "$disk"            # check: the eMMC's size
+sudo dd if=/dev/zero of="$disk" bs=1M count=32 conv=fsync
 sudo poweroff
 ```
 
-Run this only from the system on the eMMC: from ours, the disk holding `/`
-is the microSD. The `boot0` test stops it there, since only an eMMC has
-boot partitions.
+The boot partitions tell the eMMC from the microSD whatever system runs
+and whatever the names (the vendor kernel numbers the disks differently).
 
 The first 32 MiB hold the boot loader (from sector 64) and the partition
 table; without them the BootROM goes on to the microSD. Once the board runs
