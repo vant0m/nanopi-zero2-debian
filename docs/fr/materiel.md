@@ -49,8 +49,8 @@ connecteur pour l'UART de debug. ZP2 a un module eMMC de 64 Go (57,6 Gio,
 | LEDs                             | ✅ `gpio-leds` : rouge (heartbeat), verte (status). **Testé :** la LED rouge bat                 | ✅                     |
 | Fréquence CPU variable           | ✅ table OPP, régulateur PWM `vdd_arm`. **Testé :** `cpufreq-dt`, de 1,2 à 2,016 GHz             | ✅                     |
 | Watchdog                         | ✅ dans `rk3528.dtsi`                                                                          | ✅                     |
-| M.2 Key-E (PCIe)                 | 🩹 le contrôleur PCIe du SoC fonctionne en amont (ArmSoM Sige1, Radxa E20C, ROCK 2) mais n'est pas activé pour la Zero2 ; nous gardons un patch DTS (les broches PCIe du mux 1, comme sur la Radxa E20C et dans l'arbre constructeur). **Testé** sur ZP1 avec le port vide : le contrôleur démarre et signale « Device not found », comme il se doit. Sur ZP2 avec la RTL8822CE : le lien monte en Gen 1 x1 (le port permet la Gen 2 ; on ne sait pas si la carte peut aller plus vite), la carte est vue comme `[10ec:c822]`, ASPM L0s et L1 | ✅ |
-| Wi-Fi RTL8822CE (M.2)            | ✅ pilote amont `rtw88_8822ce`, firmware `rtw88/rtw8822c_fw.bin` du paquet Debian `firmware-realtek` ; demande le patch PCIe ci-dessus. **Testé** sur ZP2 : le pilote charge le firmware (9.9.15, et 9.9.4 pour le réveil par le Wi-Fi) et crée `wlp1s0`, non bloquée par rfkill. Scan et connexion pas encore essayés | ✅ |
+| M.2 Key-E (PCIe)                 | 🩹 le contrôleur PCIe du SoC fonctionne en amont (ArmSoM Sige1, Radxa E20C, ROCK 2) mais n'est pas activé pour la Zero2 ; nous gardons un patch DTS (les broches PCIe du mux 1, comme sur la Radxa E20C et dans l'arbre constructeur). **Testé** sur ZP1 avec le port vide : le contrôleur démarre et signale « Device not found », comme il se doit. Sur ZP2 avec la RTL8822CE : le lien monte en Gen 1 x1, la limite de la carte (son `LnkCap` est de 2,5 GT/s, celui du port racine de 5 GT/s), la carte est vue comme `[10ec:c822]`, ASPM L0s et L1 | ✅ |
+| Wi-Fi RTL8822CE (M.2)            | ✅ pilote amont `rtw88_8822ce`, firmware `rtw88/rtw8822c_fw.bin` du paquet Debian `firmware-realtek` ; demande le patch PCIe ci-dessus. **Testé** sur ZP2 : le pilote charge le firmware (9.9.15, et 9.9.4 pour le réveil par le Wi-Fi) et crée `wlp1s0`, non bloquée par rfkill ; un scan trouve 17 réseaux, en 2,4 et 5 GHz. Connexion pas encore essayée | ✅ |
 | Bluetooth de la RTL8822CE        | ❔ passe par l'USB sur les cartes M.2. Sur ZP2, carte en place, aucun périphérique USB n'apparaît (`lsusb` ne montre que les deux hubs racine du port Type-A) et `/sys/class/bluetooth` n'existe pas : soit le port ne câble pas l'USB, soit le Bluetooth de la carte est tenu coupé | ❔ |
 | Sonde de température, bridage    | ❌ pas de nœud `tsadc` ni de zones thermiques en amont, toujours absent en 7.4-rc5            | ✅                     |
 | Crypto et RNG matériels          | ❌ pas en amont                                                                                | ✅                     |
@@ -80,6 +80,7 @@ carte RTL8822CE dans le port M.2, pour les lignes eMMC, PCIe et Wi-Fi.
 | 2026-12-03 | Image de diagnostic `sdmmc`, noyau `7.3.7-5` (patch 0005), ZP1, carte C1 | ✅ 1 Gio lu dans chaque mode, sans erreur, nouveau réglage ni réinitialisation : SDR104 55 et 68 Mo/s, SDR50 47 Mo/s, High Speed 24 Mo/s. Chaque réglage a trouvé que toutes les phases marchent et a pris 270°, en SDR50 aussi. `vN.started` et le rapport montrent notre U-Boot (`2026.10-g5508406582f6`, `boot_targets=mmc1 mmc0 ...`). Un bail DHCP à chaque démarrage. La RTC avait perdu l'heure pendant que la carte était hors tension ; NTP l'a remise au premier démarrage. « mmc0: Failed to initialize a non-removable card » : ZP1 n'a pas de module eMMC |
 | 2026-12-03 | Image de diagnostic `sdmmc`, noyau `7.3.7-5`, ZP2, carte C1, système de FriendlyElec encore sur l'eMMC | 🔎 Notre U-Boot a tourné (`2026.10-g5508406582f6`, nos `boot_targets`) alors que le chargeur de FriendlyElec était sur l'eMMC ; le début du démarrage de Linux a été 2,7 fois plus lent que dans toutes les autres séries, signe que le premier étage de FriendlyElec a lancé notre U-Boot ([Encore inconnu](#encore-inconnu)). Les variantes 1 et 2 vont jusqu'à Debian. microSD : SDR104 55 Mo/s et SDR50 47 Mo/s à 270°, sans erreur. eMMC : HS200, 8 bits, 198 MHz, 1 Gio lu à 171 Mo/s, sans erreur, dans les deux. PCIe : lien monté en Gen 1 x1, la RTL8822CE vue ; `rtw88_8822ce` charge son firmware et crée `wlp1s0`. Aucun périphérique USB, donc pas de Bluetooth. Un bail DHCP à 1000 Mb/s ; aucune unité en échec. La RTC avait perdu l'heure. La variante 3 a monté le système de fichiers racine de l'eMMC au lieu de celui de la carte : les deux portent l'étiquette `rootfs`, et avec `root=LABEL=rootfs` le noyau prend le premier qu'il trouve. Le système de FriendlyElec a alors tourné sur notre noyau, depuis sa racine en lecture seule, sans écrire de log ; la variante 4 n'a jamais démarré. L'image de diagnostic passe maintenant `root=PARTUUID=` de sa propre partition. Les 32 premiers Mio de l'eMMC ont ensuite été effacés ([mise-au-point.md](mise-au-point.md#une-carte-avec-un-système-sur-son-emmc)) |
 | 2026-12-03 | Image de diagnostic `sdmmc`, noyau `7.3.7-5`, ZP2 avec son eMMC effacé, carte C1 à nouveau (son système de fichiers déjà agrandi : pas de premier démarrage) | ✅ Les quatre variantes vont jusqu'à Debian, écrivent leurs logs et redémarrent seules ; notre U-Boot. microSD, 1 Gio lu dans chacune, sans erreur, nouveau réglage ni réinitialisation : SDR104 68 Mo/s deux fois (le réglage a trouvé une fenêtre et pris 280°), SDR50 46 Mo/s (toutes les phases marchent, 270°), High Speed 15 Mo/s (20–24 sur ZP1). L'eMMC vide : HS200, 170–172 Mo/s dans les quatre, sans erreur. Lien PCIe monté et `rtw88_8822ce` chargé dans les quatre ; toujours aucun périphérique USB. Un bail DHCP à 1000 Mb/s à chaque fois ; aucune unité en échec. La RTC a gardé l'heure pendant la mise hors tension qui a suivi l'effacement. Le début du démarrage de Linux aussi rapide que sur ZP1 |
+| 2026-12-03 | Image normale, noyau `7.3.7-5`, ZP2, carte C1, eMMC vide | ✅ U-Boot démarre Debian depuis la microSD par `extlinux.conf`, sans le script de diagnostic ; le premier démarrage agrandit le système de fichiers et crée les clés SSH d'hôte ; connexion en SSH. Wi-Fi : un scan trouve 17 réseaux, en 2,4 et 5 GHz. PCIe : le `LnkCap` de la RTL8822CE est de 2,5 GT/s, celui du port racine de 5 GT/s : la Gen 1 est la limite de la carte. Un bail DHCP à 1000 Mb/s ; aucune unité en échec. La RTC avait de nouveau perdu l'heure |
 
 ## Chargeur d'amorçage
 
@@ -119,9 +120,6 @@ Voir l'[ADR 0003](../adr/0003-rockchip-binaries-for-ddr-init-and-bl31.md)
   carte sur ZP2, aucun périphérique USB n'est apparu. On ne sait pas si le
   Bluetooth de la carte était tenu coupé (sa broche `W_DISABLE2#`) ou si le
   port n'a pas d'USB.
-- Pourquoi le lien PCIe monte en Gen 1 alors que le port permet la Gen 2 :
-  limite de la carte ou du lien. `nanopi-report` montre maintenant `LnkCap`
-  et `LnkSta`.
 - Si 270° convient à d'autres cartes microSD et à d'autres Zero2 : la bonne
   phase dépend du routage de la carte mère et de la carte microSD. Testé
   avec C1 sur ZP1 et ZP2 ; C2 est la suivante. Pourquoi C1 a lu à
@@ -138,8 +136,9 @@ Voir l'[ADR 0003](../adr/0003-rockchip-binaries-for-ddr-init-and-bl31.md)
   les nouvelles tables d'inodes en arrière-plan après l'agrandissement du
   système de fichiers ; pas vérifié.
 - Combien de temps la RTC garde l'heure carte hors tension : celle de ZP2
-  l'a gardée pendant une coupure de moins d'une demi-heure, mais celles de
-  ZP1 et de ZP2 l'avaient perdue après plus longtemps (2026-12-03).
+  l'a gardée pendant une coupure de moins d'une demi-heure, puis l'a perdue
+  à la suivante, de moins d'une heure ; celle de ZP1 l'avait perdue aussi
+  (2026-12-03).
 - La température de la carte en charge, sans bridage thermique.
 
 [cnx]: https://www.cnx-software.com/2024/09/13/nanopi-zero2-tiny-headless-arm-linux-computer-with-gigabit-ethernet-usb-port-and-m-2-key-e-socket/

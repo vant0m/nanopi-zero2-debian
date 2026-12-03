@@ -95,8 +95,9 @@ console, sees the microSD, the eMMC (`mmc list`) and the Ethernet link.
 - [x] ZP2 again, its eMMC erased: all four variants reach Debian; microSD
   SDR104 68 MB/s, SDR50 46 MB/s, High Speed 15 MB/s, the eMMC 170–172 MB/s,
   no error; the Wi-Fi driver loads in all four.
-- [ ] ZP2: a Wi-Fi scan (`nanopi-report` now runs one), and which disk the
-  BootROM tries first (`diag_bootsource`, with our boot loader on both
+- [x] ZP2, normal image: a Wi-Fi scan finds 17 networks (2.4 and 5 GHz);
+  the PCIe link's Gen 1 is the card's limit (`LnkCap` 2.5 GT/s).
+- [ ] ZP2: which disk the BootROM tries first (`diag_bootsource`, with our boot loader on both
   disks, [bring-up.md](bring-up.md#a-board-with-a-system-on-its-emmc)).
 - [x] `kernel/test/smoke.sh`: package contents, device tree, boot to
   userspace in QEMU on a Cortex-A53.
@@ -120,7 +121,10 @@ of [docs/hardware.md](hardware.md) has been tested.
   boot does its work, the login prompt appears, SSH answers.
 - [x] `nanopi-report`: one command that gathers the board test's results.
 - [x] eMMC install documented: `dd` from the system running on microSD.
-- [ ] Tested on a board, from microSD and from eMMC.
+- [x] Tested on a board from microSD (ZP2, card C1): U-Boot boots it
+  through `extlinux.conf`, the first boot does its work, SSH login.
+- [ ] Tested on a board from eMMC, installed as in
+  [README, Usage](../README.md#usage).
 
 **Done when** a release-style image boots from microSD and from eMMC with no
 manual step.
@@ -156,8 +160,8 @@ manual step.
 - [x] The M.2/PCIe patch passes `checkpatch.pl --strict` and the DT binding
   check (`kernel/test/dtbs-check.sh`, run by the CI); the steps to send it
   are in [upstream.md](upstream.md).
-- [ ] Send it: on ZP2 the link comes up and the card's driver loads; a
-  Wi-Fi scan would complete the test.
+- [ ] Send it: tested on ZP2 (the link comes up, the card's driver loads,
+  a scan finds 17 networks).
 - [ ] Power domains (`0002`–`0004`): a `Tested-by:` on the upstream thread,
   and `0004` on its own ([upstream.md](upstream.md)).
 - [ ] The microSD's sample phase (`0005`): tested on ZP1 and ZP2 with C1;

@@ -16,9 +16,11 @@ device tree (`kernel/test/dtbs-check.sh`, lancée aussi par la CI).
 
 1. **Testé sur ZP2**, avec une RTL8822CE dans le port M.2, en six
    démarrages : le lien monte (Gen 1 x1), `lspci` montre la carte
-   (`[10ec:c822]`), et `rtw88_8822ce` charge son firmware et crée `wlp1s0`.
-   Utile avant l'envoi, puisque les mainteneurs demandent sur quoi un patch
-   a été testé : un scan Wi-Fi (`nanopi-report` en fait un maintenant).
+   (`[10ec:c822]`), `rtw88_8822ce` charge son firmware et crée `wlp1s0`, et
+   un scan trouve 17 réseaux en 2,4 et 5 GHz. La Gen 1 est la limite de la
+   carte elle-même (`LnkCap` 2,5 GT/s). Les mainteneurs demandent sur quoi
+   un patch a été testé : le dire dans une ligne `Tested-by:` ou sous le
+   `---`.
 2. **Le rebaser sur l'arbre Rockchip**, pas sur la 7.3 : dans Linux 7.4, les
    parties communes des cartes NanoPi sont passées dans
    `rk3528-nanopi.dtsi`. Le nœud PCIe reste dans `rk3528-nanopi-zero2.dts`

@@ -15,9 +15,10 @@ missing `Signed-off-by`, see below) and the DT binding check
 
 1. **Tested on ZP2**, with an RTL8822CE in the M.2 slot, in six boots: the
    link comes up (Gen 1 x1), `lspci` shows the card (`[10ec:c822]`), and
-   `rtw88_8822ce` loads its firmware and creates `wlp1s0`. Worth adding
-   before sending, since maintainers ask what a patch was tested on: a
-   Wi-Fi scan (`nanopi-report` now runs one).
+   `rtw88_8822ce` loads its firmware and creates `wlp1s0`, and a scan finds
+   17 networks on 2.4 and 5 GHz. Gen 1 is the card's own limit (`LnkCap`
+   2.5 GT/s). Maintainers ask what a patch was tested on: say so in a
+   `Tested-by:` line or under the `---`.
 2. **Rebase it on the Rockchip tree**, not on 7.3: in Linux 7.4 the NanoPi
    boards' common parts moved to `rk3528-nanopi.dtsi`. The PCIe node stays in
    `rk3528-nanopi-zero2.dts` (the NanoPi NEO3 Plus and R28S use PCIe for

@@ -26,9 +26,9 @@ _Debian 13 sur un noyau Linux 7.3 officiel pour la NanoPi Zero2 de FriendlyElec 
 > **En chantier.** Sur la carte, U-Boot fonctionne (J1), et l'image de
 > diagnostic démarre notre noyau et Debian jusqu'au réseau. La microSD lit à
 > pleine vitesse avec la phase d'échantillonnage corrigée dans `7.3.7-5`.
-> Sur une deuxième carte, l'eMMC lit à 171 Mo/s et le pilote de la carte
-> Wi-Fi se charge. Reste à tester : le démarrage propre de l'image normale,
-> le démarrage depuis l'eMMC, une connexion Wi-Fi
+> Sur une deuxième carte, l'eMMC lit à 171 Mo/s, la carte Wi-Fi scanne, et
+> l'image normale démarre depuis la microSD. Reste à tester : le démarrage
+> depuis l'eMMC, une connexion Wi-Fi
 > ([mise au point](mise-au-point.md), [feuille de route](feuille-de-route.md)).
 
 <details>
@@ -255,9 +255,8 @@ Chaque binaire rkbin a aussi son SHA-256 (`RKBIN_BL31_SHA256`,
 
 ## <a name="utiliser"></a>🎮 Utiliser
 
-_La carte fait tourner le noyau et la Debian de cette image (par l'image de
-diagnostic), mais pas encore son propre démarrage par `extlinux.conf`, ni un
-démarrage depuis l'eMMC ; les détails peuvent changer pendant la mise au
+_La carte démarre cette image depuis la microSD ; le démarrage depuis
+l'eMMC est en test, et les détails peuvent changer pendant la mise au
 point._
 
 1. Flasher l'image sur une microSD, brancher l'Ethernet et l'alimentation.
@@ -269,13 +268,30 @@ point._
    `zero2`, mot de passe `zero2`, à changer au premier login.
 3. Mettre à jour comme n'importe quelle Debian. Réseau : `systemd-networkd`,
    DHCP sur l'Ethernet (`/etc/systemd/network/`).
-4. Pour passer sur l'eMMC, depuis le système démarré sur la microSD : copier
-   l'image sur la carte, l'écrire sur l'eMMC (`/dev/mmcblk0` ; vérifier avec
-   `lsblk`), éteindre, retirer la microSD :
+4. Pour passer sur l'eMMC, depuis le système démarré sur la microSD.
+   Copier l'image sur la carte, depuis l'ordinateur :
 
    ```sh
-   xzcat nanopi-zero2-debian13-*.img.xz | sudo dd of=/dev/mmcblk0 bs=4M conv=fsync
+   scp nanopi-zero2-debian13-*.img.xz zero2@<adresse>:
    ```
+
+   Sur la carte, vérifier que `/dev/mmcblk0` est l'eMMC (le seul disque avec
+   des partitions de démarrage, `mmcblk0boot0` ; la microSD est `mmcblk1`,
+   qui porte `/`), puis y écrire l'image et éteindre. **Tout ce qui est sur
+   l'eMMC est perdu.**
+
+   ```sh
+   lsblk -o NAME,SIZE,LABEL,MOUNTPOINTS
+   xzcat nanopi-zero2-debian13-*.img.xz | sudo dd of=/dev/mmcblk0 bs=4M conv=fsync status=progress
+   sudo poweroff
+   ```
+
+   Débrancher l'alimentation, retirer la microSD (les deux disques portent
+   maintenant un système de fichiers étiqueté `rootfs`), et rallumer. Le
+   premier démarrage sur l'eMMC est de nouveau un premier démarrage : une
+   minute de plus, de nouvelles clés SSH d'hôte (sur l'ordinateur,
+   `ssh-keygen -R <adresse>` retire l'ancienne), et le mot de passe `zero2`
+   à changer de nouveau.
 
 5. Rapport matériel, pour signaler un problème ou pour la mise au point :
    `sudo nanopi-report`.
@@ -340,7 +356,7 @@ dire sur une carte ; le reste est lu dans les sources. Détails et sources :
 | eMMC                                                         | ✅ testé (lecture ; démarrer dessus, à tester) | ✅  |
 | USB 2.0 Type-A, boutons                                      | ✅ à tester          | ✅                     |
 | USB-C en mode périphérique                                   | ❔ à tester          | ✅                     |
-| M.2 Key-E (PCIe 2.1, Wi-Fi)                                  | 🩹 patch DTS ; testé : le pilote de la RTL8822CE se charge | ✅ |
+| M.2 Key-E (PCIe 2.1, Wi-Fi)                                  | 🩹 patch DTS ; testé : la RTL8822CE scanne | ✅ |
 | Sonde de température et bridage thermique                    | ❌                   | ✅                     |
 | Crypto et générateur aléatoire matériels                     | ❌                   | ✅                     |
 
@@ -357,7 +373,7 @@ dire sur une carte ; le reste est lu dans les sources. Détails et sources :
 | J0    | Squelette du dépôt, décisions, inventaire du matériel                      | ✅ terminé    |
 | J1    | U-Boot démarre sur microSD ; vérifications sur la carte                    | ✅ testé sur la carte |
 | J2    | Noyau 7.3.y en `.deb`, démarrage jusqu'au login Debian, matériel de base   | 🔧 Debian démarre sur les deux cartes (image de diagnostic) ; eMMC et carte Wi-Fi fonctionnent, une connexion Wi-Fi à tester |
-| J3    | Image flashable, installation sur eMMC, premier démarrage                  | 🔨 démarre dans QEMU, test sur carte à faire |
+| J3    | Image flashable, installation sur eMMC, premier démarrage                  | 🔨 démarre depuis la microSD sur la carte ; eMMC à tester |
 | J4    | Builds en CI et GitHub Releases                                            | 🚧 en cours   |
 | J5    | Patches en amont, thermique, suivi de 7.3.y et des noyaux suivants         | 🚧 patches testés sur les cartes, à envoyer |
 

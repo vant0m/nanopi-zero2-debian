@@ -104,8 +104,10 @@ console série, et voit la microSD, l'eMMC (`mmc list`) et le lien Ethernet.
   Debian ; microSD SDR104 68 Mo/s, SDR50 46 Mo/s, High Speed 15 Mo/s,
   l'eMMC 170–172 Mo/s, sans erreur ; le pilote Wi-Fi se charge dans les
   quatre.
-- [ ] ZP2 : un scan Wi-Fi (`nanopi-report` en fait un maintenant), et le
-  disque que le BootROM essaie en premier (`diag_bootsource`, avec notre
+- [x] ZP2, image normale : un scan Wi-Fi trouve 17 réseaux (2,4 et
+  5 GHz) ; la Gen 1 du lien PCIe est la limite de la carte (`LnkCap`
+  2,5 GT/s).
+- [ ] ZP2 : le disque que le BootROM essaie en premier (`diag_bootsource`, avec notre
   chargeur sur les deux disques,
   [mise-au-point.md](mise-au-point.md#une-carte-avec-un-système-sur-son-emmc)).
 - [x] `kernel/test/smoke.sh` : contenu des paquets, device tree, démarrage
@@ -133,7 +135,11 @@ chaque ligne de [materiel.md](materiel.md) a été testée.
   la carte.
 - [x] Installation sur eMMC documentée : `dd` depuis le système démarré sur
   la microSD.
-- [ ] Testé sur une carte, depuis la microSD et depuis l'eMMC.
+- [x] Testé sur une carte depuis la microSD (ZP2, carte C1) : U-Boot la
+  démarre par `extlinux.conf`, le premier démarrage fait son travail,
+  connexion SSH.
+- [ ] Testé sur une carte depuis l'eMMC, installée comme dans
+  [README, Utiliser](README.md#utiliser).
 
 **Terminé quand** une image de type release démarre sur microSD et sur eMMC
 sans étape manuelle.
@@ -173,8 +179,8 @@ sans étape manuelle.
 - [x] Le patch M.2/PCIe passe `checkpatch.pl --strict` et la vérification
   des bindings du device tree (`kernel/test/dtbs-check.sh`, lancée par la
   CI) ; les étapes pour l'envoyer sont dans [amont.md](amont.md).
-- [ ] L'envoyer : sur ZP2 le lien monte et le pilote de la carte se
-  charge ; un scan Wi-Fi compléterait le test.
+- [ ] L'envoyer : testé sur ZP2 (le lien monte, le pilote de la carte se
+  charge, un scan trouve 17 réseaux).
 - [ ] Domaines d'alimentation (`0002`–`0004`) : un `Tested-by:` sur le fil
   amont, et `0004` seul ([amont.md](amont.md)).
 - [ ] La phase d'échantillonnage de la microSD (`0005`) : testée sur ZP1

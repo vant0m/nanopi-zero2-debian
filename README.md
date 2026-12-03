@@ -26,8 +26,8 @@ _Debian 13 on a mainline Linux 7.3 kernel for the FriendlyElec NanoPi Zero2 (RK3
 > **Work in progress.** On the board, U-Boot works (J1), and the diagnostic
 > image boots our kernel and Debian to the network. The microSD reads at
 > full speed with the sample phase fixed in `7.3.7-5`. On a second board, the
-> eMMC reads at 171 MB/s and the Wi-Fi card's driver loads. Still to test:
-> the normal image's own boot, booting from the eMMC, a Wi-Fi connection
+> eMMC reads at 171 MB/s, the Wi-Fi card scans, and the normal image boots
+> from microSD. Still to test: booting from the eMMC, a Wi-Fi connection
 > ([bring-up](docs/bring-up.md), [roadmap](docs/roadmap.md)).
 
 <details>
@@ -250,9 +250,8 @@ Each rkbin binary also has its SHA-256 (`RKBIN_BL31_SHA256`,
 
 ## <a name="usage"></a>🎮 Usage
 
-_The board runs this image's kernel and Debian (through the diagnostic
-image), but not yet its own boot through `extlinux.conf`, nor a boot from
-the eMMC; the details may change during bring-up._
+_The board boots this image from microSD; booting from the eMMC is being
+tested, and the details may change during bring-up._
 
 1. Flash the image to a microSD card, plug in Ethernet and power. The first
    boot takes a minute longer: it grows the partition to the whole card and
@@ -262,13 +261,29 @@ the eMMC; the details may change during bring-up._
    `zero2`, to be changed at the first login.
 3. Update like any Debian machine. Network: `systemd-networkd`, DHCP on
    Ethernet (`/etc/systemd/network/`).
-4. To move to eMMC, from the system running on the microSD card: copy the
-   image to the board, write it to the eMMC (`/dev/mmcblk0`; check with
-   `lsblk`), power off, take the microSD card out:
+4. To move to eMMC, from the system running on the microSD card. Copy the
+   image to the board, from the computer:
 
    ```sh
-   xzcat nanopi-zero2-debian13-*.img.xz | sudo dd of=/dev/mmcblk0 bs=4M conv=fsync
+   scp nanopi-zero2-debian13-*.img.xz zero2@<address>:
    ```
+
+   On the board, check that `/dev/mmcblk0` is the eMMC (the only disk with
+   boot partitions, `mmcblk0boot0`; the card is `mmcblk1`, which holds `/`),
+   then write the image to it and power off. **Everything on the eMMC is
+   lost.**
+
+   ```sh
+   lsblk -o NAME,SIZE,LABEL,MOUNTPOINTS
+   xzcat nanopi-zero2-debian13-*.img.xz | sudo dd of=/dev/mmcblk0 bs=4M conv=fsync status=progress
+   sudo poweroff
+   ```
+
+   Unplug the power, take the microSD card out (both disks now hold a
+   file system labelled `rootfs`), and power on. The eMMC's first boot is a
+   first boot again: a minute longer, new SSH host keys (on the computer,
+   `ssh-keygen -R <address>` drops the old one), and the password `zero2`
+   to change again.
 
 5. Hardware report for bug reports and bring-up: `sudo nanopi-report`.
 
@@ -331,7 +346,7 @@ board; the rest is read in the sources. Details and sources:
 | eMMC                                                  | ✅ tested (read; booting from it to test) | ✅ |
 | USB 2.0 Type-A, buttons                               | ✅ to test           | ✅               |
 | USB-C device mode                                     | ❔ to test           | ✅               |
-| M.2 Key-E (PCIe 2.1, Wi-Fi)                           | 🩹 needs a DTS patch; tested: the RTL8822CE's driver loads | ✅ |
+| M.2 Key-E (PCIe 2.1, Wi-Fi)                           | 🩹 needs a DTS patch; tested: the RTL8822CE scans | ✅ |
 | Temperature sensor and thermal throttling             | ❌                   | ✅               |
 | Hardware crypto and RNG                               | ❌                   | ✅               |
 
@@ -348,7 +363,7 @@ board; the rest is read in the sources. Details and sources:
 | J0        | Repository skeleton, decisions, hardware survey                      | ✅ done        |
 | J1        | U-Boot boots from microSD; checks run on the board                   | ✅ tested on a board |
 | J2        | Kernel 7.3.y as `.deb`, boots to a Debian login, core hardware works | 🔧 boots Debian on both boards (diagnostic image); eMMC and Wi-Fi card work, a Wi-Fi connection to test |
-| J3        | Flashable image, eMMC install, first-boot setup                      | 🔨 boots in QEMU, board test pending |
+| J3        | Flashable image, eMMC install, first-boot setup                      | 🔨 boots from microSD on the board; eMMC to test |
 | J4        | CI builds and GitHub Releases                                        | 🚧 in progress |
 | J5        | Patches upstream, thermal, following 7.3.y and the next kernels      | 🚧 patches tested on the boards, to send |
 
