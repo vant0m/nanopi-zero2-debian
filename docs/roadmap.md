@@ -48,7 +48,8 @@ console, sees the microSD, the eMMC (`mmc list`) and the Ethernet link.
     802.1Q VLAN, bridge filtering, WireGuard, PPPoE, traffic control.
   - **Wi-Fi/Bluetooth:** PCIe, cfg80211/mac80211, `rtw88_8822ce` for the
     RTL8822CE card, firmware from Debian's `firmware-realtek`; `btusb` and
-    `btrtl` if the slot carries the card's USB Bluetooth.
+    `btrtl` for a USB Bluetooth adapter (the M.2 slot carries no USB, so the
+    card's own Bluetooth cannot work).
   - **Storage:** eMMC, SD, ext4, btrfs, zram.
   - **A console without a debug UART** ([ADR 0004](adr/0004-a-console-without-a-debug-uart.md)):
     USB serial gadget on the USB-C port (`ttyGS0`), UART0 as `/dev/console`,
@@ -101,12 +102,17 @@ console, sees the microSD, the eMMC (`mmc list`) and the Ethernet link.
   disks, [bring-up.md](bring-up.md#a-board-with-a-system-on-its-emmc)).
 - [x] `kernel/test/smoke.sh`: package contents, device tree, boot to
   userspace in QEMU on a Cortex-A53.
-- [ ] Tested on a board, with the J3 image.
+- [x] Tested on a board with the J3 image: ZP2 boots it from microSD and
+  from eMMC.
+- [ ] The lines of [hardware.md](hardware.md) not tested yet: a USB device
+  on the Type-A port, USB-C device mode with a computer at the other end,
+  the buttons, the watchdog, a Wi-Fi connection. UART0 cannot be: the
+  boards have no header for it.
 
 **Done when** the image boots to a Debian login on the board and every line
-of [docs/hardware.md](hardware.md) has been tested.
+of [docs/hardware.md](hardware.md) the boards can test has been tested.
 
-## J3 — Image and installation 🚧
+## J3 — Image and installation ✅
 
 - [x] `rootfs/build.sh`: mmdebstrap, Debian 13 arm64, the packages in
   `rootfs/packages.list`, the files in `rootfs/overlay/`, our kernel package
@@ -123,8 +129,9 @@ of [docs/hardware.md](hardware.md) has been tested.
 - [x] eMMC install documented: `dd` from the system running on microSD.
 - [x] Tested on a board from microSD (ZP2, card C1): U-Boot boots it
   through `extlinux.conf`, the first boot does its work, SSH login.
-- [ ] Tested on a board from eMMC, installed as in
-  [README, Usage](../README.md#usage).
+- [x] Tested on a board from eMMC (ZP2), installed as in
+  [README, Usage](../README.md#usage): written with `dd` from the
+  microSD's system, it boots on its own.
 
 **Done when** a release-style image boots from microSD and from eMMC with no
 manual step.
@@ -186,9 +193,6 @@ manual step.
   records the disk the BootROM used (`diag_bootsource`); with our boot
   loader on both disks, one boot tells. Once our U-Boot runs, from either,
   it looks for a system on the microSD first (`boot_targets=mmc1 mmc0 ...`).
-- Does the M.2 slot carry USB, for the RTL8822CE's Bluetooth? With the card
-  on ZP2, no USB device appeared: either the slot has no USB, or the card's
-  Bluetooth was held off.
 - `root=LABEL=rootfs` mounts the first file system labelled `rootfs` the
   kernel finds, on either disk. It happened on ZP2: a diagnostic boot
   mounted FriendlyElec's root file system from the eMMC. The diagnostic
@@ -198,7 +202,9 @@ manual step.
   with the same image on microSD and eMMC, take the microSD card out after
   installing to eMMC. A unique ID per board would fix it (J5).
 
-Answered: ZP1 and ZP2 have 2 GB of RAM; ZP1 has no eMMC module and an
+Answered: the M.2 slot carries no USB, so an M.2 card's Bluetooth cannot
+work: the SoC's two USB 2.0 ports go to the Type-A and USB-C connectors.
+ZP1 and ZP2 have 2 GB of RAM; ZP1 has no eMMC module and an
 empty M.2 slot; ZP2 has a 64 GB eMMC module and the Wi-Fi card, a Realtek
 RTL8822CE; neither has debug UART pins fitted. Networking uses
 `systemd-networkd` (chosen by default; `ifupdown` can be installed instead).

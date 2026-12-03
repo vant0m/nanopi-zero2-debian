@@ -19,7 +19,7 @@ column comes from reading the Linux 7.3 sources (`rk3528.dtsi`,
 | Storage         | microSD (UHS-I), socket for an eMMC module                                               |
 | Ethernet        | 1 × Gigabit, RTL8211F PHY on the SoC's GMAC1                                             |
 | USB             | 1 × USB 2.0 Type-A host; 1 × USB-C (power, and USB 2.0 device for flashing)              |
-| M.2             | 1 × Key-E 2230, PCIe 2.1 x1, for Wi-Fi/Bluetooth cards                                   |
+| M.2             | 1 × Key-E 2230, PCIe 2.1 x1, for Wi-Fi cards (PCIe only: no USB, so no Bluetooth)        |
 | Expansion       | 30-pin FPC: GPIO, PWM, UART, SPI, I2C, I2S, SPDIF, power                                 |
 | Other           | HYM8563 RTC, two buttons on the ADC (MASK and RECOVERY), red and green LEDs              |
 | Video           | None (headless)                                                                          |
@@ -39,18 +39,18 @@ has neither ([Tested on a board](#tested-on-a-board)).
 | ---------------------------- | ----------------------------------------------------------------------------------------------- | :--------------: |
 | Serial console (UART0)       | ✅ `stdout-path = "serial0:1500000n8"`                                                           | ✅               |
 | Gigabit Ethernet             | ✅ `&gmac1`, `rgmii-id`, RTL8211F on `&mdio1`. **Tested:** DHCP, 1000 Mb/s full duplex             | ✅               |
-| eMMC                         | ✅ `&sdhci`, 8-bit, HS200. **Tested** on ZP2: HS200, 8-bit, 198 MHz, 1 GiB read at 170–172 MB/s without an error, in six boots. At start-up the driver prints "Can't reduce the clock below 52MHz in HS200/HS400 mode" three times, and the reads do not suffer from it. Booting from the eMMC not tested yet | ✅               |
+| eMMC                         | ✅ `&sdhci`, 8-bit, HS200. **Tested** on ZP2: HS200, 8-bit, 198 MHz, 1 GiB read at 170–172 MB/s without an error, in six boots. At start-up the driver prints "Can't reduce the clock below 52MHz in HS200/HS400 mode" three times, and the reads do not suffer from it. **Booting** from it tested too: the image, written with `dd` from the microSD's system, boots on its own | ✅               |
 | microSD                      | ✅ `&sdmmc`, 4-bit, up to SDR104, 1.8/3.3 V switching. **Tested** with two cards, C1 (SanDisk Extreme 32 GB) and C2 (Samsung EVO Plus 32 GB), 1 GiB read in each mode: SDR50 (40 MB/s) and High Speed (20 MB/s) without an error on both. In SDR104, when tuning finds that every phase works, the driver falls back to the default phase of `rk3528.dtsi`, 90°, and C1 then fails reads; with a default of 180°, 225°, 270° or 315° it reads 56–69 MB/s without an error, and C2 reads 55–58 MB/s at the phases tuning picks (241–281°). Patch 0005 sets 270°: with `7.3.7-5`, C1 reads 55–68 MB/s in SDR104 and 47 MB/s in SDR50, without an error, on ZP1 and on ZP2. FriendlyElec's tree tunes this controller its own way (`rockchip,use-v2-tuning`), which mainline lacks | ✅               |
 | USB 2.0 Type-A host          | ✅ `&usb_host0_ehci`, `&usb_host0_ohci`, `&usb2phy_host`. Controllers start; no device tried yet   | ✅               |
 | USB-C device mode            | ❔ the DWC3 controller is enabled with `dr_mode = "otg"`; gadget mode untested                   | ✅               |
-| RTC                          | ✅ HYM8563 on `&i2c1`. **Tested:** keeps the time across reboots and a short power-off; both boards had lost it after a longer time unpowered | ✅               |
+| RTC                          | ✅ HYM8563 on `&i2c1`. **Tested:** keeps the time across reboots, but not while the board is unpowered: ZP2's lost it in a 10-minute power-off | ✅               |
 | Buttons                      | ✅ `adc-keys` on SARADC channels 0 and 1. Found at boot; presses not tried yet                     | ✅               |
 | LEDs                         | ✅ `gpio-leds`: red heartbeat, green status. **Tested:** the heartbeat beats                       | ✅               |
 | CPU frequency scaling        | ✅ OPP table, `vdd_arm` PWM regulator. **Tested:** `cpufreq-dt`, 1.2 to 2.016 GHz                  | ✅               |
 | Watchdog                     | ✅ in `rk3528.dtsi`                                                                              | ✅               |
 | M.2 Key-E (PCIe)             | 🩹 the SoC's PCIe controller works upstream (ArmSoM Sige1, Radxa E20C, ROCK 2) but is not enabled for the Zero2; we carry a DTS patch (the PCIe pins of mux 1, as on the Radxa E20C and in the vendor tree). **Tested** on ZP1 with an empty slot: the controller starts and reports "Device not found", as it should. On ZP2 with the RTL8822CE: the link comes up at Gen 1 x1, the card's limit (its `LnkCap` is 2.5 GT/s, the root port's 5 GT/s), the card is seen as `[10ec:c822]`, ASPM L0s and L1 | ✅ |
 | Wi-Fi RTL8822CE (M.2)        | ✅ upstream driver `rtw88_8822ce`, firmware `rtw88/rtw8822c_fw.bin` from Debian's `firmware-realtek`; needs the PCIe patch above. **Tested** on ZP2: the driver loads the firmware (9.9.15, and 9.9.4 for wake-on-WLAN) and creates `wlp1s0`, not blocked by rfkill; a scan finds 17 networks, on 2.4 and 5 GHz. A connection not tried yet | ✅ |
-| Bluetooth of the RTL8822CE   | ❔ goes over USB on M.2 cards. On ZP2, with the card fitted, no USB device appears (`lsusb` shows only the two root hubs of the Type-A port) and there is no `/sys/class/bluetooth`: either the slot does not wire USB, or the card's Bluetooth is held off | ❔ |
+| Bluetooth of the RTL8822CE   | ❌ not available: an M.2 card's Bluetooth goes over USB, and the slot has none. The SoC's two USB 2.0 ports go to the Type-A and USB-C connectors (our device tree and FriendlyElec's), and on ZP2, with the card fitted, nothing appears on the host port (`lsusb`: only its root hubs) and there is no `/sys/class/bluetooth`. A USB Bluetooth adapter on the Type-A port would use `btusb` | ❌ |
 | Temperature sensor, throttling | ❌ no `tsadc` node or thermal zones upstream, still missing in 7.4-rc5                        | ✅               |
 | Hardware crypto, RNG         | ❌ not upstream                                                                                  | ✅               |
 | GPU, video decoder           | Not relevant: no video output                                                                    | ✅               |
@@ -80,6 +80,7 @@ M.2 slot, for the eMMC, PCIe and Wi-Fi rows.
 | 2026-12-03 | Diagnostic image `sdmmc`, kernel `7.3.7-5`, ZP2, card C1, FriendlyElec's system still on the eMMC | 🔎 Our U-Boot ran (`2026.10-g5508406582f6`, our `boot_targets`) although FriendlyElec's boot loader was on the eMMC; Linux's early boot ran 2.7 times slower than in every other run, a sign that FriendlyElec's first stage started our U-Boot ([Not known yet](#not-known-yet)). Variants 1 and 2 reach Debian. microSD: SDR104 55 MB/s and SDR50 47 MB/s at 270°, no error. eMMC: HS200, 8-bit, 198 MHz, 1 GiB read at 171 MB/s, no error, in both. PCIe: link up at Gen 1 x1, the RTL8822CE seen; `rtw88_8822ce` loads its firmware and creates `wlp1s0`. No USB device, so no Bluetooth. A DHCP lease at 1000 Mb/s; no failed unit. The RTC had lost the time. Variant 3 mounted the eMMC's root file system instead of the card's: both are labelled `rootfs`, and with `root=LABEL=rootfs` the kernel takes whichever it finds first. FriendlyElec's system then ran on our kernel, from its read-only root, and wrote no log; variant 4 never started. The diagnostic image now passes `root=PARTUUID=` of its own partition. The eMMC's first 32 MiB were then erased ([bring-up.md](bring-up.md#a-board-with-a-system-on-its-emmc)) |
 | 2026-12-03 | Diagnostic image `sdmmc`, kernel `7.3.7-5`, ZP2 with its eMMC erased, card C1 again (its root file system already grown: no first boot) | ✅ All four variants reach Debian, write their logs and reboot on their own; our U-Boot. microSD, 1 GiB read in each, without an error, re-tuning or re-initialisation: SDR104 68 MB/s twice (tuning found a window and picked 280°), SDR50 46 MB/s (every phase works, 270°), High Speed 15 MB/s (20–24 on ZP1). The empty eMMC: HS200, 170–172 MB/s in all four, no error. PCIe link up and `rtw88_8822ce` loaded in all four; still no USB device. A DHCP lease at 1000 Mb/s every time; no failed unit. The RTC kept the time through the power-off after the erase. Linux's early boot as fast as on ZP1 |
 | 2026-12-03 | Normal image, kernel `7.3.7-5`, ZP2, card C1, empty eMMC | ✅ U-Boot boots Debian from the microSD through `extlinux.conf`, without the diagnostic script; the first boot grows the root file system and creates the SSH host keys; login over SSH. Wi-Fi: a scan finds 17 networks, on 2.4 and 5 GHz. PCIe: the RTL8822CE's `LnkCap` is 2.5 GT/s, the root port's 5 GT/s: Gen 1 is the card's limit. A DHCP lease at 1000 Mb/s; no failed unit. The RTC had lost the time again |
+| 2026-12-03 | Normal image on the eMMC, kernel `7.3.7-5`, ZP2, no microSD | ✅ The board boots from the eMMC: our U-Boot from the eMMC, Debian through `extlinux.conf`, root `/dev/mmcblk0p1`. The image was written with `dd` from the microSD's system (850 MiB in 6 s). The file system fills the 57 GiB; the SSH host keys are there; login over SSH. Wi-Fi scan: 18 networks. A DHCP lease at 1000 Mb/s; no failed unit. The journal says an earlier boot did not shut down cleanly ([Not known yet](#not-known-yet)). The RTC had lost the time in a 10-minute power-off |
 
 ## Bootloader
 
@@ -112,9 +113,6 @@ See [ADR 0003](adr/0003-rockchip-binaries-for-ddr-init-and-bl31.md).
   disk the BootROM loaded our first stage from: with our boot loader on both
   disks, one boot tells for sure. Our U-Boot itself looks on the microSD
   first (`boot_targets=mmc1 mmc0 ...`, `mmc1` being `&sdmmc`).
-- Whether the M.2 slot carries USB, for the RTL8822CE's Bluetooth: with the
-  card on ZP2, no USB device appeared. Whether the card's Bluetooth was held
-  off (its `W_DISABLE2#` pin) or the slot has no USB is not known.
 - Whether 270° suits other cards and other Zero2 boards: the right phase
   depends on the board's wiring and on the card. Tested with C1 on ZP1 and
   ZP2; C2 is next. Why C1 read at 20 MB/s at a tuned 281° on ZP1 (`sdmmc`
@@ -127,9 +125,15 @@ See [ADR 0003](adr/0003-rockchip-binaries-for-ddr-init-and-bl31.md).
   second run, where variant 1 was not a first boot, it read 68 MB/s. Likely
   ext4 initialising the new inode tables in the background after the first
   boot grows the file system; not checked.
-- How long the RTC keeps the time while the board is unpowered: ZP2's kept
-  it through a power-off of under half an hour, then lost it in the next
-  one, of under an hour; ZP1's had lost it too (2026-12-03).
+- Whether the RTC has a backup supply: ZP2's lost the time in a 10-minute
+  power-off, and ZP1's had lost it too (2026-12-03). It seemed to keep it
+  once, through the power-off after the eMMC erase, which may not have cut
+  the power.
+- Why the eMMC's first boot ran twice: in the boot that wrote the report,
+  the journal says the previous one did not shut down cleanly, and the
+  first-boot service found the file system already grown and created the
+  SSH host keys again. A power cut during the first boot would do it; not
+  confirmed.
 - How hot the board runs under load without throttling.
 
 [cnx]: https://www.cnx-software.com/2024/09/13/nanopi-zero2-tiny-headless-arm-linux-computer-with-gigabit-ethernet-usb-port-and-m-2-key-e-socket/

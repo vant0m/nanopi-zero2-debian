@@ -51,7 +51,8 @@ console série, et voit la microSD, l'eMMC (`mmc list`) et le lien Ethernet.
     VLAN 802.1Q, filtrage sur bridge, WireGuard, PPPoE, contrôle de trafic.
   - **Wi-Fi/Bluetooth :** PCIe, cfg80211/mac80211, `rtw88_8822ce` pour la
     carte RTL8822CE, firmware du paquet Debian `firmware-realtek` ; `btusb`
-    et `btrtl` si le port câble le Bluetooth USB de la carte.
+    et `btrtl` pour un adaptateur Bluetooth USB (le port M.2 n'a pas d'USB,
+    le Bluetooth de la carte elle-même ne peut donc pas marcher).
   - **Stockage :** eMMC, SD, ext4, btrfs, zram.
   - **Une console sans UART de debug** ([ADR 0004](../adr/0004-a-console-without-a-debug-uart.md)) :
     gadget série USB sur le port USB-C (`ttyGS0`), l'UART0 comme
@@ -112,12 +113,18 @@ console série, et voit la microSD, l'eMMC (`mmc list`) et le lien Ethernet.
   [mise-au-point.md](mise-au-point.md#une-carte-avec-un-système-sur-son-emmc)).
 - [x] `kernel/test/smoke.sh` : contenu des paquets, device tree, démarrage
   jusqu'à l'espace utilisateur dans QEMU sur un Cortex-A53.
-- [ ] Testé sur une carte, avec l'image de J3.
+- [x] Testé sur une carte avec l'image de J3 : ZP2 la démarre depuis la
+  microSD et depuis l'eMMC.
+- [ ] Les lignes de [materiel.md](materiel.md) pas encore testées : un
+  périphérique USB sur le port Type-A, l'USB-C en mode périphérique avec un
+  ordinateur au bout, les boutons, le watchdog, une connexion Wi-Fi. L'UART0
+  ne peut pas l'être : les cartes n'ont pas de connecteur pour lui.
 
 **Terminé quand** l'image démarre jusqu'au login Debian sur la carte et que
-chaque ligne de [materiel.md](materiel.md) a été testée.
+chaque ligne de [materiel.md](materiel.md) que les cartes permettent de
+tester a été testée.
 
-## J3 — Image et installation 🚧
+## J3 — Image et installation ✅
 
 - [x] `rootfs/build.sh` : mmdebstrap, Debian 13 arm64, les paquets de
   `rootfs/packages.list`, les fichiers de `rootfs/overlay/`, notre paquet
@@ -138,8 +145,9 @@ chaque ligne de [materiel.md](materiel.md) a été testée.
 - [x] Testé sur une carte depuis la microSD (ZP2, carte C1) : U-Boot la
   démarre par `extlinux.conf`, le premier démarrage fait son travail,
   connexion SSH.
-- [ ] Testé sur une carte depuis l'eMMC, installée comme dans
-  [README, Utiliser](README.md#utiliser).
+- [x] Testé sur une carte depuis l'eMMC (ZP2), installée comme dans
+  [README, Utiliser](README.md#utiliser) : écrite avec `dd` depuis le
+  système de la microSD, elle démarre seule.
 
 **Terminé quand** une image de type release démarre sur microSD et sur eMMC
 sans étape manuelle.
@@ -210,9 +218,6 @@ sans étape manuelle.
   démarrage le dira. Une fois notre
   U-Boot lancé, depuis l'un ou l'autre, il cherche d'abord un système sur la
   microSD (`boot_targets=mmc1 mmc0 ...`).
-- Le port M.2 câble-t-il l'USB, pour le Bluetooth de la RTL8822CE ? Avec la
-  carte sur ZP2, aucun périphérique USB n'est apparu : soit le port n'a pas
-  d'USB, soit le Bluetooth de la carte était tenu coupé.
 - `root=LABEL=rootfs` monte le premier système de fichiers étiqueté
   `rootfs` que le noyau trouve, sur l'un ou l'autre disque. C'est arrivé
   sur ZP2 : un démarrage de diagnostic a monté le système de fichiers racine
@@ -223,7 +228,9 @@ sans étape manuelle.
   microSD et l'eMMC, retirer la microSD après l'installation sur eMMC. Un
   identifiant propre à chaque carte réglerait ça (J5).
 
-Réponses obtenues : ZP1 et ZP2 ont 2 Go de RAM ; ZP1 n'a pas de module
+Réponses obtenues : le port M.2 n'a pas d'USB, le Bluetooth d'une carte
+M.2 ne peut donc pas marcher : les deux ports USB 2.0 du SoC vont aux
+connecteurs Type-A et USB-C. ZP1 et ZP2 ont 2 Go de RAM ; ZP1 n'a pas de module
 eMMC et un port M.2 vide ; ZP2 a un module eMMC de 64 Go et la carte Wi-Fi,
 une Realtek RTL8822CE ; aucune n'a de broches montées pour l'UART de
 debug. Le réseau utilise `systemd-networkd` (choix par défaut ; `ifupdown`

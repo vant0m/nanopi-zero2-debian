@@ -27,7 +27,8 @@ _Debian 13 on a mainline Linux 7.3 kernel for the FriendlyElec NanoPi Zero2 (RK3
 > image boots our kernel and Debian to the network. The microSD reads at
 > full speed with the sample phase fixed in `7.3.7-5`. On a second board, the
 > eMMC reads at 171 MB/s, the Wi-Fi card scans, and the normal image boots
-> from microSD. Still to test: booting from the eMMC, a Wi-Fi connection
+> from microSD and from the eMMC. Still to test: a Wi-Fi connection, a USB
+> device, USB-C device mode, the buttons, the watchdog
 > ([bring-up](docs/bring-up.md), [roadmap](docs/roadmap.md)).
 
 <details>
@@ -87,7 +88,7 @@ Debian packages, so the board is maintained like any other Debian machine.
   U-Boot). This repository turns that upstream support into a complete,
   updatable Debian system, and fills the remaining gaps with small patches.
 - **Uses it is built for:** headless server and Docker host, router and
-  firewall, Wi-Fi/Bluetooth through the M.2 Key-E slot, installed on eMMC.
+  firewall, Wi-Fi through the M.2 Key-E slot, installed on eMMC.
 
 <div align="right">
 
@@ -151,7 +152,7 @@ Debian packages, so the board is maintained like any other Debian machine.
 | USB-C power supply       | 5 V / 2 A                                                                                 |
 | USB-C data cable         | For the tests (results read over USB), to install on eMMC, for Maskrom recovery          |
 | USB-serial adapter, 3.3 V _(optional)_ | Only for boards with a debug UART; must do **1,500,000 baud**: CP2102N, FT232R/FT232H or CH343 |
-| M.2 2230 Key-E card _(optional)_ | Wi-Fi/Bluetooth over PCIe 2.1                                                    |
+| M.2 2230 Key-E card _(optional)_ | Wi-Fi over PCIe 2.1 (the slot has no USB, so no Bluetooth)                       |
 
 **Build host** — Linux x86_64 (Debian 13 or Ubuntu 24.04) or Docker, about
 30 GB of free disk and 8 GB of RAM.
@@ -250,8 +251,8 @@ Each rkbin binary also has its SHA-256 (`RKBIN_BL31_SHA256`,
 
 ## <a name="usage"></a>🎮 Usage
 
-_The board boots this image from microSD; booting from the eMMC is being
-tested, and the details may change during bring-up._
+_The board boots this image from microSD and from eMMC; the details may
+change during bring-up._
 
 1. Flash the image to a microSD card, plug in Ethernet and power. The first
    boot takes a minute longer: it grows the partition to the whole card and
@@ -343,7 +344,7 @@ board; the rest is read in the sources. Details and sources:
 | ----------------------------------------------------- | :------------------: | :--------------: |
 | Gigabit Ethernet (RTL8211F), RTC, LEDs, CPU frequency scaling | ✅ tested    | ✅               |
 | microSD                                               | ✅ tested; 🩹 SDR104 sample phase (`7.3.7-5`) | ✅ |
-| eMMC                                                  | ✅ tested (read; booting from it to test) | ✅ |
+| eMMC                                                  | ✅ tested (reads, boots) | ✅           |
 | USB 2.0 Type-A, buttons                               | ✅ to test           | ✅               |
 | USB-C device mode                                     | ❔ to test           | ✅               |
 | M.2 Key-E (PCIe 2.1, Wi-Fi)                           | 🩹 needs a DTS patch; tested: the RTL8822CE scans | ✅ |
@@ -362,8 +363,8 @@ board; the rest is read in the sources. Details and sources:
 | --------- | -------------------------------------------------------------------- | -------------- |
 | J0        | Repository skeleton, decisions, hardware survey                      | ✅ done        |
 | J1        | U-Boot boots from microSD; checks run on the board                   | ✅ tested on a board |
-| J2        | Kernel 7.3.y as `.deb`, boots to a Debian login, core hardware works | 🔧 boots Debian on both boards (diagnostic image); eMMC and Wi-Fi card work, a Wi-Fi connection to test |
-| J3        | Flashable image, eMMC install, first-boot setup                      | 🔨 boots from microSD on the board; eMMC to test |
+| J2        | Kernel 7.3.y as `.deb`, boots to a Debian login, core hardware works | 🔧 boots Debian from microSD and eMMC; a few lines of hardware.md left to test |
+| J3        | Flashable image, eMMC install, first-boot setup                      | ✅ boots from microSD and from eMMC on the board |
 | J4        | CI builds and GitHub Releases                                        | 🚧 in progress |
 | J5        | Patches upstream, thermal, following 7.3.y and the next kernels      | 🚧 patches tested on the boards, to send |
 

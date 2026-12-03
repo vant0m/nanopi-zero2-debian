@@ -27,8 +27,9 @@ _Debian 13 sur un noyau Linux 7.3 officiel pour la NanoPi Zero2 de FriendlyElec 
 > diagnostic démarre notre noyau et Debian jusqu'au réseau. La microSD lit à
 > pleine vitesse avec la phase d'échantillonnage corrigée dans `7.3.7-5`.
 > Sur une deuxième carte, l'eMMC lit à 171 Mo/s, la carte Wi-Fi scanne, et
-> l'image normale démarre depuis la microSD. Reste à tester : le démarrage
-> depuis l'eMMC, une connexion Wi-Fi
+> l'image normale démarre depuis la microSD et depuis l'eMMC. Reste à
+> tester : une connexion Wi-Fi, un périphérique USB, l'USB-C en mode
+> périphérique, les boutons, le watchdog
 > ([mise au point](mise-au-point.md), [feuille de route](feuille-de-route.md)).
 
 <details>
@@ -91,7 +92,7 @@ n'importe quelle machine Debian.
   Debian complet et maintenable, et comble les derniers manques avec de
   petits patches.
 - **Les usages visés :** serveur sans écran et hôte Docker, routeur et
-  pare-feu, Wi-Fi/Bluetooth par le port M.2 Key-E, installation sur eMMC.
+  pare-feu, Wi-Fi par le port M.2 Key-E, installation sur eMMC.
 
 <div align="right">
 
@@ -155,7 +156,7 @@ n'importe quelle machine Debian.
 | Alimentation USB-C          | 5 V / 2 A                                                                                         |
 | Câble USB-C de données      | Pour les tests (résultats lus par l'USB), l'installation sur eMMC, le dépannage Maskrom           |
 | Adaptateur USB-série, 3,3 V _(option)_ | Seulement pour les cartes avec UART de debug ; doit tenir **1 500 000 bauds** : CP2102N, FT232R/FT232H ou CH343 |
-| Carte M.2 2230 Key-E _(option)_ | Wi-Fi/Bluetooth en PCIe 2.1                                                                   |
+| Carte M.2 2230 Key-E _(option)_ | Wi-Fi en PCIe 2.1 (le port n'a pas d'USB, donc pas de Bluetooth)                              |
 
 **Machine de build** : Linux x86_64 (Debian 13 ou Ubuntu 24.04) ou Docker,
 environ 30 Go de disque libre et 8 Go de RAM.
@@ -255,9 +256,8 @@ Chaque binaire rkbin a aussi son SHA-256 (`RKBIN_BL31_SHA256`,
 
 ## <a name="utiliser"></a>🎮 Utiliser
 
-_La carte démarre cette image depuis la microSD ; le démarrage depuis
-l'eMMC est en test, et les détails peuvent changer pendant la mise au
-point._
+_La carte démarre cette image depuis la microSD et depuis l'eMMC ; les
+détails peuvent changer pendant la mise au point._
 
 1. Flasher l'image sur une microSD, brancher l'Ethernet et l'alimentation.
    Le premier démarrage prend une minute de plus : il agrandit la partition
@@ -353,7 +353,7 @@ dire sur une carte ; le reste est lu dans les sources. Détails et sources :
 | ------------------------------------------------------------ | :------------------: | :--------------------: |
 | Ethernet Gigabit (RTL8211F), RTC, LEDs, fréquence CPU variable | ✅ testé           | ✅                     |
 | microSD                                                      | ✅ testé ; 🩹 phase d'échantillonnage SDR104 (`7.3.7-5`) | ✅ |
-| eMMC                                                         | ✅ testé (lecture ; démarrer dessus, à tester) | ✅  |
+| eMMC                                                         | ✅ testé (lecture, démarrage) | ✅      |
 | USB 2.0 Type-A, boutons                                      | ✅ à tester          | ✅                     |
 | USB-C en mode périphérique                                   | ❔ à tester          | ✅                     |
 | M.2 Key-E (PCIe 2.1, Wi-Fi)                                  | 🩹 patch DTS ; testé : la RTL8822CE scanne | ✅ |
@@ -372,8 +372,8 @@ dire sur une carte ; le reste est lu dans les sources. Détails et sources :
 | ----- | -------------------------------------------------------------------------- | ------------- |
 | J0    | Squelette du dépôt, décisions, inventaire du matériel                      | ✅ terminé    |
 | J1    | U-Boot démarre sur microSD ; vérifications sur la carte                    | ✅ testé sur la carte |
-| J2    | Noyau 7.3.y en `.deb`, démarrage jusqu'au login Debian, matériel de base   | 🔧 Debian démarre sur les deux cartes (image de diagnostic) ; eMMC et carte Wi-Fi fonctionnent, une connexion Wi-Fi à tester |
-| J3    | Image flashable, installation sur eMMC, premier démarrage                  | 🔨 démarre depuis la microSD sur la carte ; eMMC à tester |
+| J2    | Noyau 7.3.y en `.deb`, démarrage jusqu'au login Debian, matériel de base   | 🔧 Debian démarre depuis la microSD et l'eMMC ; quelques lignes de materiel.md restent à tester |
+| J3    | Image flashable, installation sur eMMC, premier démarrage                  | ✅ démarre depuis la microSD et depuis l'eMMC sur la carte |
 | J4    | Builds en CI et GitHub Releases                                            | 🚧 en cours   |
 | J5    | Patches en amont, thermique, suivi de 7.3.y et des noyaux suivants         | 🚧 patches testés sur les cartes, à envoyer |
 
