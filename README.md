@@ -25,9 +25,9 @@ _Debian 13 on a mainline Linux 7.3 kernel for the FriendlyElec NanoPi Zero2 (RK3
 > [!WARNING]
 > **Work in progress.** On the board, U-Boot works (J1), and the diagnostic
 > image boots our kernel and Debian to the network. The microSD reads at
-> full speed with the sample phase fixed in `7.3.7-5` (to test). Still to
-> test: the normal image's own boot, the eMMC and the M.2 slot with a Wi-Fi
-> card, on a second board that has both
+> full speed with the sample phase fixed in `7.3.7-5`. Still to test: the
+> normal image's own boot, the eMMC and the M.2 slot with a Wi-Fi card, on a
+> second board that has both
 > ([bring-up](docs/bring-up.md), [roadmap](docs/roadmap.md)).
 
 <details>

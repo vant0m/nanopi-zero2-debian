@@ -109,7 +109,8 @@ All notable changes to this project are documented here. The format follows
   sets 270°, inside every window the tuning found with two cards. Found
   with the `sdmmc` and `sdphase` diagnostic sets: the same card reads
   1 GiB without an error at 180° to 315° (56–69 MB/s). Kernel packages
-  `7.3.7-5`, not yet tested on a board.
+  `7.3.7-5`; on the board, C1 then reads 55–68 MB/s in SDR104 without an
+  error.
 - The zram swap asked for zstd, which the kernel lacked
   (`CONFIG_ZRAM_BACKEND_ZSTD`). Kernel packages `7.3.7-4`.
   `systemd-networkd` no longer tries to take the DHCP server's host name.

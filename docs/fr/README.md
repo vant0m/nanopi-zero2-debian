@@ -25,8 +25,8 @@ _Debian 13 sur un noyau Linux 7.3 officiel pour la NanoPi Zero2 de FriendlyElec 
 > [!WARNING]
 > **En chantier.** Sur la carte, U-Boot fonctionne (J1), et l'image de
 > diagnostic démarre notre noyau et Debian jusqu'au réseau. La microSD lit à
-> pleine vitesse avec la phase d'échantillonnage corrigée dans `7.3.7-5` (à
-> tester). Reste à tester : le démarrage propre de l'image normale, l'eMMC et
+> pleine vitesse avec la phase d'échantillonnage corrigée dans `7.3.7-5`.
+> Reste à tester : le démarrage propre de l'image normale, l'eMMC et
 > le port M.2 avec une carte Wi-Fi, sur une deuxième carte qui a les deux
 > ([mise au point](mise-au-point.md), [feuille de route](feuille-de-route.md)).
 

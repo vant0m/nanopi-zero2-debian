@@ -28,9 +28,9 @@ le dépôt pour J0 et J4.
 - [x] Procédure de test : [mise-au-point.md](mise-au-point.md)
 - [x] Testé sur une carte : U-Boot démarre depuis la microSD, lance le test,
   voit la microSD, démarre l'USB et obtient une adresse DHCP
-  (`j1_dhcp=ok`, `j1_mmc1_sd=found`). Cette carte n'a pas de module eMMC :
-  l'eMMC, et lequel de l'eMMC ou de la microSD le BootROM essaie en premier,
-  attendent la deuxième carte, qui en a un.
+  (`j1_dhcp=ok`, `j1_mmc1_sd=found`). Cette carte (ZP1) n'a pas de module
+  eMMC : l'eMMC, et lequel de l'eMMC ou de la microSD le BootROM essaie en
+  premier, attendent ZP2, qui en a un.
 
 **Terminé quand** la carte affiche la bannière et le prompt d'U-Boot sur la
 console série, et voit la microSD, l'eMMC (`mmc list`) et le lien Ethernet.
@@ -88,10 +88,11 @@ console série, et voit la microSD, l'eMMC (`mmc list`) et le lien Ethernet.
   `sdphase` avec C1 a lu 1 Gio sans erreur avec les phases par défaut 180°,
   225°, 270° et 315° (56–69 Mo/s). Le patch `0005` fixe 270° (paquets
   `7.3.7-5`) ; les étapes pour l'envoyer sont dans [amont.md](amont.md).
-- [ ] `7.3.7-5` sur une carte : la microSD en SDR104 avec le patch `0005`,
-  avec C1 (image de diagnostic `sdmmc`).
-- [ ] La deuxième carte, avec un module eMMC et une RTL8822CE dans le port
-  M.2 : lequel de l'eMMC ou de la microSD le BootROM essaie en premier,
+- [x] `7.3.7-5` sur ZP1, avec C1 (image de diagnostic `sdmmc`) : SDR104
+  55–68 Mo/s, SDR50 47 Mo/s, High Speed 24 Mo/s, sans erreur, chaque réglage
+  sur 270°.
+- [ ] ZP2, avec un module eMMC et une RTL8822CE dans le port M.2 :
+  lequel de l'eMMC ou de la microSD le BootROM essaie en premier,
   l'eMMC (les images de diagnostic en lisent aussi 1 Gio), le PCIe et la
   carte Wi-Fi. Les tests jusqu'ici avaient un port vide (le contrôleur
   démarre et signale « Device not found ») ; `7.3.7-4` configure aussi
@@ -164,8 +165,8 @@ sans étape manuelle.
 - [ ] L'envoyer, une fois testé sur une carte avec la carte Wi-Fi.
 - [ ] Domaines d'alimentation (`0002`–`0004`) : un `Tested-by:` sur le fil
   amont, et `0004` seul ([amont.md](amont.md)).
-- [ ] La phase d'échantillonnage de la microSD (`0005`) : l'envoyer une fois
-  `7.3.7-5` testé sur une carte.
+- [ ] La phase d'échantillonnage de la microSD (`0005`) : testée sur ZP1
+  avec C1 ; l'envoyer, idéalement après C2 et ZP2.
 - Thermique : suivre le travail amont sur le `tsadc` du RK3528, ou garder un
   patch.
 - Remettre pstore/ramoops, dans une zone de la RAM que possède Linux
@@ -182,7 +183,7 @@ sans étape manuelle.
   Rockchip ne publie pas l'ordre du RK3528. Sur ses autres SoC le BootROM
   essaie l'eMMC avant la microSD, et des utilisateurs de NanoPi disent avoir
   dû effacer l'eMMC pour démarrer sur une carte : on s'attend donc à l'eMMC
-  d'abord ; la deuxième carte le dira. Une fois notre U-Boot lancé, depuis
+  d'abord ; ZP2 le dira. Une fois notre U-Boot lancé, depuis
   l'une ou l'autre, il cherche d'abord un système sur la microSD
   (`boot_targets=mmc1 mmc0 ...`).
 - Le port M.2 câble-t-il l'USB, pour le Bluetooth de la RTL8822CE ?
@@ -191,8 +192,8 @@ sans étape manuelle.
   sur eMMC. Un identifiant de système de fichiers propre à chaque carte
   réglerait ça (J5).
 
-Réponses obtenues : la première carte a 2 Go de RAM, pas de module eMMC et
-un port M.2 vide ; la deuxième a un module eMMC et la carte Wi-Fi, une
-Realtek RTL8822CE ; aucune n'a de broches montées pour l'UART de debug.
-Le réseau utilise `systemd-networkd` (choix par défaut ; `ifupdown` peut
-être installé à la place).
+Réponses obtenues : ZP1 a 2 Go de RAM, pas de module eMMC et un port M.2
+vide ; ZP2 a un module eMMC et la carte Wi-Fi, une Realtek RTL8822CE ;
+aucune n'a de broches montées pour l'UART de debug. Le réseau utilise
+`systemd-networkd` (choix par défaut ; `ifupdown` peut être installé à la
+place).

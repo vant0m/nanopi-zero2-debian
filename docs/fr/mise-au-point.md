@@ -239,7 +239,8 @@ toutes les phases marchent : 180°, 225°, 270° et 315° (`rk3528.dtsi` a
 90°). Il sert pour une carte dont le réglage passe à toutes les phases,
 comme la carte C1 ([materiel.md](materiel.md#testé-sur-une-carte)). Avec C1,
 les quatre lisent 1 Gio sans erreur là où 90° échouait : le patch `0005`
-fixe 270°, et le jeu `sdmmc` construit avec `7.3.7-5` le vérifie.
+fixe 270°, et le jeu `sdmmc` construit avec `7.3.7-5` l'a confirmé
+(55–68 Mo/s, sans erreur).
 
 Le noyau garde son log en RAM dès ses premiers messages, même sans console.
 Après un blocage, un **reset** (le bouton RESET, pas l'alimentation) laisse

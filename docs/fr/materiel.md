@@ -41,7 +41,7 @@ carte dans le port M.2.
 | Console série (UART0)            | ✅ `stdout-path = "serial0:1500000n8"`                                                         | ✅                     |
 | Ethernet Gigabit                 | ✅ `&gmac1`, `rgmii-id`, RTL8211F sur `&mdio1`. **Testé :** DHCP, 1000 Mb/s en duplex intégral    | ✅                     |
 | eMMC                             | ✅ `&sdhci`, 8 bits, HS200                                                                     | ✅                     |
-| microSD                          | ✅ `&sdmmc`, 4 bits, jusqu'à SDR104, bascule 1,8/3,3 V. **Testé** avec deux cartes, C1 (SanDisk Extreme 32 Go) et C2 (Samsung EVO Plus 32 Go), lecture de 1 Gio dans chaque mode : SDR50 (40 Mo/s) et High Speed (20 Mo/s) sans erreur sur les deux. En SDR104, quand le réglage trouve que toutes les phases marchent, le pilote se rabat sur la phase par défaut de `rk3528.dtsi`, 90°, et C1 échoue alors en lecture ; avec 180°, 225°, 270° ou 315° par défaut elle lit à 56–69 Mo/s sans erreur, et C2 lit à 55–58 Mo/s aux phases choisies par le réglage (241–281°). Le patch 0005 fixe 270° (`7.3.7-5`, pas encore testé sur une carte). L'arbre de FriendlyElec règle ce contrôleur à sa façon (`rockchip,use-v2-tuning`), ce qui manque en mainline | ✅                     |
+| microSD                          | ✅ `&sdmmc`, 4 bits, jusqu'à SDR104, bascule 1,8/3,3 V. **Testé** avec deux cartes, C1 (SanDisk Extreme 32 Go) et C2 (Samsung EVO Plus 32 Go), lecture de 1 Gio dans chaque mode : SDR50 (40 Mo/s) et High Speed (20 Mo/s) sans erreur sur les deux. En SDR104, quand le réglage trouve que toutes les phases marchent, le pilote se rabat sur la phase par défaut de `rk3528.dtsi`, 90°, et C1 échoue alors en lecture ; avec 180°, 225°, 270° ou 315° par défaut elle lit à 56–69 Mo/s sans erreur, et C2 lit à 55–58 Mo/s aux phases choisies par le réglage (241–281°). Le patch 0005 fixe 270° : avec `7.3.7-5`, C1 lit à 55–68 Mo/s en SDR104 et 47 Mo/s en SDR50, sans erreur. L'arbre de FriendlyElec règle ce contrôleur à sa façon (`rockchip,use-v2-tuning`), ce qui manque en mainline | ✅                     |
 | USB 2.0 Type-A hôte              | ✅ `&usb_host0_ehci`, `&usb_host0_ohci`, `&usb2phy_host`. Les contrôleurs démarrent ; aucun périphérique essayé | ✅                     |
 | USB-C en mode périphérique       | ❔ le contrôleur DWC3 est activé en `dr_mode = "otg"` ; mode gadget non testé                  | ✅                     |
 | RTC                              | ✅ HYM8563 sur `&i2c1`. **Testé :** garde l'heure d'un démarrage à l'autre                       | ✅                     |
@@ -58,10 +58,10 @@ carte dans le port M.2.
 
 ## Testé sur une carte
 
-Toutes les lignes viennent pour l'instant d'une seule carte : 2 Go de RAM,
-pas de module eMMC, port M.2 vide. Une deuxième carte, avec un module eMMC
-et une carte RTL8822CE dans le port M.2, est la suivante : les lignes eMMC,
-PCIe et Wi-Fi l'attendent.
+Deux cartes : **ZP1**, 2 Go de RAM, pas de module eMMC, port M.2 vide, sur
+laquelle toutes les lignes ci-dessous ont été testées ; et **ZP2**, avec un
+module eMMC (dont le contenu peut être effacé) et une carte RTL8822CE dans le
+port M.2, la suivante : les lignes eMMC, PCIe et Wi-Fi l'attendent.
 
 | Date       | Quoi                         | Résultat                                                                                       |
 | ---------- | ---------------------------- | ---------------------------------------------------------------------------------------------- |
@@ -77,6 +77,7 @@ PCIe et Wi-Fi l'attendent.
 | 2026-12-03 | Image de diagnostic B, noyau `7.3.7-3` (correctif de Jonas Karlman), console corrigée | ✅ comme A : les quatre variantes arrivent jusqu'à Debian, écrivent leurs journaux et redémarrent seules ; 1000 Mb/s, un bail DHCP dans trois d'entre elles (la variante 2 d'un autre sous-réseau, la variante 3 aucun en 30 s : la mise à jour d'un équipement réseau avait fait tomber le VLAN de la carte, rien du côté de la carte). Les deux correctifs des domaines d'alimentation fonctionnent. microSD : lectures anticipées en échec dans trois variantes (8 dans la première), aucune dans la deuxième, et « Card stuck being busy » au démarrage dans la quatrième : ça change d'un démarrage à l'autre, à la même vitesse. La carte ou le noyau : voir la ligne suivante |
 | 2026-12-03 | Image de diagnostic `sdmmc`, noyau `7.3.7-4`, deux microSD : C1 (SanDisk Extreme 32 Go, `SE32G`) et C2 (Samsung EVO Plus 32 Go, `EB2MW`) | 🔎 lecture de 1 Gio dans chaque mode. C2 : SDR104 55–58 Mo/s (phases réglées 241° et 247°), SDR50 39 Mo/s, High Speed 20 Mo/s, sans erreur. C1 : SDR50 40 Mo/s et High Speed 20 Mo/s, sans erreur. C1 en SDR104 : la lecture a échoué après 8 Mio au premier démarrage, où chaque réglage a trouvé que toutes les phases marchent et a pris la phase par défaut, 90° ; au quatrième, le réglage a trouvé une fenêtre et choisi 281°, et 1 Gio a été lu sans erreur (20 Mo/s). Le bloc de réglage de C1 passe à toutes les phases, ses données non, et la phase par défaut ne convient pas à cette carte mère (ligne suivante). Les deux correctifs de `7.3.7-4` marchent : zstd pour zram, pas de nom d'hôte venu du DHCP. Un bail DHCP à chaque démarrage |
 | 2026-12-03 | Image de diagnostic `sdphase`, noyau `7.3.7-4`, carte C1 | ✅ SDR104 avec la phase d'échantillonnage par défaut à 180°, 225°, 270° et 315° (U-Boot modifie le device tree). Dans les quatre, le réglage a trouvé que toutes les phases marchent et a pris la phase par défaut ; 1 Gio lu sans erreur, sans nouveau réglage ni réinitialisation : 56, 67, 69 et 68 Mo/s. C1 lit bien dès que la phase est la bonne : le problème venait de 90°, pas de la carte. Le patch 0005 fixe 270° dans `7.3.7-5` |
+| 2026-12-03 | Image de diagnostic `sdmmc`, noyau `7.3.7-5` (patch 0005), ZP1, carte C1 | ✅ 1 Gio lu dans chaque mode, sans erreur, nouveau réglage ni réinitialisation : SDR104 55 et 68 Mo/s, SDR50 47 Mo/s, High Speed 24 Mo/s. Chaque réglage a trouvé que toutes les phases marchent et a pris 270°, en SDR50 aussi. `vN.started` et le rapport montrent notre U-Boot (`2026.10-g5508406582f6`, `boot_targets=mmc1 mmc0 ...`). Un bail DHCP à chaque démarrage. La RTC avait perdu l'heure pendant que la carte était hors tension ; NTP l'a remise au premier démarrage. « mmc0: Failed to initialize a non-removable card » : ZP1 n'a pas de module eMMC |
 
 ## Chargeur d'amorçage
 
@@ -98,15 +99,22 @@ Voir l'[ADR 0003](../adr/0003-rockchip-binaries-for-ddr-init-and-bl31.md)
   se font donc sans console ([mise-au-point.md](mise-au-point.md)).
 - Ce que le BootROM essaie en premier, l'eMMC ou la microSD. La carte du
   test J1 n'avait pas d'eMMC, et Rockchip ne publie pas l'ordre du RK3528 ;
-  sur ses autres SoC l'eMMC passe en premier. La deuxième carte le dira.
+  sur ses autres SoC l'eMMC passe en premier. ZP2 le dira.
   Notre U-Boot, lui, cherche d'abord sur la microSD (`boot_targets=mmc1 mmc0
   ...`, `mmc1` étant `&sdmmc`).
 - Si le port M.2 câble l'USB, pour le Bluetooth de la RTL8822CE.
 - Si 270° convient à d'autres cartes microSD et à d'autres Zero2 : la bonne
   phase dépend du routage de la carte mère et de la carte microSD. Testé
-  avec C1 sur une carte mère ; `7.3.7-5` sur la deuxième, avec C1, est le
-  prochain test. Pourquoi C1 a lu à 20 Mo/s à 281° réglés (jeu `sdmmc`,
-  variante 4) mais à 68 Mo/s à 270° n'est pas connu.
+  avec C1 sur ZP1 ; C2 et ZP2 sont les suivantes. Pourquoi C1 a lu à
+  20 Mo/s à 281° réglés (jeu `sdmmc` avec `7.3.7-4`, variante 4) mais à
+  68 Mo/s à 270° n'est pas connu.
+- Pourquoi la variante 1 lit plus lentement que les autres : 55–56 Mo/s
+  contre 67–69, dans le jeu `sdphase` (à 180°) et avec `7.3.7-5` (à 270°).
+  Sans doute le premier démarrage : il agrandit le système de fichiers, et
+  ext4 initialise ensuite les nouvelles tables d'inodes en arrière-plan
+  pendant la lecture. Pas vérifié.
+- Si la RTC peut garder l'heure carte hors tension : celle de ZP1 l'avait
+  perdue (2026-12-03).
 - La température de la carte en charge, sans bridage thermique.
 
 [cnx]: https://www.cnx-software.com/2024/09/13/nanopi-zero2-tiny-headless-arm-linux-computer-with-gigabit-ethernet-usb-port-and-m-2-key-e-socket/

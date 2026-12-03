@@ -230,7 +230,7 @@ works: 180°, 225°, 270° and 315° (`rk3528.dtsi` has 90°). It is for a card
 whose tuning passes at every phase, such as card C1
 ([hardware.md](hardware.md#tested-on-a-board)). With C1, all four read
 1 GiB without an error where 90° failed: patch `0005` sets 270°, and the
-`sdmmc` set built with `7.3.7-5` checks it.
+`sdmmc` set built with `7.3.7-5` confirmed it (55–68 MB/s, no error).
 
 The kernel keeps its log in RAM from its first messages, even with no
 console. After a board stops, a **reset** (the RESET button, not the power)

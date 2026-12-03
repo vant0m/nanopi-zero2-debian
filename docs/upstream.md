@@ -116,9 +116,9 @@ element. Results in [hardware.md](hardware.md#tested-on-a-board).
 
 **Before sending:**
 
-1. **Test `7.3.7-5` on a board** with the same cards, so the message can
-   say the patch itself was tested and not only the U-Boot edit of the
-   `sdphase` set. Better still on a second board.
+1. **Tested with `7.3.7-5`** on ZP1 with C1: SDR104 55 and 68 MB/s, SDR50
+   47 MB/s, no error (the patch's message says so). Worth adding before
+   sending: C2 at 270°, and a second board.
 2. **Rebase it on the Rockchip tree** (`for-next`, as for 0001): in 7.4 the
    NanoPi boards' common parts moved to `rk3528-nanopi.dtsi`. Keep the
    property in `rk3528-nanopi-zero2.dts` unless it is tested on the other

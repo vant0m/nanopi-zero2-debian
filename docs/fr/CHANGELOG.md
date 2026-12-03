@@ -117,7 +117,8 @@ Les changements notables du projet sont consignés ici. Le format suit
   270°, dans toutes les fenêtres trouvées par le réglage avec deux cartes.
   Trouvé avec les jeux de diagnostic `sdmmc` et `sdphase` : la même carte
   lit 1 Gio sans erreur de 180° à 315° (56–69 Mo/s). Paquets du noyau
-  `7.3.7-5`, pas encore testés sur une carte.
+  `7.3.7-5` ; sur la carte, C1 lit alors à 55–68 Mo/s en SDR104 sans
+  erreur.
 - Le swap zram demandait zstd, absent du noyau
   (`CONFIG_ZRAM_BACKEND_ZSTD`). Paquets du noyau `7.3.7-4`.
   `systemd-networkd` n'essaie plus de prendre le nom d'hôte du serveur DHCP.

@@ -29,5 +29,7 @@ The words this project uses, in the sense it uses them.
 | **Variant set**         | The four variants of a diagnostic image, chosen with `DIAG_SET`: `boot` (kernel arguments, device trees), `sdmmc` (microSD bus modes), `sdphase` (default sample phases). |
 | **SDR104, SDR50, High Speed** | microSD bus modes: 150 and 100 MHz at 1.8 V, tuned; 50 MHz at 3.3 V, not tuned.                  |
 | **Tuning, sample phase** | In SDR104 and SDR50, the controller tries each phase at which it can sample the card's data and keeps the middle of the window that works. When every phase works, `dw_mmc-rockchip` uses the device tree's `rockchip,default-sample-phase`. |
+| **ZP1, ZP2**            | The project's two boards: ZP1 (2 GB, no eMMC module, empty M.2 slot), ZP2 (an eMMC module whose content can be erased, an RTL8822CE in the M.2 slot). |
+| **C1, C2**              | The test microSD cards: a SanDisk Extreme 32 GB and a Samsung EVO Plus 32 GB.                            |
 | **Upstream-Status**     | Line in each patch saying whether it was sent upstream, and where.                                       |
 | **J0…J5**               | The roadmap's milestones (`docs/roadmap.md`).                                                            |

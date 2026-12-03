@@ -124,10 +124,9 @@ toutes et n'a pas besoin de l'élément de retard fin. Résultats dans
 
 **Avant d'envoyer :**
 
-1. **Tester `7.3.7-5` sur une carte** avec les mêmes cartes microSD, pour
-   que le message dise que le patch lui-même a été testé, pas seulement la
-   modification par U-Boot du jeu `sdphase`. Mieux encore sur une deuxième
-   carte.
+1. **Testé avec `7.3.7-5`** sur ZP1 avec C1 : SDR104 55 et 68 Mo/s, SDR50
+   47 Mo/s, sans erreur (le message du patch le dit). Utile avant l'envoi :
+   C2 à 270°, et une deuxième carte.
 2. **Le rebaser sur l'arbre Rockchip** (`for-next`, comme 0001) : dans 7.4
    les parties communes des NanoPi sont passées dans `rk3528-nanopi.dtsi`.
    Garder la propriété dans `rk3528-nanopi-zero2.dts` tant qu'elle n'est pas
