@@ -12,7 +12,8 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SKIP = {"build", "out", ".git"}
+# Build trees and outputs (build/, build-b/, out/, out-b/, as in .gitignore).
+SKIP = re.compile(r"\.git|(build|out)(-.*)?")
 PATTERNS = [
     re.compile(r"\]\(([^)\s]+)\)"),  # [text](path)
     re.compile(r"^\[[^\]]+\]:\s+(\S+)", re.M),  # [ref]: path
@@ -30,7 +31,7 @@ def main():
     files = [
         p
         for p in ROOT.rglob("*.md")
-        if not SKIP.intersection(p.relative_to(ROOT).parts)
+        if not any(SKIP.fullmatch(part) for part in p.relative_to(ROOT).parts)
     ]
     for md in sorted(files):
         for link in links(md.read_text(encoding="utf-8")):
