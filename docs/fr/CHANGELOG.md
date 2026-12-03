@@ -7,6 +7,14 @@ Les changements notables du projet sont consignés ici. Le format suit
 
 ## [Non publié]
 
+### Corrigé
+
+- CI : un tag `v*` lançait `build.yml` deux fois, seul et par
+  `release.yml`, dans le même groupe de concurrence, si bien que l'un
+  annulait l'autre : la release de v0.1.0 a perdu son build. `build.yml` ne
+  tourne plus que sur les pushes de branches, et son groupe porte le nom du
+  workflow appelant.
+
 ## [0.1.0] — 2026-12-03
 
 Première version : Debian 13 avec Linux 7.3.7 pour la NanoPi Zero2, qui démarre depuis la microSD et l'eMMC, testée sur deux cartes.

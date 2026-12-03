@@ -12,6 +12,10 @@ name: Build
 # v* tag. Runs on every branch, so work is checked before it reaches main.
 on:
   push:
+    # Branches only: a v* tag is built by release.yml, which calls this
+    # workflow. A second run for the tag shared the release's concurrency
+    # group and cancelled its build (v0.1.0's first run).
+    branches: ["**"]
   pull_request:
   workflow_dispatch:
   workflow_call:
@@ -20,7 +24,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: build-${{ github.ref }}
+  # When release.yml calls this file, github.workflow is "Release": a
+  # release's build and a push's build never share a group.
+  group: ${{ github.workflow }}-${{ github.ref }}
   # Keep every run on main; on other branches, a new push replaces the old run.
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 

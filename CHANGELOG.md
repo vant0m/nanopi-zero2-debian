@@ -7,6 +7,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- CI: a `v*` tag started `build.yml` twice, on its own and through
+  `release.yml`, in the same concurrency group, so one cancelled the other:
+  v0.1.0's release lost its build. `build.yml` now runs on branch pushes
+  only, and its group carries the calling workflow's name.
+
 ## [0.1.0] — 2026-12-03
 
 First release: Debian 13 with Linux 7.3.7 for the NanoPi Zero2, booting from microSD and from eMMC, tested on two boards.
