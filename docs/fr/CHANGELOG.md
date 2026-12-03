@@ -9,6 +9,14 @@ Les changements notables du projet sont consignés ici. Le format suit
 
 ### Corrigé
 
+- L'image de diagnostic, une fois ses quatre variantes faites, pouvait
+  démarrer un autre système : sans ordinateur sur le port USB-C, `ums`
+  rendait la main et le script se terminait, si bien qu'U-Boot démarrait le
+  système suivant qu'il trouvait. Sur ZP2, c'était celui de l'eMMC, dont le
+  `root=LABEL=rootfs` a monté le système de fichiers racine de la carte.
+  U-Boot reste maintenant sur l'état final (rouge allumée, verte éteinte)
+  jusqu'à la coupure du courant.
+
 - CI : un tag `v*` lançait `build.yml` deux fois, seul et par
   `release.yml`, dans le même groupe de concurrence, si bien que l'un
   annulait l'autre : la release de v0.1.0 a perdu son build. `build.yml` ne

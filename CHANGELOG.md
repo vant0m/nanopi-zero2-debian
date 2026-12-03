@@ -9,6 +9,13 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- The diagnostic image, once its four variants were done, could go on to
+  boot another system: without a computer on the USB-C port, `ums`
+  returned and the script ended, so U-Boot booted the next system it found.
+  On ZP2 that was the eMMC's, whose `root=LABEL=rootfs` mounted the card's
+  root file system. U-Boot now stays on the finished state (red on, green
+  off) until the power is cut.
+
 - CI: a `v*` tag started `build.yml` twice, on its own and through
   `release.yml`, in the same concurrency group, so one cancelled the other:
   v0.1.0's release lost its build. `build.yml` now runs on branch pushes

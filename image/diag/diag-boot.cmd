@@ -21,7 +21,8 @@
 #
 # LEDs: green on, red off = U-Boot started the kernel (if the board stops
 # like this, the kernel stopped before its LED driver); red beating = Linux
-# runs; red on, green off = finished, the card is on the USB-C cable.
+# runs; red on, green off = finished, the card is on the USB-C cable, and
+# U-Boot stays there until the power is cut.
 #
 # The image build replaces @RELEASE@, @LOGBUF_ADDR@ and @LOGBUF_SIZE@ (the
 # log buffer's physical address, with the kernel at 0x02000000), and the
@@ -64,8 +65,14 @@ if itest.s "${variant}" == "done"; then
 	echo "== diagnostic boot: all variants done, showing the card on USB-C"
 	led led-1 off
 	led led-0 on
-	ums 0 ${devtype} ${devnum}
-	exit
+	# Stay here until the power is cut. Without a computer on the USB-C
+	# port, ums returns, and an exit would let U-Boot boot the next system
+	# it finds: on ZP2, the eMMC's, whose root=LABEL=rootfs then mounted the
+	# card's root file system.
+	while itest 1 -eq 1; do
+		ums 0 ${devtype} ${devnum}
+		sleep 2
+	done
 fi
 
 setenv diag_fdt zero2-full.dtb
