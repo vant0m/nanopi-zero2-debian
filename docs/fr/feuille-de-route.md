@@ -193,5 +193,6 @@ sans étape manuelle.
 
 Réponses obtenues : la première carte a 2 Go de RAM, pas de module eMMC et
 un port M.2 vide ; la deuxième a un module eMMC et la carte Wi-Fi, une
-Realtek RTL8822CE ; aucune n'a de broches montées pour l'UART de debug. Le réseau utilise `systemd-networkd` (choix par défaut ;
-`ifupdown` peut être installé à la place).
+Realtek RTL8822CE ; aucune n'a de broches montées pour l'UART de debug.
+Le réseau utilise `systemd-networkd` (choix par défaut ; `ifupdown` peut
+être installé à la place).
