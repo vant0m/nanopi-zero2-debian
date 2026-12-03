@@ -19,6 +19,10 @@ openssh-server
 # Network: systemd-networkd (part of systemd), tools, firewall
 iproute2
 iputils-ping
+# ping without root: Debian 13's ping relies on net.ipv4.ping_group_range,
+# which this package sets; ping only recommends it, and mmdebstrap installs
+# no recommended packages.
+linux-sysctl-defaults
 nftables
 ethtool
 curl
