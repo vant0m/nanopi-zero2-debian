@@ -51,10 +51,31 @@ run ls -l /dev/ttyGS0
 
 section "PCIe and Wi-Fi (M.2)"
 run lspci -nnk
+run sh -c 'lspci -vv | grep -E "^[0-9a-f]|LnkCap:|LnkSta:"'
 run sh -c 'lsmod | grep -E "rtw88|cfg80211|mac80211|btusb|btrtl"'
 run iw dev
 run rfkill list
 run ls /sys/class/bluetooth
+# A Wi-Fi scan, without the networks' names: how many answer, and on which
+# frequencies. An interface that is down is brought up for it, then down again.
+for w in /sys/class/net/*/wireless; do
+	[ -e "$w" ] || continue
+	dev=${w%/wireless}
+	dev=${dev##*/}
+	printf '$ iw dev %s scan (number of networks and frequencies only)\n' "$dev"
+	was_down=
+	if ! ip link show "$dev" | grep -q '[<,]UP[,>]'; then
+		was_down=1
+		ip link set "$dev" up 2>&1
+		sleep 2
+	fi
+	iw dev "$dev" scan 2>&1 | awk '
+		/^BSS / { n++ }
+		/^[ \t]*freq:/ { f[int($2)] = 1 }
+		/^command failed|^Usage/ { print; failed = 1 }
+		END { if (!failed) { printf "%d networks, MHz:", n; for (k in f) printf " %d", k; print "" } }'
+	if [ -n "$was_down" ]; then ip link set "$dev" down; fi
+done
 
 section "RTC"
 show /sys/class/rtc/rtc0/name /sys/class/rtc/rtc0/date /sys/class/rtc/rtc0/time
