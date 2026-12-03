@@ -6,8 +6,9 @@ Ce que possède la NanoPi Zero2, et ce que chaque noyau prend en charge. La
 colonne « officiel » vient de la lecture des sources de Linux 7.3
 (`rk3528.dtsi`, `rk3528-nanopi-zero2.dts`). La colonne « constructeur » vient
 des fichiers `rk3528-nanopi-rev01.dts` et `rk3528-nanopi-common.dtsi` de
-FriendlyElec (branche `nanopi6-v6.1.y`, 6.1.141). **Rien n'a encore été testé
-sur une carte** ; chaque ligne deviendra ✅ / ❌ « testé » pendant J2.
+FriendlyElec (branche `nanopi6-v6.1.y`, 6.1.141). Ce qui a été essayé sur une
+carte est sous [Testé sur une carte](#testé-sur-une-carte) ; une ligne
+ci-dessous devient ✅ / ❌ « testé » quand un rapport le confirme.
 
 ## La carte
 
@@ -61,9 +62,11 @@ l'UART de debug.
 | 2026-12-02 | Image de test J1 (U-Boot)    | ✅ démarre depuis la microSD ; microSD vue ; USB démarré ; l'Ethernet obtient une adresse DHCP. Pas d'eMMC, pas de clé USB |
 | 2026-12-02 | Image, noyau `7.3.7-1`       | ❌ le noyau s'est arrêté avant le pilote des LEDs (LED rouge fixe, pas de réseau) |
 | 2026-12-02 | Image, noyau `7.3.7-2` (sans ramoops) | ❌ pareil |
-| 2026-12-03 | Image A, noyau `7.3.7-3` (correctif de Daniel Bozeman) | 🟡 le noyau passe le plantage : la LED rouge bat (déclencheur heartbeat). Pas encore de réseau ; l'image de diagnostic avec ce noyau vient ensuite |
-| 2026-12-02 | Image de diagnostic, log du noyau capturé après RESET | 🔎 le noyau va loin (4 CPU, PSCI, mémoire, SCMI) et meurt dans le pilote des domaines d'alimentation Rockchip : mettre au repos PD_RKVENC/VO/VPU, qui n'ont pas d'interrupteur, fait échouer la lecture suivante du PMU (`synchronous external abort` dans `rockchip_pmu_set_idle_request`). Pareil avec toutes les variantes. Corrigé par `kernel/patches/0002`–`0004` (paquets `7.3.7-3`), à tester |
 | 2026-12-02 | Image de diagnostic, premier jeu de variantes | ❌ U-Boot a chargé noyau, initramfs et device tree et lancé le noyau dans les quatre (`diag_stage=booti`) ; aucune n'a atteint l'initramfs : ni notre patch du device tree, ni le gadget USB, la fréquence CPU, les horloges ou les domaines d'alimentation |
+| 2026-12-02 | Image de diagnostic, log du noyau capturé après RESET | 🔎 le noyau va loin (4 CPU, PSCI, mémoire, SCMI) et meurt dans le pilote des domaines d'alimentation Rockchip : mettre au repos PD_RKVENC/VO/VPU, qui n'ont pas d'interrupteur, fait échouer la lecture suivante du PMU (`synchronous external abort` dans `rockchip_pmu_set_idle_request`). Pareil avec toutes les variantes. Corrigé par `kernel/patches/0002`–`0004` (paquets `7.3.7-3`) : les images A et B ci-dessous le passent |
+| 2026-12-03 | Image A, noyau `7.3.7-3` (correctif de Daniel Bozeman) | 🟡 le noyau passe le plantage : la LED rouge bat (déclencheur heartbeat). Pas de réseau : init se bloque, voir la ligne de diagnostic plus bas |
+| 2026-12-03 | Image B, noyau `7.3.7-3` (correctif de Jonas Karlman) | 🟡 comme A : la LED rouge bat, pas de réseau, pour la même raison. Les deux correctifs passent le plantage |
+| 2026-12-03 | Image de diagnostic, noyau `7.3.7-3` | 🔎 le noyau démarre jusqu'au bout : contrôleur Ethernet trouvé (RGMII), microSD en SDR104 avec ses deux partitions, puis `Run /init`. Dans les variantes 1 à 3, plus rien ensuite, et le système de fichiers racine n'est jamais monté ; la variante 4, sans le gadget série USB, le monte. Cause : `/dev/console` était le gadget (`console=ttyGS0`), et y écrire bloque tant qu'un ordinateur n'a pas ouvert le port : sur un chargeur, init restait bloqué à son premier message. Corrigé en mettant l'UART0 en dernier sur la ligne de commande ([ADR 0004](../adr/0004-a-console-without-a-debug-uart.md), en anglais), à tester |
 
 ## Chargeur d'amorçage
 

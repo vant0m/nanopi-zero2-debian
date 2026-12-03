@@ -79,6 +79,13 @@ OUT_DIR=out-b ./rootfs/build.sh && sudo OUT_DIR=out-b ./image/mk-image.sh
 Whichever boots (or both) goes into the report on the thread: the board,
 the kernel version, the crash without the fix, and the result of each.
 
+**On the board (2026-12-03):** both get past the crash. With either, the
+kernel runs on into the initramfs and the red LED's heartbeat starts, where
+`7.3.7-2` died in the power-domain driver. The rest of the boot (network,
+PCIe, Wi-Fi) waited on an unrelated fix of our own (the console,
+[ADR 0004](adr/0004-a-console-without-a-debug-uart.md)); the report goes
+out once a full boot is confirmed.
+
 [thread]: https://ratatoskr.run/linux-rockchip/2026/04/3492434/t
 
 **After sending:** set the patch's `Upstream-Status:` to

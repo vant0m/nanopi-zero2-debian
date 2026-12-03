@@ -6,8 +6,9 @@ What the NanoPi Zero2 has, and what each kernel supports. The mainline
 column comes from reading the Linux 7.3 sources (`rk3528.dtsi`,
 `rk3528-nanopi-zero2.dts`). The vendor column comes from FriendlyElec's
 `rk3528-nanopi-rev01.dts` and `rk3528-nanopi-common.dtsi` (branch
-`nanopi6-v6.1.y`, 6.1.141). **Nothing has been tested on a board yet**; each
-line turns into ✅ / ❌ "tested" during J2.
+`nanopi6-v6.1.y`, 6.1.141). What has been tried on a board is under
+[Tested on a board](#tested-on-a-board); a line below turns into ✅ / ❌
+"tested" once a report confirms it.
 
 ## The board
 
@@ -60,9 +61,11 @@ Realtek RTL8822CE Wi-Fi card in the M.2 slot (PCIe ID seen as
 | 2026-12-02 | J1 test image (U-Boot)   | ✅ starts from microSD; microSD seen; USB started; Ethernet gets a DHCP address. No eMMC fitted, no USB stick |
 | 2026-12-02 | Image, kernel `7.3.7-1`  | ❌ the kernel stopped before the LED driver (red LED steady, no network) |
 | 2026-12-02 | Image, kernel `7.3.7-2` (no ramoops) | ❌ same |
-| 2026-12-03 | Image A, kernel `7.3.7-3` (Daniel Bozeman's fix) | 🟡 the kernel runs past the crash: the red LED beats (heartbeat trigger). No network yet; the diagnostic image with this kernel comes next |
-| 2026-12-02 | Diagnostic image, kernel log captured after RESET | 🔎 the kernel boots far (4 CPUs, PSCI, memory, SCMI) and dies in the Rockchip power-domain driver: idling PD_RKVENC/VO/VPU, which have no power switch, makes the next PMU read fault (`synchronous external abort` in `rockchip_pmu_set_idle_request`). Same with every variant. Fixed by `kernel/patches/0002`–`0004` (packages `7.3.7-3`), to test |
 | 2026-12-02 | Diagnostic image, first set of variants | ❌ U-Boot loaded the kernel, initramfs and device tree and started the kernel in all four (`diag_stage=booti`); no variant reached the initramfs: not our device tree patch, not the USB gadget, CPU frequency scaling, clocks or power domains |
+| 2026-12-02 | Diagnostic image, kernel log captured after RESET | 🔎 the kernel boots far (4 CPUs, PSCI, memory, SCMI) and dies in the Rockchip power-domain driver: idling PD_RKVENC/VO/VPU, which have no power switch, makes the next PMU read fault (`synchronous external abort` in `rockchip_pmu_set_idle_request`). Same with every variant. Fixed by `kernel/patches/0002`–`0004` (packages `7.3.7-3`): images A and B below get past it |
+| 2026-12-03 | Image A, kernel `7.3.7-3` (Daniel Bozeman's fix) | 🟡 the kernel runs past the crash: the red LED beats (heartbeat trigger). No network: init hangs, see the diagnostic row below |
+| 2026-12-03 | Image B, kernel `7.3.7-3` (Jonas Karlman's fix) | 🟡 the same as A: the red LED beats, no network, for the same reason. Both fixes get past the crash |
+| 2026-12-03 | Diagnostic image, kernel `7.3.7-3` | 🔎 the kernel boots through: Ethernet controller found (RGMII), microSD in SDR104 with both partitions, then `Run /init`. In variants 1–3 nothing follows, and the root file system is never mounted; variant 4, without the USB serial gadget, mounts it. Cause: `/dev/console` was the gadget (`console=ttyGS0`), and writing to it blocks until a computer opens the port, so on a charger init hung at its first message. Fixed by putting UART0 last on the command line ([ADR 0004](adr/0004-a-console-without-a-debug-uart.md)), to test |
 
 ## Bootloader
 

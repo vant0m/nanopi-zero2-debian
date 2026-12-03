@@ -51,7 +51,8 @@ console série, et voit la microSD, l'eMMC (`mmc list`) et le lien Ethernet.
     et `btrtl` si le port câble le Bluetooth USB de la carte.
   - **Stockage :** eMMC, SD, ext4, btrfs, zram.
   - **Une console sans UART de debug** ([ADR 0004](../adr/0004-a-console-without-a-debug-uart.md)) :
-    gadget série USB sur le port USB-C (`ttyGS0`), netconsole, `panic=10`.
+    gadget série USB sur le port USB-C (`ttyGS0`), l'UART0 comme
+    `/dev/console`, netconsole, `panic=10`.
 - [x] Patch : `0001` PCIe et port M.2 (`Upstream-Status: Pending`).
 - [x] Premier test sur la carte : le noyau s'est arrêté avant le pilote des
   LEDs. Une zone ramoops dans la mémoire que garde BL31 a été retirée
@@ -64,7 +65,14 @@ console série, et voit la microSD, l'eMMC (`mmc list`) et le lien Ethernet.
   d'alimentation Rockchip (mise au repos de domaines sans interrupteur). Un
   bogue amont connu sur cette carte, avec un correctif proposé en mars 2026
   et pas encore intégré : patches `0002`–`0004` (paquets `7.3.7-3`).
-- [ ] L'image corrigée testée sur la carte.
+- [x] Les images corrigées testées sur la carte : les deux correctifs amont
+  (images A et B) passent le plantage, la LED rouge bat.
+- [x] Deuxième passage du diagnostic : init restait bloqué à son premier
+  message, parce que `/dev/console` était le gadget série USB, dont les
+  écritures bloquent sans ordinateur sur le port. L'UART0 est maintenant la
+  dernière console (ADR 0004).
+- [ ] L'image avec le correctif de la console testée sur la carte : réseau,
+  SSH, `nanopi-report`.
 - [x] `kernel/test/smoke.sh` : contenu des paquets, device tree, démarrage
   jusqu'à l'espace utilisateur dans QEMU sur un Cortex-A53.
 - [ ] Testé sur une carte, avec l'image de J3.

@@ -83,6 +83,14 @@ OUT_DIR=out-b ./rootfs/build.sh && sudo OUT_DIR=out-b ./image/mk-image.sh
 Celle qui démarre (ou les deux) va dans le rapport sur le fil : la carte, la
 version du noyau, le plantage sans correctif, et le résultat de chacune.
 
+**Sur la carte (2026-12-03) :** les deux passent le plantage. Avec l'une ou
+l'autre, le noyau continue jusqu'à l'initramfs et la LED rouge se met à
+battre, là où `7.3.7-2` mourait dans le pilote des domaines d'alimentation.
+La suite du démarrage (réseau, PCIe, Wi-Fi) attendait un correctif sans
+rapport, chez nous (la console,
+[ADR 0004](../adr/0004-a-console-without-a-debug-uart.md), en anglais) ; le
+rapport partira quand un démarrage complet sera confirmé.
+
 [thread]: https://ratatoskr.run/linux-rockchip/2026/04/3492434/t
 
 **Après l'envoi :** passer le `Upstream-Status:` du patch à

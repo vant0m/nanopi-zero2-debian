@@ -49,7 +49,8 @@ console, sees the microSD, the eMMC (`mmc list`) and the Ethernet link.
     `btrtl` if the slot carries the card's USB Bluetooth.
   - **Storage:** eMMC, SD, ext4, btrfs, zram.
   - **A console without a debug UART** ([ADR 0004](adr/0004-a-console-without-a-debug-uart.md)):
-    USB serial gadget on the USB-C port (`ttyGS0`), netconsole, `panic=10`.
+    USB serial gadget on the USB-C port (`ttyGS0`), UART0 as `/dev/console`,
+    netconsole, `panic=10`.
 - [x] Patch: `0001` PCIe and the M.2 slot (`Upstream-Status: Pending`).
 - [x] First board test: the kernel stopped before the LED driver. A ramoops
   region inside the memory BL31 keeps was removed (packages `7.3.7-2`), but
@@ -62,7 +63,13 @@ console, sees the microSD, the eMMC (`mmc list`) and the Ethernet link.
   that have no power switch). A known upstream bug on this board, with a
   fix proposed in March 2026 and not merged yet: patches `0002`–`0004`
   (packages `7.3.7-3`).
-- [ ] The fixed image tested on the board.
+- [x] The fixed images tested on the board: both upstream fixes (images A
+  and B) get past the crash, the red LED beats.
+- [x] Second diagnostic run: init hung at its first message, because
+  `/dev/console` was the USB serial gadget, whose writes block without a
+  computer on the port. UART0 is now the last console (ADR 0004).
+- [ ] The image with the console fix tested on the board: network, SSH,
+  `nanopi-report`.
 - [x] `kernel/test/smoke.sh`: package contents, device tree, boot to
   userspace in QEMU on a Cortex-A53.
 - [ ] Tested on a board, with the J3 image.
