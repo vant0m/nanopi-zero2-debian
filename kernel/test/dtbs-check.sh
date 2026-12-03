@@ -29,7 +29,9 @@ touch "$SRC/$DTS"
 output=$(make -C "$SRC" O="$OBJ" ARCH=arm64 CHECK_DTBS=y "$DTB" 2>&1)
 printf '%s\n' "$output" | sed 's/^/  /'
 # dtc prints "Warning (...)", dt-validate "<file>.dtb: <node>: <problem>".
-if printf '%s\n' "$output" | grep -qE '[Ww]arning|[Ee]rror|\.dtb: '; then
+# A here-string, not a pipe: under pipefail, grep -q stopping early would
+# make a long output with a warning look clean.
+if grep -qE '[Ww]arning|[Ee]rror|\.dtb: ' <<<"$output"; then
 	die "the device tree does not match its bindings"
 fi
 log "No warnings"

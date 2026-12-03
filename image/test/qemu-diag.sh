@@ -14,7 +14,7 @@ ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 # shellcheck source=lib/common.sh
 . "$ROOT/lib/common.sh"
 
-need_tools qemu-system-aarch64 xz debugfs mtype sfdisk timeout
+need_tools qemu-system-aarch64 xz debugfs mcopy sfdisk timeout
 IMAGE=${1:-$(find "${OUT_DIR:-$ROOT/out}/image" -name 'nanopi-zero2-diag-*.img.xz' -printf '%T@ %p\n' 2>/dev/null | sort -n | tail -1 | cut -d' ' -f2-)}
 [[ -n $IMAGE && -f $IMAGE ]] || die "no diagnostic image: run image/mk-diag-image.sh, or give one"
 
@@ -42,7 +42,13 @@ partuuid=${partuuid,,}
 
 # QEMU boots with its own console below; the board uses boot.scr's.
 fat="$work/disk.img@@16M"
-cmdline=$(mtype -i "$fat" ::/boot.scr 2>/dev/null | sed -n '/^setenv bootargs "/{s/^setenv bootargs "//;s/"$//;p;q}')
+# Files are copied out of the FAT before being searched: "mtype | grep -q"
+# fails under pipefail when grep stops reading early.
+fatcopy() { # NAME: copy ::/NAME to $work/NAME, empty if missing
+	mcopy -n -i "$fat" "::/$1" "$work/$1" 2>/dev/null || : >"$work/$1"
+}
+fatcopy boot.scr
+cmdline=$(sed -n '/^setenv bootargs "/{s/^setenv bootargs "//;s/"$//;p;q}' "$work/boot.scr")
 if [[ -z $cmdline ]]; then
 	fail "no kernel command line in boot.scr"
 elif console=$(check_board_console "$cmdline"); then
@@ -51,7 +57,7 @@ else
 	fail "/dev/console on the board would be $console: init would hang without a computer on the USB-C port"
 fi
 # shellcheck disable=SC2016 # U-Boot's variables, not the shell's
-if [[ $cmdline == '${diag_rootarg} '* ]] && mtype -i "$fat" ::/boot.scr 2>/dev/null | grep -qF 'setenv diag_rootarg root=PARTUUID=${diag_root}'; then
+if [[ $cmdline == '${diag_rootarg} '* ]] && grep -qF 'setenv diag_rootarg root=PARTUUID=${diag_root}' "$work/boot.scr"; then
 	pass "boot.scr passes the root file system by its partition UUID"
 else
 	fail "boot.scr does not pass root=PARTUUID=: a system on the eMMC labelled rootfs could be mounted instead"
@@ -66,17 +72,19 @@ timeout 900 qemu-system-aarch64 -M virt "${accel[@]}" -smp 4 -m 2048 -nographic 
 	-netdev user,id=net -device virtio-net-device,netdev=net \
 	>"$work/console.log" 2>&1 </dev/null || true
 
-if mtype -i "$fat" ::/v1-initramfs.txt 2>/dev/null | grep -q 'Linux version'; then
+fatcopy v1-initramfs.txt
+fatcopy v1-system.txt
+if grep -q 'Linux version' "$work/v1-initramfs.txt"; then
 	pass "initramfs wrote v1-initramfs.txt (kernel log)"
 else
 	fail "no kernel log from the initramfs"
 fi
-if mtype -i "$fat" ::/v1-system.txt 2>/dev/null | grep -q '===== journalctl -b'; then
+if grep -q '===== journalctl -b' "$work/v1-system.txt"; then
 	pass "system wrote v1-system.txt (log, journal, report)"
 else
 	fail "no log from the system"
 fi
-if mtype -i "$fat" ::/v1-system.txt 2>/dev/null | sed -n '/^===== microSD read test/,/^===== dmesg/p' | grep -q ' copied, '; then
+if sed -n '/^===== microSD read test/,/^===== dmesg/p' "$work/v1-system.txt" | grep -c ' copied, ' >/dev/null; then
 	pass "system ran the read test of the boot disk"
 else
 	fail "no read test in v1-system.txt"
