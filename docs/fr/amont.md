@@ -88,8 +88,19 @@ l'autre, le noyau continue jusqu'à l'initramfs et la LED rouge se met à
 battre, là où `7.3.7-2` mourait dans le pilote des domaines d'alimentation.
 La suite du démarrage (réseau, PCIe, Wi-Fi) attendait un correctif sans
 rapport, chez nous (la console,
-[ADR 0004](../adr/0004-a-console-without-a-debug-uart.md), en anglais) ; le
-rapport partira quand un démarrage complet sera confirmé.
+[ADR 0004](../adr/0004-a-console-without-a-debug-uart.md), en anglais). Avec
+lui, A démarre Debian jusqu'au réseau dans les quatre variantes du
+diagnostic ; le démarrage complet de B vient ensuite, puis le rapport part.
+
+À signaler sur le fil : avec « ignorer les domaines qui doivent attendre »,
+PD_GPU n'est jamais enregistré. Il attend parce que le CRU, un
+`builtin_platform_driver`, démarre après le pilote des domaines
+d'alimentation, et fw_devlink ne peut pas ordonner les deux (« Failed to
+create device link ... for .../power-domain@4 » : le consommateur de
+l'horloge est un nœud enfant, pas un périphérique). Rien ne le retente :
+`lima ff700000.gpu` échoue avec -110 après le délai des probes différés, et
+`sync_state()` reste en attente. Sans conséquence sur une carte sans écran,
+mais le domaine devrait revenir une fois le CRU présent.
 
 [thread]: https://ratatoskr.run/linux-rockchip/2026/04/3492434/t
 

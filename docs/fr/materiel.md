@@ -38,17 +38,17 @@ l'UART de debug.
 | Fonction                         | Linux 7.3 (officiel)                                                                          | Constructeur 6.1 (BSP) |
 | -------------------------------- | --------------------------------------------------------------------------------------------- | :--------------------: |
 | Console série (UART0)            | ✅ `stdout-path = "serial0:1500000n8"`                                                         | ✅                     |
-| Ethernet Gigabit                 | ✅ `&gmac1`, `rgmii-id`, RTL8211F sur `&mdio1`                                                 | ✅                     |
+| Ethernet Gigabit                 | ✅ `&gmac1`, `rgmii-id`, RTL8211F sur `&mdio1`. **Testé :** DHCP, 1000 Mb/s en duplex intégral    | ✅                     |
 | eMMC                             | ✅ `&sdhci`, 8 bits, HS200                                                                     | ✅                     |
-| microSD                          | ✅ `&sdmmc`, 4 bits, jusqu'à SDR104, bascule 1,8/3,3 V                                         | ✅                     |
-| USB 2.0 Type-A hôte              | ✅ `&usb_host0_ehci`, `&usb_host0_ohci`, `&usb2phy_host`                                       | ✅                     |
+| microSD                          | ✅ `&sdmmc`, 4 bits, jusqu'à SDR104, bascule 1,8/3,3 V. **Testé :** SDR104, mais la carte essayée demande des réajustements et des lectures anticipées échouent | ✅                     |
+| USB 2.0 Type-A hôte              | ✅ `&usb_host0_ehci`, `&usb_host0_ohci`, `&usb2phy_host`. Les contrôleurs démarrent ; aucun périphérique essayé | ✅                     |
 | USB-C en mode périphérique       | ❔ le contrôleur DWC3 est activé en `dr_mode = "otg"` ; mode gadget non testé                  | ✅                     |
-| RTC                              | ✅ HYM8563 sur `&i2c1`                                                                         | ✅                     |
-| Boutons                          | ✅ `adc-keys` sur les canaux 0 et 1 du SARADC                                                  | ✅                     |
-| LEDs                             | ✅ `gpio-leds` : rouge (heartbeat), verte (status)                                             | ✅                     |
-| Fréquence CPU variable           | ✅ table OPP, régulateur PWM `vdd_arm`                                                         | ✅                     |
+| RTC                              | ✅ HYM8563 sur `&i2c1`. **Testé :** garde l'heure d'un démarrage à l'autre                       | ✅                     |
+| Boutons                          | ✅ `adc-keys` sur les canaux 0 et 1 du SARADC. Trouvés au démarrage ; appuis pas encore essayés  | ✅                     |
+| LEDs                             | ✅ `gpio-leds` : rouge (heartbeat), verte (status). **Testé :** la LED rouge bat                 | ✅                     |
+| Fréquence CPU variable           | ✅ table OPP, régulateur PWM `vdd_arm`. **Testé :** `cpufreq-dt`, de 1,2 à 2,016 GHz             | ✅                     |
 | Watchdog                         | ✅ dans `rk3528.dtsi`                                                                          | ✅                     |
-| M.2 Key-E (PCIe)                 | 🩹 le contrôleur PCIe du SoC fonctionne en amont (ArmSoM Sige1, Radxa E20C, ROCK 2) mais n'est pas activé pour la Zero2 ; nous gardons un patch DTS (reset sur GPIO1_A2, comme dans l'arbre constructeur) | ✅ |
+| M.2 Key-E (PCIe)                 | 🩹 le contrôleur PCIe du SoC fonctionne en amont (ArmSoM Sige1, Radxa E20C, ROCK 2) mais n'est pas activé pour la Zero2 ; nous gardons un patch DTS (les broches PCIe du mux 1, comme sur la Radxa E20C et dans l'arbre constructeur). **Testé :** lien absent (« Device not found ») avec la première version du patch, qui ne configurait que PERST# ; la deuxième ajoute CLKREQ# et WAKE# (`7.3.7-4`), à tester | ✅ |
 | Wi-Fi RTL8822CE (M.2)            | Pilote amont `rtw88_8822ce`, firmware `rtw88/rtw8822c_fw.bin` du paquet Debian `firmware-realtek` ; demande le patch PCIe ci-dessus | ✅ |
 | Bluetooth de la RTL8822CE        | ❔ passe par l'USB sur les cartes M.2 ; on ne sait pas si le port de la Zero2 câble l'USB | ❔ |
 | Sonde de température, bridage    | ❌ pas de nœud `tsadc` ni de zones thermiques en amont, toujours absent en 7.4-rc5            | ✅                     |
@@ -67,6 +67,7 @@ l'UART de debug.
 | 2026-12-03 | Image A, noyau `7.3.7-3` (correctif de Daniel Bozeman) | 🟡 le noyau passe le plantage : la LED rouge bat (déclencheur heartbeat). Pas de réseau : init se bloque, voir la ligne de diagnostic plus bas |
 | 2026-12-03 | Image B, noyau `7.3.7-3` (correctif de Jonas Karlman) | 🟡 comme A : la LED rouge bat, pas de réseau, pour la même raison. Les deux correctifs passent le plantage |
 | 2026-12-03 | Image de diagnostic, noyau `7.3.7-3` | 🔎 le noyau démarre jusqu'au bout : contrôleur Ethernet trouvé (RGMII), microSD en SDR104 avec ses deux partitions, puis `Run /init`. Dans les variantes 1 à 3, plus rien ensuite, et le système de fichiers racine n'est jamais monté ; la variante 4, sans le gadget série USB, le monte. Cause : `/dev/console` était le gadget (`console=ttyGS0`), et y écrire bloque tant qu'un ordinateur n'a pas ouvert le port : sur un chargeur, init restait bloqué à son premier message. Corrigé en mettant l'UART0 en dernier sur la ligne de commande ([ADR 0004](../adr/0004-a-console-without-a-debug-uart.md), en anglais), à tester |
+| 2026-12-03 | Image de diagnostic A, noyau `7.3.7-3`, console corrigée | ✅ les quatre variantes arrivent jusqu'à Debian, écrivent leurs journaux et redémarrent seules. Ethernet : bail DHCP, 1000 Mb/s en duplex intégral. microSD en SDR104, avec des réajustements et des lectures anticipées en échec, à surveiller. Les contrôleurs USB hôte démarrent (aucun périphérique branché). La RTC garde l'heure d'un démarrage à l'autre. LEDs et boutons ADC trouvés. Fréquence CPU de 1,2 à 2,016 GHz. Swap zram fonctionnel, sans zstd (corrigé dans `7.3.7-4`). ❌ PCIe : lien absent, « Device not found » (`7.3.7-4` configure aussi CLKREQ# et WAKE#, à tester). Le pilote du GPU échoue : son domaine d'alimentation est ignoré (patch 0003), sans usage sans écran |
 
 ## Chargeur d'amorçage
 

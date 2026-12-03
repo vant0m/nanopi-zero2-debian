@@ -37,17 +37,17 @@ Realtek RTL8822CE Wi-Fi card in the M.2 slot (PCIe ID seen as
 | Function                     | Linux 7.3 (mainline)                                                                            | Vendor 6.1 (BSP) |
 | ---------------------------- | ----------------------------------------------------------------------------------------------- | :--------------: |
 | Serial console (UART0)       | ✅ `stdout-path = "serial0:1500000n8"`                                                           | ✅               |
-| Gigabit Ethernet             | ✅ `&gmac1`, `rgmii-id`, RTL8211F on `&mdio1`                                                    | ✅               |
+| Gigabit Ethernet             | ✅ `&gmac1`, `rgmii-id`, RTL8211F on `&mdio1`. **Tested:** DHCP, 1000 Mb/s full duplex             | ✅               |
 | eMMC                         | ✅ `&sdhci`, 8-bit, HS200                                                                        | ✅               |
-| microSD                      | ✅ `&sdmmc`, 4-bit, up to SDR104, 1.8/3.3 V switching                                            | ✅               |
-| USB 2.0 Type-A host          | ✅ `&usb_host0_ehci`, `&usb_host0_ohci`, `&usb2phy_host`                                         | ✅               |
+| microSD                      | ✅ `&sdmmc`, 4-bit, up to SDR104, 1.8/3.3 V switching. **Tested:** SDR104, but the card tried needs re-tuning and some readahead reads fail | ✅               |
+| USB 2.0 Type-A host          | ✅ `&usb_host0_ehci`, `&usb_host0_ohci`, `&usb2phy_host`. Controllers start; no device tried yet   | ✅               |
 | USB-C device mode            | ❔ the DWC3 controller is enabled with `dr_mode = "otg"`; gadget mode untested                   | ✅               |
-| RTC                          | ✅ HYM8563 on `&i2c1`                                                                            | ✅               |
-| Buttons                      | ✅ `adc-keys` on SARADC channels 0 and 1                                                         | ✅               |
-| LEDs                         | ✅ `gpio-leds`: red heartbeat, green status                                                      | ✅               |
-| CPU frequency scaling        | ✅ OPP table, `vdd_arm` PWM regulator                                                            | ✅               |
+| RTC                          | ✅ HYM8563 on `&i2c1`. **Tested:** keeps the time across reboots                                  | ✅               |
+| Buttons                      | ✅ `adc-keys` on SARADC channels 0 and 1. Found at boot; presses not tried yet                     | ✅               |
+| LEDs                         | ✅ `gpio-leds`: red heartbeat, green status. **Tested:** the heartbeat beats                       | ✅               |
+| CPU frequency scaling        | ✅ OPP table, `vdd_arm` PWM regulator. **Tested:** `cpufreq-dt`, 1.2 to 2.016 GHz                  | ✅               |
 | Watchdog                     | ✅ in `rk3528.dtsi`                                                                              | ✅               |
-| M.2 Key-E (PCIe)             | 🩹 the SoC's PCIe controller works upstream (ArmSoM Sige1, Radxa E20C, ROCK 2) but is not enabled for the Zero2; we carry a DTS patch (reset on GPIO1_A2, as in the vendor tree) | ✅ |
+| M.2 Key-E (PCIe)             | 🩹 the SoC's PCIe controller works upstream (ArmSoM Sige1, Radxa E20C, ROCK 2) but is not enabled for the Zero2; we carry a DTS patch (the PCIe pins of mux 1, as on the Radxa E20C and in the vendor tree). **Tested:** link down ("Device not found") with the patch's first version, which muxed PERST# only; the second adds CLKREQ# and WAKE# (`7.3.7-4`), to test | ✅ |
 | Wi-Fi RTL8822CE (M.2)        | Upstream driver `rtw88_8822ce`, firmware `rtw88/rtw8822c_fw.bin` from Debian's `firmware-realtek`; needs the PCIe patch above | ✅ |
 | Bluetooth of the RTL8822CE   | ❔ goes over USB on M.2 cards; whether the Zero2's slot wires USB is not known | ❔ |
 | Temperature sensor, throttling | ❌ no `tsadc` node or thermal zones upstream, still missing in 7.4-rc5                        | ✅               |
@@ -66,6 +66,7 @@ Realtek RTL8822CE Wi-Fi card in the M.2 slot (PCIe ID seen as
 | 2026-12-03 | Image A, kernel `7.3.7-3` (Daniel Bozeman's fix) | 🟡 the kernel runs past the crash: the red LED beats (heartbeat trigger). No network: init hangs, see the diagnostic row below |
 | 2026-12-03 | Image B, kernel `7.3.7-3` (Jonas Karlman's fix) | 🟡 the same as A: the red LED beats, no network, for the same reason. Both fixes get past the crash |
 | 2026-12-03 | Diagnostic image, kernel `7.3.7-3` | 🔎 the kernel boots through: Ethernet controller found (RGMII), microSD in SDR104 with both partitions, then `Run /init`. In variants 1–3 nothing follows, and the root file system is never mounted; variant 4, without the USB serial gadget, mounts it. Cause: `/dev/console` was the gadget (`console=ttyGS0`), and writing to it blocks until a computer opens the port, so on a charger init hung at its first message. Fixed by putting UART0 last on the command line ([ADR 0004](adr/0004-a-console-without-a-debug-uart.md)), to test |
+| 2026-12-03 | Diagnostic image A, kernel `7.3.7-3`, console fixed | ✅ all four variants reach Debian, write their logs and reboot on their own. Ethernet: DHCP lease, 1000 Mb/s full duplex. microSD in SDR104, with re-tuning and failed readahead reads, to watch. USB host controllers start (no device plugged). The RTC keeps the time across reboots. LEDs and ADC keys found. CPU frequency 1.2 to 2.016 GHz. zram swap works, without zstd (fixed in `7.3.7-4`). ❌ PCIe: link down, "Device not found" (`7.3.7-4` muxes CLKREQ# and WAKE# too, to test). The GPU driver fails: its power domain is skipped (patch 0003), no use without a screen |
 
 ## Bootloader
 

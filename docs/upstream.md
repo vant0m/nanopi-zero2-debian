@@ -83,8 +83,18 @@ the kernel version, the crash without the fix, and the result of each.
 kernel runs on into the initramfs and the red LED's heartbeat starts, where
 `7.3.7-2` died in the power-domain driver. The rest of the boot (network,
 PCIe, Wi-Fi) waited on an unrelated fix of our own (the console,
-[ADR 0004](adr/0004-a-console-without-a-debug-uart.md)); the report goes
-out once a full boot is confirmed.
+[ADR 0004](adr/0004-a-console-without-a-debug-uart.md)). With it, A boots
+Debian to the network in all four diagnostic variants; B's full boot is
+next, then the report goes out.
+
+Worth telling the thread: with "skip domains that defer", PD_GPU is never
+registered. It defers because the CRU, a `builtin_platform_driver`,
+probes after the power-domain driver, and fw_devlink cannot order the
+two ("Failed to create device link ... for .../power-domain@4": the
+clock consumer is a child node, not a device). Nothing retries it, so
+`lima ff700000.gpu` fails with -110 after the deferred-probe timeout and
+`sync_state()` stays pending. Harmless on a headless board, but the
+domain should come back once the CRU is there.
 
 [thread]: https://ratatoskr.run/linux-rockchip/2026/04/3492434/t
 

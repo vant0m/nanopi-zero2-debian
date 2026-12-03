@@ -71,8 +71,14 @@ console série, et voit la microSD, l'eMMC (`mmc list`) et le lien Ethernet.
   message, parce que `/dev/console` était le gadget série USB, dont les
   écritures bloquent sans ordinateur sur le port. L'UART0 est maintenant la
   dernière console (ADR 0004).
-- [ ] L'image avec le correctif de la console testée sur la carte : réseau,
-  SSH, `nanopi-report`.
+- [x] Le correctif de la console sur la carte (image de diagnostic A) :
+  Debian démarre dans les quatre variantes ; l'Ethernet obtient un bail
+  DHCP à 1000 Mb/s ; RTC, LEDs, fréquence CPU et zram fonctionnent
+  ([materiel.md](materiel.md#testé-sur-une-carte)).
+- [ ] PCIe et la RTL8822CE : lien absent avec la première version du patch ;
+  `7.3.7-4` configure aussi CLKREQ# et WAKE#, à tester.
+- [ ] Image de diagnostic B (l'autre correctif des domaines d'alimentation)
+  jusqu'à un démarrage complet, pour le rapport en amont.
 - [x] `kernel/test/smoke.sh` : contenu des paquets, device tree, démarrage
   jusqu'à l'espace utilisateur dans QEMU sur un Cortex-A53.
 - [ ] Testé sur une carte, avec l'image de J3.

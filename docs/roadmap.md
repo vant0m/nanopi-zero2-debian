@@ -68,8 +68,13 @@ console, sees the microSD, the eMMC (`mmc list`) and the Ethernet link.
 - [x] Second diagnostic run: init hung at its first message, because
   `/dev/console` was the USB serial gadget, whose writes block without a
   computer on the port. UART0 is now the last console (ADR 0004).
-- [ ] The image with the console fix tested on the board: network, SSH,
-  `nanopi-report`.
+- [x] The console fix on the board (diagnostic image A): Debian boots in
+  all four variants; Ethernet gets a DHCP lease at 1000 Mb/s; RTC, LEDs,
+  CPU frequency scaling and zram work ([hardware.md](hardware.md#tested-on-a-board)).
+- [ ] PCIe and the RTL8822CE: link down with the patch's first version;
+  `7.3.7-4` muxes CLKREQ# and WAKE# as well, to test.
+- [ ] Diagnostic image B (the other power-domain fix) to a full boot, for
+  the upstream report.
 - [x] `kernel/test/smoke.sh`: package contents, device tree, boot to
   userspace in QEMU on a Cortex-A53.
 - [ ] Tested on a board, with the J3 image.
