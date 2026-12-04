@@ -36,10 +36,14 @@ Corrige l'image de la v0.1.0, dont tous les fichiers appartenaient à root, doss
 - Les patches du noyau ont pour auteur celui du projet et portent
   `Assisted-by: LLM`, la balise que le noyau demande aux patches écrits avec
   un assistant de code à IA ; l'expéditeur ajoute son propre
-  `Signed-off-by:`. [docs/fr/amont.md](amont.md) donne le pas à pas pour les
-  envoyer, et `kernel/upstream/` contient les brouillons (en anglais) : la
-  lettre de présentation de la série 0001 + 0005 et la réponse Tested-by à
-  la série des domaines d'alimentation.
+  `Signed-off-by:`.
+
+### Retiré
+
+- `docs/upstream.md` et son miroir français, la liste des étapes pour
+  envoyer les patches en amont : c'était la liste de tâches du mainteneur,
+  qui n'a pas sa place dans le dépôt. L'état de chaque patch reste dans sa
+  ligne `Upstream-Status:` et dans la [feuille de route](feuille-de-route.md).
 
 ### Corrigé
 
@@ -144,7 +148,8 @@ Première version : Debian 13 avec Linux 7.3.7 pour la NanoPi Zero2, qui démarr
 
 - `kernel/test/dtbs-check.sh`, lancé aussi par la CI : le device tree de la
   carte confronté aux bindings du noyau.
-- [amont.md](amont.md) : comment envoyer nos patches en amont.
+- `docs/fr/amont.md` : comment envoyer nos patches en amont (retiré dans la
+  0.1.1).
 - `KERNEL_PATCHES_ALT` pour `kernel/build.sh` : construire avec les patches
   d'un autre répertoire à la place de ceux de même numéro, pour comparer des
   correctifs ; `kernel/patches-alt/no-stay-on/` contient l'autre correctif

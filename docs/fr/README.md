@@ -343,7 +343,6 @@ flowchart LR
   chaque installation ou suppression d'un paquet noyau.
 - **Plus :** [matériel](materiel.md) ·
   [tester sur la carte](mise-au-point.md) ·
-  [envoyer les patches en amont](amont.md) ·
   [décisions (ADR, en anglais)](../adr/README.md) ·
   [vocabulaire (en anglais)](../../CONTEXT.md)
 

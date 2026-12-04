@@ -91,7 +91,7 @@ console série, et voit la microSD, l'eMMC (`mmc list`) et le lien Ethernet.
 - [x] microSD en SDR104 pour les cartes comme C1 : l'image de diagnostic
   `sdphase` avec C1 a lu 1 Gio sans erreur avec les phases par défaut 180°,
   225°, 270° et 315° (56–69 Mo/s). Le patch `0005` fixe 270° (paquets
-  `7.3.7-5`) ; les étapes pour l'envoyer sont dans [amont.md](amont.md).
+  `7.3.7-5`).
 - [x] `7.3.7-5` sur ZP1, avec C1 (image de diagnostic `sdmmc`) : SDR104
   55–68 Mo/s, SDR50 47 Mo/s, High Speed 24 Mo/s, sans erreur, chaque réglage
   sur 270°.
@@ -200,11 +200,11 @@ sans étape manuelle.
 
 - [x] Le patch M.2/PCIe passe `checkpatch.pl --strict` et la vérification
   des bindings du device tree (`kernel/test/dtbs-check.sh`, lancée par la
-  CI) ; les étapes pour l'envoyer sont dans [amont.md](amont.md).
+  CI).
 - [ ] L'envoyer : testé sur ZP2 (le lien monte, le pilote de la carte se
   charge, un scan trouve 17 réseaux).
 - [ ] Domaines d'alimentation (`0002`–`0004`) : un `Tested-by:` sur le fil
-  amont, et `0004` seul ([amont.md](amont.md)).
+  amont, et `0004` seul.
 - [ ] La phase d'échantillonnage de la microSD (`0005`) : testée sur ZP1
   et ZP2 avec C1, qui s'en sert, et sur ZP1 avec C2, qui règle sa propre
   phase ; l'envoyer.

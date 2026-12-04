@@ -38,6 +38,9 @@ changed.
   in `docs/fr/`; change both together.
 - Decisions and their reasons go in `docs/adr/` (English only); the
   vocabulary is in `CONTEXT.md`.
+- Instructions and drafts meant for the maintainer alone (how to send a
+  patch, an email to fill in, a step by step for their computer) are given
+  to them directly, never committed to this public repository.
 
 ## Before committing
 

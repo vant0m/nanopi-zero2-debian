@@ -84,8 +84,7 @@ console, sees the microSD, the eMMC (`mmc list`) and the Ethernet link.
   back to the default phase, 90° ([hardware.md](hardware.md#tested-on-a-board)).
 - [x] microSD in SDR104 for cards like C1: the `sdphase` diagnostic image
   with C1 read 1 GiB without an error at default phases of 180°, 225°,
-  270° and 315° (56–69 MB/s). Patch `0005` sets 270° (packages `7.3.7-5`);
-  the steps to send it are in [upstream.md](upstream.md).
+  270° and 315° (56–69 MB/s). Patch `0005` sets 270° (packages `7.3.7-5`).
 - [x] `7.3.7-5` on ZP1, with C1 (diagnostic image `sdmmc`): SDR104
   55–68 MB/s, SDR50 47 MB/s, High Speed 24 MB/s, no error, every tuning on
   270°.
@@ -176,12 +175,11 @@ manual step.
 ## J5 — Gaps and upkeep 🚧
 
 - [x] The M.2/PCIe patch passes `checkpatch.pl --strict` and the DT binding
-  check (`kernel/test/dtbs-check.sh`, run by the CI); the steps to send it
-  are in [upstream.md](upstream.md).
+  check (`kernel/test/dtbs-check.sh`, run by the CI).
 - [ ] Send it: tested on ZP2 (the link comes up, the card's driver loads,
   a scan finds 17 networks).
 - [ ] Power domains (`0002`–`0004`): a `Tested-by:` on the upstream thread,
-  and `0004` on its own ([upstream.md](upstream.md)).
+  and `0004` on its own.
 - [ ] The microSD's sample phase (`0005`): tested on ZP1 and ZP2 with C1,
   which uses it, and on ZP1 with C2, which tunes its own phase; send it.
 - [x] The root partition by PARTUUID rather than by label

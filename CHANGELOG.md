@@ -34,9 +34,13 @@ Fixes v0.1.0's image, whose files were all root's, the user's home included; eac
 - The kernel patches name the project's author as theirs and carry
   `Assisted-by: LLM`, the tag the kernel asks of patches written with an AI
   coding assistant; the sender adds their own `Signed-off-by:`.
-  [docs/upstream.md](docs/upstream.md) gives the step by step for sending
-  them, and `kernel/upstream/` holds the drafts: the cover letter of the
-  0001 + 0005 series and the Tested-by reply to the power-domain series.
+
+### Removed
+
+- `docs/upstream.md` and its French mirror, the checklist for sending the
+  patches upstream: it was the maintainer's own to-do list, which does not
+  belong in the repository. Each patch's status stays in its
+  `Upstream-Status:` line and in the [roadmap](docs/roadmap.md).
 
 ### Fixed
 
@@ -131,7 +135,7 @@ First release: Debian 13 with Linux 7.3.7 for the NanoPi Zero2, booting from mic
 
 - `kernel/test/dtbs-check.sh`, also run by the CI: the board's device tree
   against the kernel's DT bindings.
-- [docs/upstream.md](docs/upstream.md): how to send our patches upstream.
+- `docs/upstream.md`: how to send our patches upstream (removed in 0.1.1).
 - `KERNEL_PATCHES_ALT` for `kernel/build.sh`: build with patches of another
   directory in place of the same-numbered ones, to compare fixes;
   `kernel/patches-alt/no-stay-on/` holds the alternative power-domain fix
