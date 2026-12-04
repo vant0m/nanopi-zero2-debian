@@ -1,5 +1,5 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
+From: Sylvain <50242829+vant0m@users.noreply.github.com>
 Date: Thu, 3 Dec 2026 09:10:00 +0000
 Subject: [PATCH 1/2] arm64: dts: rockchip: Enable PCIe for the M.2 slot on
  NanoPi Zero2
@@ -13,6 +13,7 @@ Enable the combo PHY and the PCIe controller with the pciem1_pins group,
 PERST# driven as a GPIO, and the slot powered from vcc_3v3, as on the
 Radxa E20C, which uses the same pins.
 
+Assisted-by: LLM
 Upstream-Status: Pending
 ---
  arch/arm64/boot/dts/rockchip/rk3528-nanopi-zero2.dts | 12 ++++++++++++

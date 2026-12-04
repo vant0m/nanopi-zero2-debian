@@ -1,5 +1,5 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
+From: Sylvain <50242829+vant0m@users.noreply.github.com>
 Date: Thu, 3 Dec 2026 11:40:00 +0000
 Subject: [PATCH] arm64: dts: rockchip: Fix the microSD's default sample phase
  on NanoPi Zero2
@@ -25,6 +25,7 @@ error, a re-tuning or a re-initialisation. The Samsung card, whose
 tuning finds failing phases, is not affected: it still picks its own
 phase (242 and 245 degrees) and reads 1 GiB at 58 to 60 MB/s.
 
+Assisted-by: LLM
 Upstream-Status: Pending
 ---
  arch/arm64/boot/dts/rockchip/rk3528-nanopi-zero2.dts | 1 +

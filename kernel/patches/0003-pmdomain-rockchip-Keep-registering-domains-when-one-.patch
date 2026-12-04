@@ -1,5 +1,5 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
+From: Sylvain <50242829+vant0m@users.noreply.github.com>
 Date: Wed, 2 Dec 2026 20:46:55 +0000
 Subject: [PATCH 3/4] pmdomain: rockchip: Keep registering domains when one
  must wait
@@ -17,6 +17,7 @@ output, the GPU's.
 The same fix was proposed on linux-rockchip in March 2026 for the
 NanoPi Zero2, together with the previous patch, which it needs.
 
+Assisted-by: LLM
 Upstream-Status: Pending
 ---
  drivers/pmdomain/rockchip/pm-domains.c | 10 ++++++++++

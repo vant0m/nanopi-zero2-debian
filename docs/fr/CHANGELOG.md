@@ -29,6 +29,13 @@ Les changements notables du projet sont consignés ici. Le format suit
 ### Modifié
 
 - README : l'image vient de la page Releases, vérifiée avec `SHA256SUMS`.
+- Les patches du noyau ont pour auteur celui du projet et portent
+  `Assisted-by: LLM`, la balise que le noyau demande aux patches écrits avec
+  un assistant de code à IA ; l'expéditeur ajoute son propre
+  `Signed-off-by:`. [docs/fr/amont.md](amont.md) donne le pas à pas pour les
+  envoyer, et `kernel/upstream/` contient les brouillons (en anglais) : la
+  lettre de présentation de la série 0001 + 0005 et la réponse Tested-by à
+  la série des domaines d'alimentation.
 
 ### Corrigé
 

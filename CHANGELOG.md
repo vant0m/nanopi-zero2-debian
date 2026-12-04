@@ -27,6 +27,12 @@ All notable changes to this project are documented here. The format follows
 
 - README: the image comes from the Releases page, checked with
   `SHA256SUMS`.
+- The kernel patches name the project's author as theirs and carry
+  `Assisted-by: LLM`, the tag the kernel asks of patches written with an AI
+  coding assistant; the sender adds their own `Signed-off-by:`.
+  [docs/upstream.md](docs/upstream.md) gives the step by step for sending
+  them, and `kernel/upstream/` holds the drafts: the cover letter of the
+  0001 + 0005 series and the Tested-by reply to the power-domain series.
 
 ### Fixed
 

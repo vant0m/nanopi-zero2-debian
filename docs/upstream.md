@@ -5,6 +5,124 @@ French: [docs/fr/amont.md](fr/amont.md).
 Every patch in `kernel/patches/` is meant for the upstream kernel, unless its
 `Upstream-Status` says otherwise. This page is the checklist for sending one.
 
+## Step by step, on your computer
+
+Signing a patch off and sending it is the sender's to do. The patches were
+written with an AI coding assistant: the kernel asks for an `Assisted-by:`
+tag (already in each patch), for the sender's own `Signed-off-by:` only
+(an assistant must not add one), and for transparency about what the tool
+did and how the patch was tested (`Documentation/process/coding-assistants.rst`
+and `generated-content.rst`; read them in the tree you send against, the
+tag's format may have changed since 7.3's `Assisted-by: LLM`).
+
+### Once
+
+1. The Rockchip tree, for the device-tree patches (0001, 0005):
+
+   ```sh
+   git clone https://git.kernel.org/pub/scm/linux/kernel/git/mmind/linux-rockchip.git
+   ```
+
+   and Ulf Hansson's, for the power-domain patch (0004):
+
+   ```sh
+   git clone https://git.kernel.org/pub/scm/linux/kernel/git/ulfh/linux-pm.git
+   ```
+
+2. In each, your name and address as the lists will see them (not GitHub's
+   noreply address):
+
+   ```sh
+   git config user.name "Firstname Lastname"
+   git config user.email "you@example.org"
+   ```
+
+3. A way to send: `git send-email` with your provider's SMTP server (Gmail
+   needs an app password), or [b4](https://b4.docs.kernel.org/) (`b4 send`
+   can go through kernel.org's web endpoint, without SMTP). Send the first
+   one to yourself (`--to=you@example.org`, no `--cc`) to see how it looks.
+4. For the device-tree check: `pip install dtschema yamllint`, and an arm64
+   cross-compiler (`aarch64-linux-gnu-gcc`).
+
+### Patches 0001 and 0005: one series of two
+
+In `linux-rockchip`, with `$REPO` this repository's checkout:
+
+```sh
+git fetch origin && git checkout -b zero2-dts origin/for-next
+git am -3 "$REPO"/kernel/patches/0001-*.patch "$REPO"/kernel/patches/0005-*.patch
+```
+
+If `git am` stops, the context moved (in 7.4 the NanoPi boards' common
+parts went to `rk3528-nanopi.dtsi`): put the change back in
+`rk3528-nanopi-zero2.dts`, then `git add` and `git am --continue`.
+
+Then, in one go: you as the author, our `Upstream-Status:` line out, your
+`Signed-off-by:` under `Assisted-by:`:
+
+```sh
+git rebase -x 'git log -1 --format=%B | sed "/^Upstream-Status:/d" | git commit --amend --reset-author -s -F -' HEAD~2
+```
+
+Check, build and check against the bindings:
+
+```sh
+./scripts/checkpatch.pl --strict -g origin/for-next..HEAD
+make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- defconfig
+make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- CHECK_DTBS=y rockchip/rk3528-nanopi-zero2.dtb
+```
+
+Write the series with a cover letter, from
+[`kernel/upstream/dts-cover-letter.txt`](../kernel/upstream/dts-cover-letter.txt):
+
+```sh
+git format-patch --cover-letter -o ../zero2-dts origin/for-next..HEAD
+```
+
+Edit `../zero2-dts/0000-cover-letter.patch` (subject and text), then find
+the recipients and send, adding the MMC maintainers for the question in
+the cover letter:
+
+```sh
+./scripts/get_maintainer.pl ../zero2-dts/000[12]-*.patch
+./scripts/get_maintainer.pl -f drivers/mmc/host/dw_mmc-rockchip.c
+git send-email --dry-run --to=heiko@sntech.de --cc=... ../zero2-dts/*.patch
+```
+
+Without `--dry-run` once the list of recipients is right.
+
+### Patches 0002–0004: a report, then 0004 alone
+
+1. On [lore.kernel.org](https://lore.kernel.org/linux-rockchip/), search
+   for "skip QoS operations for idle-only domains": check whether the
+   series was merged or has a newer version, and reply to the latest.
+2. Reply-all, in plain text, with
+   [`kernel/upstream/pmdomain-tested-by-reply.txt`](../kernel/upstream/pmdomain-tested-by-reply.txt),
+   your name and address in it. From a mail client, or with
+   `git send-email --in-reply-to=<Message-ID>` (the Message-ID is on the
+   lore page, `b4 mbox <Message-ID>` downloads the thread).
+3. Send 0004 on its own, in `linux-pm`:
+
+   ```sh
+   git fetch origin && git checkout -b rockchip-pd-clk origin/next
+   git am -3 "$REPO"/kernel/patches/0004-*.patch
+   git log -1 --format=%B | sed '/^Upstream-Status:/d' | git commit --amend --reset-author -s -F -
+   ./scripts/checkpatch.pl --strict -g HEAD
+   git format-patch -1 -o ../rockchip-pd-clk
+   ./scripts/get_maintainer.pl ../rockchip-pd-clk/*.patch
+   ```
+
+   Under the `---` of the patch file, add a line linking the thread of
+   step 2 and one for transparency, e.g. "Prepared with an AI coding
+   assistant; tested on two NanoPi Zero2 boards." Then `git send-email`
+   to Ulf Hansson, Heiko Stübner and the lists `get_maintainer.pl` gives.
+
+### After sending
+
+Send the lore.kernel.org links: each patch's `Upstream-Status:` becomes
+`Submitted <link>`, then `Backport <commit>` once merged, and the patch is
+dropped when `LINUX_VERSION` contains it.
+
 ## Patch 0001: PCIe for the M.2 slot
 
 **Status:** `Pending`. It passes `checkpatch.pl --strict` (apart from the

@@ -1,5 +1,5 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
+From: Sylvain <50242829+vant0m@users.noreply.github.com>
 Date: Wed, 2 Dec 2026 20:46:55 +0000
 Subject: [PATCH 4/4] pmdomain: rockchip: Do not put a clock that was never got
 
@@ -15,6 +15,7 @@ which warns:
 Seen on the NanoPi Zero2, whose PD_GPU clock is often not ready at the
 first probe. Clear the entry before taking the error path.
 
+Assisted-by: LLM
 Upstream-Status: Pending
 ---
  drivers/pmdomain/rockchip/pm-domains.c | 2 ++

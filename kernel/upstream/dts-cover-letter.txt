@@ -1,0 +1,33 @@
+Draft cover letter for patches 0001 and 0005, sent as one series of two
+(docs/upstream.md, "Step by step"). `git format-patch --cover-letter`
+writes 0000-cover-letter.patch: replace its *** SUBJECT HERE *** and
+*** BLURB HERE *** with the subject and the text below. Check the numbers
+against for-next before sending, and delete these lines.
+
+-----8<-----
+
+arm64: dts: rockchip: NanoPi Zero2: PCIe for the M.2 slot, microSD sample phase
+
+Two independent changes to the NanoPi Zero2's device tree, tested on two
+boards (RK3528A, 2 GB): one booting from microSD with an empty M.2 slot,
+one with an eMMC module and an RTL8822CE Wi-Fi card in the M.2 slot.
+
+Patch 1 enables the PCIe controller for the M.2 Key-E slot, with the
+PCIe pins of mux 1, as on the Radxa E20C. With the RTL8822CE the link
+comes up at Gen 1 x1, the card's own limit (its LnkCap is 2.5 GT/s),
+rtw88_8822ce loads its firmware and a scan finds the 2.4 and 5 GHz
+networks around; with the slot empty the controller reports "Device not
+found", as it should.
+
+Patch 2 sets the microSD's default sample phase to 270 degrees. In SDR104
+some cards pass the tuning block at every phase, and dw_mmc-rockchip then
+uses the default, 90 degrees from rk3528.dtsi, at which reads fail on this
+board. With 270 degrees a SanDisk Extreme reads 1 GiB at 55 to 68 MB/s
+without an error; a Samsung EVO Plus, whose tuning finds a window, keeps
+picking its own phase and is not affected. A question for the MMC
+maintainers, Cc'd: should "All phases work" fall back to a fixed default
+at all at 150 MHz, where a window that wide is unlikely to be real?
+
+Both patches and their descriptions were prepared with an AI coding
+assistant, hence the Assisted-by tags; I reviewed them and ran the tests
+above on my boards.
