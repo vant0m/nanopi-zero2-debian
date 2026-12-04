@@ -10,7 +10,8 @@
 # qemu-user, registered with binfmt_misc.
 #
 # Output, in out/rootfs/:
-#   rootfs.tar      the root file system (owners and permissions kept)
+#   rootfs.tar      the root file system (owners and permissions kept;
+#                   checked on the user's home, /etc/shadow and the overlay)
 #   packages.txt    every installed package and its version
 #   SHA256SUMS
 #
@@ -51,12 +52,23 @@ esac
 
 packages=$(sed -e 's/#.*//' -e '/^[[:space:]]*$/d' "$ROOT/rootfs/packages.list" | paste -sd, -)
 
+# The overlay goes in as a tarball whose entries are all root's. mmdebstrap's
+# sync-in would carry the checkout's owners in, its top directory's onto the
+# chroot's own: on a CI runner that is not root, and mmdebstrap then packs
+# every file of the tarball as root's (v0.1.0: the user's home, /etc/shadow,
+# /var/mail, all root:root). Group and others never get write access,
+# whatever the checkout's umask.
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+tar --numeric-owner --owner=0 --group=0 --mode=go-w --sort=name \
+	-C "$ROOT/rootfs/overlay" -cf "$work/overlay.tar" .
+
 # Hooks run on the host, with the root file system's directory as $1. The
 # kernel package is installed with the others (--include); mmdebstrap's
 # file-mirror-automount hooks make its path visible to dpkg in the chroot.
 # MMDEBSTRAP_VERBOSE=1 shows mmdebstrap's full output.
 hooks=(
-	--customize-hook="sync-in $ROOT/rootfs/overlay /"
+	--customize-hook="tar-in $work/overlay.tar /"
 	# The kernel was installed with the other packages, possibly before
 	# initramfs-tools, and before our initramfs hooks: build its initramfs
 	# again, then write extlinux.conf now that /etc/default/u-boot is ours.
@@ -95,6 +107,19 @@ mmdebstrap ${MMDEBSTRAP_VERBOSE:+--verbose} \
 	--hook-dir=/usr/share/mmdebstrap/hooks/file-mirror-automount \
 	"${hooks[@]}" \
 	"$DEBIAN_SUITE" "$OUT/rootfs.tar" "$ROOT/rootfs/debian.sources"
+
+# The files must keep their owners (see the overlay above): the user's home is
+# the user's, /etc/shadow the group shadow's, the overlay root's.
+tar_owner() { # MEMBER: its uid/gid in rootfs.tar
+	tar --numeric-owner --no-recursion -tvf "$OUT/rootfs.tar" "$1" 2>/dev/null | awk '{print $2}' || true
+}
+home_owner=$(tar_owner "./home/$USER_NAME/")
+shadow_owner=$(tar_owner ./etc/shadow)
+overlay_owner=$(tar_owner ./usr/local/sbin/nanopi-firstboot)
+if [[ -z $home_owner || $home_owner == 0/* || $shadow_owner != 0/[1-9]* || $overlay_owner != 0/0 ]]; then
+	rm -f "$OUT/rootfs.tar"
+	die "rootfs.tar lost the files' owners: /home/$USER_NAME is ${home_owner:-missing}, /etc/shadow ${shadow_owner:-missing}, /usr/local/sbin/nanopi-firstboot ${overlay_owner:-missing} (expected the user's, root:shadow and root:root)"
+fi
 
 (cd "$OUT" && sha256sum rootfs.tar packages.txt >SHA256SUMS)
 log "Done: $OUT ($(du -h "$OUT/rootfs.tar" | cut -f1), $(wc -l <"$OUT/packages.txt") packages)"

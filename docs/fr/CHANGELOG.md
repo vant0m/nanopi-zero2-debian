@@ -19,12 +19,33 @@ Les changements notables du projet sont consignés ici. Le format suit
   pour elle (SDR104 58–60 Mo/s, sans erreur). Sur ZP1 et ZP2, le premier
   démarrage de l'image de diagnostic a donné un nouveau PARTUUID à sa
   partition racine, et les démarrages suivants l'ont trouvée.
+- Testé sur ZP2 avec l'image de la v0.1.0 : la copie de la carte et celle
+  de l'eMMC reçoivent chacune leur propre PARTUUID à leur premier démarrage
+  et démarrent sur leur propre racine, carte en place ou non. Les boutons
+  envoient `KEY_SETUP` (MASK) et `KEY_VENDOR` (RECOVERY). Chaque ligne de
+  la page matériel que les cartes permettent de tester l'a été : J2 est
+  terminé.
 
 ### Modifié
 
 - README : l'image vient de la page Releases, vérifiée avec `SHA256SUMS`.
 
 ### Corrigé
+
+- L'image construite par la CI, celle de la v0.1.0, avait tous ses
+  fichiers à root : le dossier personnel de l'utilisateur (« Could not
+  chdir to home directory /home/zero2: Permission denied » à la connexion),
+  `/etc/shadow`, `/var/mail`, les groupes des programmes setgid. Le
+  `sync-in` de mmdebstrap copiait `rootfs/overlay/` avec le propriétaire du
+  dépôt cloné, qui n'est pas root sur un runner de CI, jusqu'au dossier
+  racine du chroot, et mmdebstrap emballait alors chaque fichier comme
+  appartenant à root. L'overlay entre maintenant par une archive dont
+  toutes les entrées sont à root, et `rootfs/build.sh` et
+  `image/test/qemu-boot.sh` vérifient les propriétaires. Les images
+  construites en root depuis un dépôt appartenant à root n'étaient pas
+  touchées. Sur une carte en 0.1.0, `sudo chown -R zero2: /home/zero2` rend
+  son dossier à l'utilisateur ; le reste demande l'image de la version
+  suivante.
 
 - L'image de diagnostic, une fois ses quatre variantes faites, pouvait
   démarrer un autre système : sans ordinateur sur le port USB-C, `ums`

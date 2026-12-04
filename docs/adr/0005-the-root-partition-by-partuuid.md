@@ -51,6 +51,10 @@ variable, so the name has to be written in the file.
 - `image/test/qemu-boot.sh` boots twice: the first boot must give the
   partition a new PARTUUID named in the three files, the second must find
   the root by it.
+- Tested on ZP2 with v0.1.0's image (2026-12-04): the card's copy and the
+  eMMC's each got a PARTUUID of their own at their first boot, and the
+  board booted the card's system with the card in and the eMMC's without
+  it ([hardware.md](../hardware.md#tested-on-a-board)).
 
 ## Ruled out
 

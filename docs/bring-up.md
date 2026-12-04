@@ -232,7 +232,7 @@ device. With `evtest` (`sudo apt update && sudo apt install -y evtest`):
 with the second one and RECOVERY. Each press should print a `value 1` and a
 `value 0` line. Without `evtest`, `sudo timeout 20 cat /dev/input/event0 |
 od -An -tx1 | head` prints bytes while a button is pressed (then
-`event1`).
+`event1`). Tested on ZP2 (2026-12-04).
 
 **The root partition's name** (from the image that names it by PARTUUID,
 [ADR 0005](adr/0005-the-root-partition-by-partuuid.md)): `cat /proc/cmdline`
@@ -241,7 +241,8 @@ partition's own (`lsblk -o NAME,PARTUUID,MOUNTPOINTS`), also in
 `/etc/fstab`. Installed to the eMMC (README, step 4) and powered on with the
 card left in, the board starts the card's system, on the card's root
 (`findmnt /` says `/dev/mmcblk1p1`); without the card, the eMMC's, which
-gets a PARTUUID of its own at its first boot.
+gets a PARTUUID of its own at its first boot. Tested on ZP2 with v0.1.0's
+image (2026-12-04).
 
 ### If nothing happens
 

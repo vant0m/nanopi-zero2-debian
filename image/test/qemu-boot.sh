@@ -10,6 +10,9 @@
 # It checks that:
 #   - the board's kernel command line does not make the USB serial gadget
 #     /dev/console (QEMU has no USB device port to show that hang),
+#   - the files keep their owners: the user's home is the user's,
+#     /etc/shadow the group shadow's, the overlay root's (v0.1.0's image,
+#     built on a CI runner, had every file root's),
 #   - root= names the root partition by the PARTUUID it has on the disk,
 #   - the first-boot service grows it and creates the SSH host keys,
 #   - systemd reaches the login prompt,
@@ -67,6 +70,11 @@ read_root() {
 	partuuid=${partuuid,,}
 }
 
+# owner PATH: "uid gid" of PATH in $work/part.ext4.
+owner() {
+	debugfs -R "stat $1" "$work/part.ext4" 2>/dev/null | sed -n 's/^User: *\([0-9]*\) *Group: *\([0-9]*\).*/\1 \2/p'
+}
+
 # root_arg: the root= word of cmdline.
 root_arg() {
 	local word
@@ -106,6 +114,18 @@ initrd=$(debugfs -R 'ls -p /boot' "$work/part.ext4" 2>/dev/null | tr '/' '\n' | 
 [[ -n $vmlinuz && -n $initrd ]] || die "no kernel or initramfs in /boot"
 debugfs -R "dump /boot/$vmlinuz $work/vmlinuz" "$work/part.ext4" >/dev/null 2>&1
 debugfs -R "dump /boot/$initrd $work/initrd" "$work/part.ext4" >/dev/null 2>&1
+
+# The first user (uid 1000 and up) and its home, from /etc/passwd.
+read -r user uid home < <(debugfs -R 'cat /etc/passwd' "$work/part.ext4" 2>/dev/null |
+	awk -F: '$3 >= 1000 && $3 < 60000 { print $1, $3, $6; exit }') || true
+read -r home_uid _ <<<"$(owner "${home:-/nonexistent}")"
+read -r _ shadow_gid <<<"$(owner /etc/shadow)"
+overlay_owner=$(owner /usr/local/sbin/nanopi-firstboot)
+if [[ -n ${uid:-} && ${home_uid:-} == "$uid" && ${shadow_gid:-0} != 0 && $overlay_owner == "0 0" ]]; then
+	pass "owners kept: $home is $user's, /etc/shadow group $shadow_gid, the overlay root's"
+else
+	fail "owners lost: ${home:-no home} is uid ${home_uid:-?} (${user:-no user} is ${uid:-?}), /etc/shadow group ${shadow_gid:-?}, /usr/local/sbin/nanopi-firstboot ${overlay_owner:-?}"
+fi
 rm -f "$work/part.ext4"
 
 # QEMU boots with its own console below; the board uses extlinux.conf's.

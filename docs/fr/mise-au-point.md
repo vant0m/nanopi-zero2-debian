@@ -238,7 +238,8 @@ evtest`) : `sudo evtest`, choisir le premier périphérique `adc-keys`,
 appuyer sur MASK ; puis de nouveau avec le second et RECOVERY. Chaque
 appui doit afficher une ligne `value 1` et une ligne `value 0`. Sans
 `evtest`, `sudo timeout 20 cat /dev/input/event0 | od -An -tx1 | head`
-affiche des octets pendant qu'on appuie (puis `event1`).
+affiche des octets pendant qu'on appuie (puis `event1`). Testé sur ZP2
+(2026-12-04).
 
 **Le nom de la partition racine** (à partir de l'image qui la désigne par
 son PARTUUID, [ADR 0005](../adr/0005-the-root-partition-by-partuuid.md)) :
@@ -248,7 +249,7 @@ aussi dans `/etc/fstab`. Installée sur l'eMMC (README, étape 4) et allumée
 avec la carte laissée en place, la carte démarre le système de la microSD,
 sur la racine de la microSD (`findmnt /` dit `/dev/mmcblk1p1`) ; sans la
 microSD, celui de l'eMMC, qui reçoit son propre PARTUUID à son premier
-démarrage.
+démarrage. Testé sur ZP2 avec l'image de la v0.1.0 (2026-12-04).
 
 ### Si rien ne se passe
 

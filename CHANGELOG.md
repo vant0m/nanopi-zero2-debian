@@ -17,6 +17,11 @@ All notable changes to this project are documented here. The format follows
   its own phase, so patch 0005 changes nothing for it (SDR104 58–60 MB/s,
   no error). On ZP1 and ZP2, the diagnostic image's first boot gave its
   root partition a new PARTUUID, and the next boots found it.
+- Tested on ZP2 with v0.1.0's image: the card's copy and the eMMC's each
+  get a PARTUUID of their own at their first boot and boot on their own
+  root, card in or out. The buttons send `KEY_SETUP` (MASK) and
+  `KEY_VENDOR` (RECOVERY). Every line of the hardware page the boards can
+  test has now been: J2 is done.
 
 ### Changed
 
@@ -24,6 +29,18 @@ All notable changes to this project are documented here. The format follows
   `SHA256SUMS`.
 
 ### Fixed
+
+- The image built by the CI, v0.1.0's, had every file owned by root: the
+  user's home ("Could not chdir to home directory /home/zero2: Permission
+  denied" at login), `/etc/shadow`, `/var/mail`, the groups of setgid
+  programs. mmdebstrap's `sync-in` copied `rootfs/overlay/` with the
+  checkout's owner, not root on a CI runner, down to the chroot's top
+  directory, and mmdebstrap then packed every file as root's. The overlay
+  now goes in as a tarball of root-owned entries, and `rootfs/build.sh` and
+  `image/test/qemu-boot.sh` check the owners. Images built as root from a
+  root-owned checkout were not affected. On a board running 0.1.0,
+  `sudo chown -R zero2: /home/zero2` gives the user their home back; the
+  rest needs the next release's image.
 
 - The diagnostic image, once its four variants were done, could go on to
   boot another system: without a computer on the USB-C port, `ums`

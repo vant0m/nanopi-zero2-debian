@@ -38,7 +38,7 @@ le dépôt pour J0 et J4.
 **Terminé quand** la carte affiche la bannière et le prompt d'U-Boot sur la
 console série, et voit la microSD, l'eMMC (`mmc list`) et le lien Ethernet.
 
-## J2 — Noyau 7.3.y 🚧
+## J2 — Noyau 7.3.y ✅
 
 - [x] `kernel/build.sh` : récupère Linux 7.3.7 (vérifié contre
   `LINUX_COMMIT`), applique `kernel/patches/`, configure `defconfig` en
@@ -126,9 +126,10 @@ console série, et voit la microSD, l'eMMC (`mmc list`) et le lien Ethernet.
   le nourrir ; connecté au partage de connexion d'un téléphone, le Wi-Fi
   obtient une adresse DHCP ; alimentée par un ordinateur en USB-C, la carte
   est un port série qui donne une invite de connexion.
-- [ ] Les lignes de [materiel.md](materiel.md) pas encore testées : les
-  boutons. L'UART0 ne peut pas l'être : les cartes n'ont pas de connecteur
-  pour lui.
+- [x] Les boutons, sur ZP2 : MASK envoie `KEY_SETUP`, RECOVERY
+  `KEY_VENDOR` (`evtest`). Chaque ligne de [materiel.md](materiel.md) que
+  les cartes permettent de tester l'a été ; l'UART0 ne peut pas l'être :
+  les cartes n'ont pas de connecteur pour lui.
 
 **Terminé quand** l'image démarre jusqu'au login Debian sur la carte et que
 chaque ligne de [materiel.md](materiel.md) que les cartes permettent de
@@ -212,11 +213,16 @@ sans étape manuelle.
   chaque image en tire un, chaque copie un autre à son premier démarrage ;
   la microSD et l'eMMC ne prennent donc jamais la racine l'une de l'autre.
   Testé dans QEMU (`image/test/qemu-boot.sh` démarre deux fois).
-- [ ] La même chose sur une carte : la nouvelle image sur la microSD,
-  installée sur l'eMMC, puis démarrée avec la carte laissée en place et
-  sans elle. Le premier démarrage de l'image de diagnostic a déjà donné un
-  nouveau PARTUUID à sa racine sur ZP1 et ZP2, et les trois démarrages
-  suivants l'ont trouvée ; reste l'image normale, par `extlinux.conf`.
+- [x] La même chose sur une carte : ZP2 avec l'image de la v0.1.0, sur la
+  carte puis sur l'eMMC, démarrée avec la carte laissée en place et sans
+  elle. Chaque copie reçoit son propre PARTUUID à son premier démarrage et
+  démarre sur sa propre racine ([materiel.md](materiel.md#testé-sur-une-carte)).
+- [x] L'image construite par la CI ne gardait pas les propriétaires
+  (v0.1.0 : le dossier personnel de l'utilisateur appartenait à root).
+  L'overlay entre maintenant avec root pour propriétaire, et
+  `rootfs/build.sh` et `image/test/qemu-boot.sh` vérifient les
+  propriétaires.
+- [ ] Publier la 0.1.1 avec cette correction.
 - Thermique : suivre le travail amont sur le `tsadc` du RK3528, ou garder un
   patch.
 - Remettre pstore/ramoops, dans une zone de la RAM que possède Linux

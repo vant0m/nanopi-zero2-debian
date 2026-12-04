@@ -37,7 +37,7 @@ the repository for J0 and J4.
 **Done when** the board prints the U-Boot banner and prompt on the serial
 console, sees the microSD, the eMMC (`mmc list`) and the Ethernet link.
 
-## J2 — Kernel 7.3.y 🚧
+## J2 — Kernel 7.3.y ✅
 
 - [x] `kernel/build.sh`: fetches Linux 7.3.7 (checked against
   `LINUX_COMMIT`), applies `kernel/patches/`, configures `defconfig` with
@@ -114,8 +114,9 @@ console, sees the microSD, the eMMC (`mmc list`) and the Ethernet link.
   (`sda`); the watchdog restarts the board 44 s after it stops being fed;
   connected to a phone's hotspot, the Wi-Fi gets a DHCP address; powered
   by a computer over USB-C, the board is a serial port that gives a login.
-- [ ] The lines of [hardware.md](hardware.md) not tested yet: the buttons.
-  UART0 cannot be: the boards have no header for it.
+- [x] The buttons, on ZP2: MASK sends `KEY_SETUP`, RECOVERY `KEY_VENDOR`
+  (`evtest`). Every line of [hardware.md](hardware.md) the boards can test
+  has now been; UART0 cannot be: the boards have no header for it.
 
 **Done when** the image boots to a Debian login on the board and every line
 of [docs/hardware.md](hardware.md) the boards can test has been tested.
@@ -188,11 +189,14 @@ manual step.
   one, each copy another at its first boot, so the microSD and the eMMC
   never take each other's root. Tested in QEMU (`image/test/qemu-boot.sh`
   boots twice).
-- [ ] The same on a board: the new image on the microSD, installed to the
-  eMMC, then booted with the card left in and with it out. The diagnostic
-  image's first boot already gave its root a new PARTUUID on ZP1 and ZP2,
-  and the next three boots found it; left: the normal image, through
-  `extlinux.conf`.
+- [x] The same on a board: ZP2 with v0.1.0's image, on the card and then
+  on the eMMC, booted with the card left in and with it out. Each copy gets
+  a PARTUUID of its own at its first boot and boots on its own root
+  ([hardware.md](hardware.md#tested-on-a-board)).
+- [x] The image built by the CI kept no owners (v0.1.0: the user's home was
+  root's). The overlay now goes in with root as its owner, and
+  `rootfs/build.sh` and `image/test/qemu-boot.sh` check the owners.
+- [ ] Release 0.1.1 with that fix.
 - Thermal: follow upstream `tsadc` work for RK3528, or carry a patch.
 - pstore/ramoops back, in a region of the RAM Linux owns (ADR 0004).
 - Follow 7.3.y stable releases, then move to the next kernel once it is
