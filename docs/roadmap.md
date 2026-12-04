@@ -196,7 +196,7 @@ manual step.
 - [x] The image built by the CI kept no owners (v0.1.0: the user's home was
   root's). The overlay now goes in with root as its owner, and
   `rootfs/build.sh` and `image/test/qemu-boot.sh` check the owners.
-- [ ] Release 0.1.1 with that fix.
+- [x] [`v0.1.1`](https://github.com/vant0m/nanopi-zero2-debian/releases/tag/v0.1.1), with that fix.
 - Thermal: follow upstream `tsadc` work for RK3528, or carry a patch.
 - pstore/ramoops back, in a region of the RAM Linux owns (ADR 0004).
 - Follow 7.3.y stable releases, then move to the next kernel once it is

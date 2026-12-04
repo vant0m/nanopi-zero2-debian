@@ -7,6 +7,10 @@ Les changements notables du projet sont consignés ici. Le format suit
 
 ## [Non publié]
 
+## [0.1.1] — 2026-12-04
+
+Corrige l'image de la v0.1.0, dont tous les fichiers appartenaient à root, dossier personnel de l'utilisateur compris ; le PARTUUID propre à chaque copie, les boutons et l'ordre de démarrage testés sur les cartes.
+
 ### Ajouté
 
 - Testé sur ZP2 : le BootROM essaie l'eMMC avant la microSD
@@ -254,5 +258,6 @@ Première version : Debian 13 avec Linux 7.3.7 pour la NanoPi Zero2, qui démarr
 - CI : l'installation des paquets réessaie pendant la mise à jour du miroir
   Ubuntu (`scripts/ci-apt-install.sh`), au lieu d'échouer sur ses 404.
 
-[Non publié]: https://github.com/vant0m/nanopi-zero2-debian/compare/v0.1.0...HEAD
+[Non publié]: https://github.com/vant0m/nanopi-zero2-debian/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/vant0m/nanopi-zero2-debian/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/vant0m/nanopi-zero2-debian/releases/tag/v0.1.0

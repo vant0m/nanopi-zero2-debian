@@ -30,8 +30,8 @@ _Debian 13 on a mainline Linux 7.3 kernel for the FriendlyElec NanoPi Zero2 (RK3
 > the eMMC; a USB stick, the watchdog, a Wi-Fi connection and the console
 > over USB-C work, and so do the buttons
 > ([bring-up](docs/bring-up.md), [roadmap](docs/roadmap.md)). **v0.1.0's
-> image has every file owned by root**, the user's home included: use the
-> next release ([CHANGELOG](CHANGELOG.md)).
+> image has every file owned by root**, the user's home included: use 0.1.1
+> or later ([CHANGELOG](CHANGELOG.md)).
 
 <details>
 <summary><kbd>Table of contents</kbd></summary>
@@ -374,7 +374,7 @@ board; the rest is read in the sources. Details and sources:
 | J1        | U-Boot boots from microSD; checks run on the board                   | ✅ tested on a board |
 | J2        | Kernel 7.3.y as `.deb`, boots to a Debian login, core hardware works | ✅ tested on two boards |
 | J3        | Flashable image, eMMC install, first-boot setup                      | ✅ boots from microSD and from eMMC on the board |
-| J4        | CI builds and GitHub Releases                                        | ✅ v0.1.0 released |
+| J4        | CI builds and GitHub Releases                                        | ✅ v0.1.1 released |
 | J5        | Patches upstream, thermal, following 7.3.y and the next kernels      | 🚧 patches tested on the boards, to send |
 
 Details, acceptance criteria and open questions: [docs/roadmap.md](docs/roadmap.md).
@@ -391,6 +391,7 @@ Versions follow [Semantic Versioning](https://semver.org/); every change is in
 [CHANGELOG.md](CHANGELOG.md) ([Keep a Changelog](https://keepachangelog.com/)).
 | Version | Date | Summary |
 | ------- | ---- | ------- |
+| [0.1.1](https://github.com/vant0m/nanopi-zero2-debian/releases/tag/v0.1.1) | 2026-12-04 | Fixes v0.1.0's image, whose files were all root's, the user's home included; each copy's own PARTUUID, the buttons and the boot order tested on the boards. |
 | [0.1.0](https://github.com/vant0m/nanopi-zero2-debian/releases/tag/v0.1.0) | 2026-12-03 | First release: Debian 13 with Linux 7.3.7 for the NanoPi Zero2, booting from microSD and from eMMC, tested on two boards. |
 
 <div align="right">

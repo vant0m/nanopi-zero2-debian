@@ -31,7 +31,7 @@ _Debian 13 sur un noyau Linux 7.3 officiel pour la NanoPi Zero2 de FriendlyElec 
 > connexion Wi-Fi, la console par l'USB-C et les boutons fonctionnent
 > ([mise au point](mise-au-point.md), [feuille de route](feuille-de-route.md)).
 > **L'image de la v0.1.0 a tous ses fichiers à root**, dossier personnel de
-> l'utilisateur compris : prendre la version suivante
+> l'utilisateur compris : prendre la 0.1.1 ou une version plus récente
 > ([CHANGELOG](CHANGELOG.md)).
 
 <details>
@@ -384,7 +384,7 @@ dire sur une carte ; le reste est lu dans les sources. Détails et sources :
 | J1    | U-Boot démarre sur microSD ; vérifications sur la carte                    | ✅ testé sur la carte |
 | J2    | Noyau 7.3.y en `.deb`, démarrage jusqu'au login Debian, matériel de base   | ✅ testé sur deux cartes |
 | J3    | Image flashable, installation sur eMMC, premier démarrage                  | ✅ démarre depuis la microSD et depuis l'eMMC sur la carte |
-| J4    | Builds en CI et GitHub Releases                                            | ✅ v0.1.0 publiée |
+| J4    | Builds en CI et GitHub Releases                                            | ✅ v0.1.1 publiée |
 | J5    | Patches en amont, thermique, suivi de 7.3.y et des noyaux suivants         | 🚧 patches testés sur les cartes, à envoyer |
 
 Détails, critères de fin et questions ouvertes :
@@ -404,6 +404,7 @@ chaque changement est dans [CHANGELOG.md](CHANGELOG.md)
 
 | Version | Date | Résumé |
 | ------- | ---- | ------ |
+| [0.1.1](https://github.com/vant0m/nanopi-zero2-debian/releases/tag/v0.1.1) | 2026-12-04 | Corrige l'image de la v0.1.0, dont tous les fichiers appartenaient à root, dossier personnel de l'utilisateur compris ; le PARTUUID propre à chaque copie, les boutons et l'ordre de démarrage testés sur les cartes. |
 | [0.1.0](https://github.com/vant0m/nanopi-zero2-debian/releases/tag/v0.1.0) | 2026-12-03 | Première version : Debian 13 avec Linux 7.3.7 pour la NanoPi Zero2, qui démarre depuis la microSD et l'eMMC, testée sur deux cartes. |
 
 <div align="right">

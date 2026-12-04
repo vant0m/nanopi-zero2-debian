@@ -222,7 +222,7 @@ sans étape manuelle.
   L'overlay entre maintenant avec root pour propriétaire, et
   `rootfs/build.sh` et `image/test/qemu-boot.sh` vérifient les
   propriétaires.
-- [ ] Publier la 0.1.1 avec cette correction.
+- [x] [`v0.1.1`](https://github.com/vant0m/nanopi-zero2-debian/releases/tag/v0.1.1) publiée, avec cette correction.
 - Thermique : suivre le travail amont sur le `tsadc` du RK3528, ou garder un
   patch.
 - Remettre pstore/ramoops, dans une zone de la RAM que possède Linux
