@@ -13,6 +13,15 @@ All notable changes to this project are documented here. The format follows
   (`diag_bootsource`, with our boot loader on both disks). With a boot
   loader on the eMMC, the card's never runs; our U-Boot from the eMMC still
   boots the card's system first. The roadmap has no open question left.
+- Tested on ZP1 with a second card, C2: its tuning finds a window and picks
+  its own phase, so patch 0005 changes nothing for it (SDR104 58–60 MB/s,
+  no error). On ZP1 and ZP2, the diagnostic image's first boot gave its
+  root partition a new PARTUUID, and the next boots found it.
+
+### Changed
+
+- README: the image comes from the Releases page, checked with
+  `SHA256SUMS`.
 
 ### Fixed
 

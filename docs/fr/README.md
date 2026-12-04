@@ -173,10 +173,13 @@ environ 30 Go de disque libre et 8 Go de RAM.
 
 ### <a name="flasher"></a>Flasher une image
 
-Construite par `image/mk-image.sh` (les versions publiées arrivent avec J4).
-Ici sur une microSD vue comme `/dev/sdX` :
+Télécharger l'image et `SHA256SUMS` depuis la page
+[Releases](https://github.com/vant0m/nanopi-zero2-debian/releases), ou la
+construire avec `image/mk-image.sh` ([plus bas](#compiler)).
+La vérifier, puis l'écrire, ici sur une microSD vue comme `/dev/sdX` :
 
 ```sh
+sha256sum -c --ignore-missing SHA256SUMS
 xzcat nanopi-zero2-debian13-linux7.3.7-AAAAMMJJ.img.xz | sudo dd of=/dev/sdX bs=4M conv=fsync status=progress
 ```
 

@@ -14,6 +14,15 @@ Les changements notables du projet sont consignés ici. Le format suit
   chargeur sur l'eMMC, celui de la carte ne tourne jamais ; notre U-Boot de
   l'eMMC démarre quand même d'abord le système de la carte. La feuille de
   route n'a plus de question ouverte.
+- Testé sur ZP1 avec une deuxième carte, C2 : son réglage trouve une
+  fenêtre et choisit sa propre phase, le patch 0005 ne change donc rien
+  pour elle (SDR104 58–60 Mo/s, sans erreur). Sur ZP1 et ZP2, le premier
+  démarrage de l'image de diagnostic a donné un nouveau PARTUUID à sa
+  partition racine, et les démarrages suivants l'ont trouvée.
+
+### Modifié
+
+- README : l'image vient de la page Releases, vérifiée avec `SHA256SUMS`.
 
 ### Corrigé
 

@@ -89,6 +89,9 @@ console, sees the microSD, the eMMC (`mmc list`) and the Ethernet link.
 - [x] `7.3.7-5` on ZP1, with C1 (diagnostic image `sdmmc`): SDR104
   55–68 MB/s, SDR50 47 MB/s, High Speed 24 MB/s, no error, every tuning on
   270°.
+- [x] `7.3.7-5` on ZP1, with C2: its tuning finds a window and picks its own
+  phase (242–245° in SDR104, 110° in SDR50), so `0005` changes nothing for
+  it: SDR104 58–60 MB/s, SDR50 42 MB/s, High Speed 21 MB/s, no error.
 - [x] ZP2 (an eMMC module, an RTL8822CE in the M.2 slot), diagnostic image
   `sdmmc` with C1: the eMMC reads 171 MB/s in HS200; the PCIe link comes
   up, the card is seen and `rtw88_8822ce` loads its firmware; the microSD
@@ -178,15 +181,18 @@ manual step.
   a scan finds 17 networks).
 - [ ] Power domains (`0002`–`0004`): a `Tested-by:` on the upstream thread,
   and `0004` on its own ([upstream.md](upstream.md)).
-- [ ] The microSD's sample phase (`0005`): tested on ZP1 and ZP2 with C1;
-  send it, ideally after C2.
+- [ ] The microSD's sample phase (`0005`): tested on ZP1 and ZP2 with C1,
+  which uses it, and on ZP1 with C2, which tunes its own phase; send it.
 - [x] The root partition by PARTUUID rather than by label
   ([ADR 0005](adr/0005-the-root-partition-by-partuuid.md)): each image draws
   one, each copy another at its first boot, so the microSD and the eMMC
   never take each other's root. Tested in QEMU (`image/test/qemu-boot.sh`
   boots twice).
 - [ ] The same on a board: the new image on the microSD, installed to the
-  eMMC, then booted with the card left in and with it out.
+  eMMC, then booted with the card left in and with it out. The diagnostic
+  image's first boot already gave its root a new PARTUUID on ZP1 and ZP2,
+  and the next three boots found it; left: the normal image, through
+  `extlinux.conf`.
 - Thermal: follow upstream `tsadc` work for RK3528, or carry a patch.
 - pstore/ramoops back, in a region of the RAM Linux owns (ADR 0004).
 - Follow 7.3.y stable releases, then move to the next kernel once it is

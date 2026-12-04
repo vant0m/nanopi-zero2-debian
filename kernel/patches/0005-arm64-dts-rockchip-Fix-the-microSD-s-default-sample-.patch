@@ -19,9 +19,11 @@ degrees (281 with that card, 241 and 247 with a Samsung EVO Plus).
 
 Use 270 degrees on this board, a multiple of 90 that needs no fine
 delay element. With this change, on two boards, the SanDisk card reads
-1 GiB in SDR104 at 55 to 68 MB/s (five boots, three of them on the
-default phase) and in SDR50 at 46 to 47 MB/s (three boots), without an
-error, a re-tuning or a re-initialisation.
+1 GiB in SDR104 at 55 to 68 MB/s (seven boots, five of them on the
+default phase) and in SDR50 at 43 to 47 MB/s (four boots), without an
+error, a re-tuning or a re-initialisation. The Samsung card, whose
+tuning finds failing phases, is not affected: it still picks its own
+phase (242 and 245 degrees) and reads 1 GiB at 58 to 60 MB/s.
 
 Upstream-Status: Pending
 ---

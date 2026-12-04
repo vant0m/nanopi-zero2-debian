@@ -120,9 +120,12 @@ element. Results in [hardware.md](hardware.md#tested-on-a-board).
 **Before sending:**
 
 1. **Tested with `7.3.7-5`** on ZP1 with C1: SDR104 55 and 68 MB/s, SDR50
-   47 MB/s, no error (the patch's message says so); and on ZP2 with C1:
-   SDR104 55 and 68 MB/s, SDR50 46–47 MB/s, no error, in six boots. Worth
-   adding before sending: C2 at 270°.
+   47 MB/s, no error (the patch's message says so); on ZP2 with C1:
+   SDR104 55–68 MB/s, SDR50 43–47 MB/s, no error, in ten boots; and on ZP1
+   with C2, whose tuning finds a window and picks its own phase (242° and
+   245° in SDR104, 110° in SDR50): 58–60 MB/s, no error, so the patch does
+   not change it. A card whose every phase works, as C1's, is what the
+   patch is for; C2 cannot reach 270° without forcing it.
 2. **Rebase it on the Rockchip tree** (`for-next`, as for 0001): in 7.4 the
    NanoPi boards' common parts moved to `rk3528-nanopi.dtsi`. Keep the
    property in `rk3528-nanopi-zero2.dts` unless it is tested on the other

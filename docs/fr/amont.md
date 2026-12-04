@@ -128,9 +128,13 @@ toutes et n'a pas besoin de l'élément de retard fin. Résultats dans
 **Avant d'envoyer :**
 
 1. **Testé avec `7.3.7-5`** sur ZP1 avec C1 : SDR104 55 et 68 Mo/s, SDR50
-   47 Mo/s, sans erreur (le message du patch le dit) ; et sur ZP2 avec C1 :
-   SDR104 55 et 68 Mo/s, SDR50 46–47 Mo/s, sans erreur, en six démarrages.
-   Utile avant l'envoi : C2 à 270°.
+   47 Mo/s, sans erreur (le message du patch le dit) ; sur ZP2 avec C1 :
+   SDR104 55–68 Mo/s, SDR50 43–47 Mo/s, sans erreur, en dix démarrages ;
+   et sur ZP1 avec C2, dont le réglage trouve une fenêtre et choisit sa
+   propre phase (242° et 245° en SDR104, 110° en SDR50) : 58–60 Mo/s, sans
+   erreur, le patch ne la change donc pas. Une carte dont toutes les phases
+   marchent, comme C1, est ce pour quoi le patch existe ; C2 ne peut pas
+   arriver à 270° sans la forcer.
 2. **Le rebaser sur l'arbre Rockchip** (`for-next`, comme 0001) : dans 7.4
    les parties communes des NanoPi sont passées dans `rk3528-nanopi.dtsi`.
    Garder la propriété dans `rk3528-nanopi-zero2.dts` tant qu'elle n'est pas

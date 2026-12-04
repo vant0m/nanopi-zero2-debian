@@ -169,10 +169,13 @@ Debian packages, so the board is maintained like any other Debian machine.
 
 ### <a name="flash-an-image"></a>Flash an image
 
-Built by `image/mk-image.sh` (published releases arrive with J4). Here to a
-microSD card seen as `/dev/sdX`:
+Download the image and `SHA256SUMS` from the
+[Releases](https://github.com/vant0m/nanopi-zero2-debian/releases) page, or
+build it with `image/mk-image.sh` ([below](#build-from-source)). Check it,
+then write it, here to a microSD card seen as `/dev/sdX`:
 
 ```sh
+sha256sum -c --ignore-missing SHA256SUMS
 xzcat nanopi-zero2-debian13-linux7.3.7-YYYYMMDD.img.xz | sudo dd of=/dev/sdX bs=4M conv=fsync status=progress
 ```
 
