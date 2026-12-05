@@ -178,8 +178,19 @@ manual step.
   check (`kernel/test/dtbs-check.sh`, run by the CI).
 - [ ] Send it: tested on ZP2 (the link comes up, the card's driver loads,
   a scan finds 17 networks).
-- [ ] Power domains (`0002`–`0004`): a `Tested-by:` on the upstream thread,
-  and `0004` on its own.
+- [ ] Power domains (`0002`, `0003`): a `Tested-by:` on the
+  [upstream thread](https://lore.kernel.org/linux-rockchip/?q=s%3A%22skip+QoS+operations+for+idle-only+domains%22). Read in
+  Ulf Hansson's `next` branch on 2026-12-05: neither fix proposed there is
+  in (`rockchip_pd_power()` still sends the idle request for domains
+  without a power switch, every domain still gets `GENPD_FLAG_NO_STAY_ON`,
+  and a domain that defers still fails the whole probe), and the thread
+  has had no message since 2026-04-28.
+- [x] ~~`0004` on its own~~: the same `clk_put()` warning was fixed upstream
+  by Yao Zi in [`c671660ea0af`](https://git.kernel.org/pub/scm/linux/kernel/git/ulfh/linux-pm.git/commit/?id=c671660ea0af)
+  ("pmdomain: rockchip: Only put clocks that have been successfully
+  obtained", in Ulf Hansson's fixes for 7.4-rc2, marked for the stable
+  branches). Our `0004` is now that commit (`Backport`, packages
+  `7.3.7-6`), so ours is not sent. Built; not yet tested on a board.
 - [ ] The microSD's sample phase (`0005`): tested on ZP1 and ZP2 with C1,
   which uses it, and on ZP1 with C2, which tunes its own phase; send it.
 - [x] The root partition by PARTUUID rather than by label

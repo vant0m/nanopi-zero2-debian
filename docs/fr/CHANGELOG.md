@@ -7,6 +7,20 @@ Les changements notables du projet sont consignés ici. Le format suit
 
 ## [Non publié]
 
+### Modifié
+
+- Paquets noyau `7.3.7-6` : le patch `0004` est désormais le correctif amont
+  du même avertissement de `clk_put()`, [`c671660ea0af`](https://git.kernel.org/pub/scm/linux/kernel/git/ulfh/linux-pm.git/commit/?id=c671660ea0af) de
+  Yao Zi (« pmdomain: rockchip: Only put clocks that have been successfully
+  obtained », dans les correctifs d'Ulf Hansson pour la 7.4-rc2, marqué pour
+  les branches stables) : le chemin d'erreur ne rend plus que les horloges
+  obtenues. Le nôtre, qui vidait l'entrée en échec, ne sera pas envoyé. La
+  série s'applique sur la 7.3.7 et le pilote compile sans avertissement
+  (`W=1`) ; pas encore testé sur une carte.
+- Feuille de route : le crash des domaines d'alimentation n'est toujours pas
+  corrigé dans la branche `next` d'Ulf Hansson (lu dans son code le
+  2026-12-05), donc `0002` et `0003` restent.
+
 ## [0.1.1] — 2026-12-04
 
 Corrige l'image de la v0.1.0, dont tous les fichiers appartenaient à root, dossier personnel de l'utilisateur compris ; le PARTUUID propre à chaque copie, les boutons et l'ordre de démarrage testés sur les cartes.

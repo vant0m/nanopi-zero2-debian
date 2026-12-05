@@ -203,8 +203,21 @@ sans étape manuelle.
   CI).
 - [ ] L'envoyer : testé sur ZP2 (le lien monte, le pilote de la carte se
   charge, un scan trouve 17 réseaux).
-- [ ] Domaines d'alimentation (`0002`–`0004`) : un `Tested-by:` sur le fil
-  amont, et `0004` seul.
+- [ ] Domaines d'alimentation (`0002`, `0003`) : un `Tested-by:` sur le
+  [fil amont](https://lore.kernel.org/linux-rockchip/?q=s%3A%22skip+QoS+operations+for+idle-only+domains%22). Lu dans la
+  branche `next` d'Ulf Hansson le 2026-12-05 : aucun des correctifs
+  proposés sur ce fil n'y est (`rockchip_pd_power()` envoie toujours la
+  demande d'inactivité aux domaines sans interrupteur d'alimentation, chaque
+  domaine reçoit toujours `GENPD_FLAG_NO_STAY_ON`, et un domaine qui attend
+  fait toujours échouer tout le probe), et le fil n'a plus de message
+  depuis le 2026-04-28.
+- [x] ~~`0004` seul~~ : le même avertissement de `clk_put()` a été corrigé
+  en amont par Yao Zi dans [`c671660ea0af`](https://git.kernel.org/pub/scm/linux/kernel/git/ulfh/linux-pm.git/commit/?id=c671660ea0af)
+  (« pmdomain: rockchip: Only put clocks that have been successfully
+  obtained », dans les correctifs d'Ulf Hansson pour la 7.4-rc2, marqué pour
+  les branches stables). Notre `0004` est désormais ce commit (`Backport`,
+  paquets `7.3.7-6`) : le nôtre n'est pas envoyé. Compilé ; pas encore
+  testé sur une carte.
 - [ ] La phase d'échantillonnage de la microSD (`0005`) : testée sur ZP1
   et ZP2 avec C1, qui s'en sert, et sur ZP1 avec C2, qui règle sa propre
   phase ; l'envoyer.

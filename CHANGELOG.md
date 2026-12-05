@@ -7,6 +7,19 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Kernel packages `7.3.7-6`: patch `0004` is now the upstream fix for the
+  same `clk_put()` warning, Yao Zi's [`c671660ea0af`](https://git.kernel.org/pub/scm/linux/kernel/git/ulfh/linux-pm.git/commit/?id=c671660ea0af)
+  ("pmdomain: rockchip: Only put clocks that have been successfully
+  obtained", in Ulf Hansson's fixes for 7.4-rc2, marked for the stable
+  branches): the error path now puts only the clocks it got. Ours, which
+  cleared the failed entry instead, will not be sent. The series applies
+  to 7.3.7 and the driver builds without a warning (`W=1`); not yet tested
+  on a board.
+- Roadmap: the power-domain crash is still unfixed in Ulf Hansson's `next`
+  branch (read in its code on 2026-12-05), so `0002` and `0003` stay.
+
 ## [0.1.1] — 2026-12-04
 
 Fixes v0.1.0's image, whose files were all root's, the user's home included; each copy's own PARTUUID, the buttons and the boot order tested on the boards.
