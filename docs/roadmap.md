@@ -193,13 +193,17 @@ manual step.
   in (`rockchip_pd_power()` still sends the idle request for domains
   without a power switch, every domain still gets `GENPD_FLAG_NO_STAY_ON`,
   and a domain that defers still fails the whole probe), and the thread
-  has had no message since 2026-04-28.
+  has had no message since 2026-04-28. On 2026-11-22 Alexis Lothoré
+  reported an [SError on usb2phy defer](https://lore.kernel.org/linux-rockchip/?q=s%3A%22SError+on+usb2phy+defer%22) on the same list; not read
+  yet, it may be the same crash.
 - [x] ~~`0004` on its own~~: the same `clk_put()` warning was fixed upstream
   by Yao Zi in [`c671660ea0af`](https://git.kernel.org/pub/scm/linux/kernel/git/ulfh/linux-pm.git/commit/?id=c671660ea0af)
   ("pmdomain: rockchip: Only put clocks that have been successfully
   obtained", in Ulf Hansson's fixes for 7.4-rc2, marked for the stable
   branches). Our `0004` is now that commit (`Backport`, packages
   `7.3.7-6`), so ours is not sent. Built; not yet tested on a board.
+  Alexis Lothoré hit the same warning on a NanoPi Zero2 and sent a fix on
+  2026-11-22; Ulf Hansson [answered](https://lore.kernel.org/linux-rockchip/CAPx+jO8+WAK+W8BVOSJVHoLEvQUUr0-d7gEEK+yNwhJH5skYUw@mail.gmail.com/) that `c671660ea0af` covers it.
 - [ ] The microSD's sample phase (`0005`): tested on ZP1 and ZP2 with C1,
   which uses it, and on ZP1 with C2, which tunes its own phase; send it
   with `0001` (above), with a `Fixes:` tag naming

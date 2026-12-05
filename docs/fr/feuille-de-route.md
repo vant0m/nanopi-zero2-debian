@@ -220,14 +220,18 @@ sans étape manuelle.
   demande d'inactivité aux domaines sans interrupteur d'alimentation, chaque
   domaine reçoit toujours `GENPD_FLAG_NO_STAY_ON`, et un domaine qui attend
   fait toujours échouer tout le probe), et le fil n'a plus de message
-  depuis le 2026-04-28.
+  depuis le 2026-04-28. Le 2026-11-22, Alexis Lothoré a signalé une
+  [SError on usb2phy defer](https://lore.kernel.org/linux-rockchip/?q=s%3A%22SError+on+usb2phy+defer%22) sur la même liste ; pas encore lu, ce
+  peut être le même crash.
 - [x] ~~`0004` seul~~ : le même avertissement de `clk_put()` a été corrigé
   en amont par Yao Zi dans [`c671660ea0af`](https://git.kernel.org/pub/scm/linux/kernel/git/ulfh/linux-pm.git/commit/?id=c671660ea0af)
   (« pmdomain: rockchip: Only put clocks that have been successfully
   obtained », dans les correctifs d'Ulf Hansson pour la 7.4-rc2, marqué pour
   les branches stables). Notre `0004` est désormais ce commit (`Backport`,
   paquets `7.3.7-6`) : le nôtre n'est pas envoyé. Compilé ; pas encore
-  testé sur une carte.
+  testé sur une carte. Alexis Lothoré a eu le même avertissement sur une
+  NanoPi Zero2 et envoyé un correctif le 2026-11-22 ; Ulf Hansson a
+  [répondu](https://lore.kernel.org/linux-rockchip/CAPx+jO8+WAK+W8BVOSJVHoLEvQUUr0-d7gEEK+yNwhJH5skYUw@mail.gmail.com/) que `c671660ea0af` le couvre.
 - [ ] La phase d'échantillonnage de la microSD (`0005`) : testée sur ZP1
   et ZP2 avec C1, qui s'en sert, et sur ZP1 avec C2, qui règle sa propre
   phase ; l'envoyer avec `0001` (ci-dessus), avec une balise `Fixes:` qui
