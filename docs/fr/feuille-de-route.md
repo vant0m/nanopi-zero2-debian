@@ -247,7 +247,24 @@ sans étape manuelle.
   avec le SDR104.
 - [ ] La relecture de la série : y répondre, envoyer une v2 si on la
   demande ; quand les deux patches seront dans un noyau que nous
-  compilons, retirer `0001` et `0005`.
+  compilons, retirer `0001` et `0005`. La relecture par IA de Sashiko a
+  relevé un point sur chaque patch de la v1, justes tous les deux, aucun
+  n'étant un bug vu sur les cartes :
+  - `0001` : `pciem1_pins` configure PERST# pour la fonction du
+    contrôleur, alors que le pilote la pilote en GPIO (ça marche parce
+    que demander le GPIO repasse la broche en GPIO ; la Radxa E20C fait
+    pareil). Désormais configurée en GPIO, comme sur la NanoPi R28S et
+    l'ArmSoM Sige1, et CLKREQ# et WAKE# laissées telles quelles : le
+    pilote garde CLKREQ# active sans `supports-clkreq` et n'utilise pas
+    WAKE#. Paquets `7.3.7-7` ; la vérification des bindings passe ; à
+    tester sur ZP2 avant la v2.
+  - `0005` : la phase par défaut sert aussi dans les modes sans réglage
+    automatique, jusqu'au High Speed. Déjà testé : en High Speed, 1 Gio
+    lu sans erreur à 90° et à 270°. Le message le dit désormais.
+
+  La v2 attend une semaine après la v1, comme le demande
+  `submitting-patches.rst`, pour y mettre aussi les remarques des
+  relecteurs.
 - [x] La partition racine par son PARTUUID plutôt que par son étiquette
   ([ADR 0005](../adr/0005-the-root-partition-by-partuuid.md)) :
   chaque image en tire un, chaque copie un autre à son premier démarrage ;

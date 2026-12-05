@@ -217,7 +217,22 @@ manual step.
   [`b944112abef4`](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=b944112abef4), the commit that added the Zero2 with
   SDR104.
 - [ ] The series' review: answer it, send a v2 if asked; once both
-  patches are in a kernel we build, drop `0001` and `0005`.
+  patches are in a kernel we build, drop `0001` and `0005`. Sashiko's AI
+  review of v1 raised one point on each patch, both right, neither a
+  bug seen on the boards:
+  - `0001`: `pciem1_pins` muxes PERST# to the controller's own function,
+    while the driver drives it as a GPIO (it works because requesting the
+    GPIO switches the pin to GPIO; the Radxa E20C does the same). Now
+    muxed as a GPIO, as on the NanoPi R28S and the ArmSoM Sige1, and
+    CLKREQ# and WAKE# left alone: the driver keeps CLKREQ# asserted
+    without `supports-clkreq` and does not use WAKE#. Packages `7.3.7-7`;
+    the DT binding check passes; to test on ZP2 before v2.
+  - `0005`: the default phase is also used in the modes that are not
+    tuned, up to High Speed. Already tested: High Speed reads 1 GiB
+    without an error at 90° and at 270°. The message now says so.
+
+  v2 waits a week after v1, as `submitting-patches.rst` asks, so that the
+  reviewers' comments go in it too.
 - [x] The root partition by PARTUUID rather than by label
   ([ADR 0005](adr/0005-the-root-partition-by-partuuid.md)): each image draws
   one, each copy another at its first boot, so the microSD and the eMMC

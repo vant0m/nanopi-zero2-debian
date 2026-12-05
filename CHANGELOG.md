@@ -28,6 +28,13 @@ All notable changes to this project are documented here. The format follows
 - `0001` and `0005` [sent upstream](https://lore.kernel.org/linux-rockchip/20261205-zero2-dts-v1-0-eb08c4eb5ab3@protonmail.ch/) on 2026-12-05, as one series of
   two to Heiko Stuebner's `for-next`: their `Upstream-Status:` is now
   `Submitted`.
+- Kernel packages `7.3.7-7`: `0001` muxes PERST# as a GPIO, as the
+  NanoPi R28S does, rather than with `pciem1_pins`, which gave it to the
+  PCIe controller until the driver took it as a GPIO; CLKREQ# and WAKE#,
+  which the driver does not use, are left alone. `0005`'s message says
+  that the default phase also applies to High Speed, tested at 270°.
+  Both after Sashiko's AI review of v1. The DT binding check passes; not
+  yet tested on a board.
 
 ## [0.1.1] — 2026-12-04
 

@@ -25,6 +25,12 @@ error, a re-tuning or a re-initialisation. The Samsung card, whose
 tuning finds failing phases, is not affected: it still picks its own
 phase (242 and 245 degrees) and reads 1 GiB at 58 to 60 MB/s.
 
+The default phase is also the one dw_mmc-rockchip uses in the modes it
+does not tune, up to High Speed, where the window is wide: both cards
+read 1 GiB in High Speed without an error at 90 degrees, before this
+change, and at 270 degrees after it, the SanDisk card on both boards and
+the Samsung card on one (15 to 24 MB/s).
+
 Assisted-by: LLM
 Upstream-Status: Submitted https://lore.kernel.org/linux-rockchip/20261205-zero2-dts-v1-0-eb08c4eb5ab3@protonmail.ch/
 ---

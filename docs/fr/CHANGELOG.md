@@ -30,6 +30,14 @@ Les changements notables du projet sont consignés ici. Le format suit
 - `0001` et `0005` [envoyés en amont](https://lore.kernel.org/linux-rockchip/20261205-zero2-dts-v1-0-eb08c4eb5ab3@protonmail.ch/) le 2026-12-05, en une série de
   deux sur la branche `for-next` de Heiko Stuebner : leur
   `Upstream-Status:` est désormais `Submitted`.
+- Paquets noyau `7.3.7-7` : `0001` configure PERST# en GPIO, comme le fait
+  la NanoPi R28S, plutôt qu'avec `pciem1_pins`, qui la donnait au
+  contrôleur PCIe jusqu'à ce que le pilote la prenne en GPIO ; CLKREQ# et
+  WAKE#, que le pilote n'utilise pas, sont laissées telles quelles. Le
+  message de `0005` dit que la phase par défaut s'applique aussi au High
+  Speed, testé à 270°. Les deux après la relecture par IA de Sashiko de
+  la v1. La vérification des bindings passe ; pas encore testé sur une
+  carte.
 
 ## [0.1.1] — 2026-12-04
 
