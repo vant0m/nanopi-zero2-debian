@@ -14,7 +14,7 @@ PERST# driven as a GPIO, and the slot powered from vcc_3v3, as on the
 Radxa E20C, which uses the same pins.
 
 Assisted-by: LLM
-Upstream-Status: Pending
+Upstream-Status: Submitted https://lore.kernel.org/linux-rockchip/20261205-zero2-dts-v1-0-eb08c4eb5ab3@protonmail.ch/
 ---
  arch/arm64/boot/dts/rockchip/rk3528-nanopi-zero2.dts | 12 ++++++++++++
  1 file changed, 12 insertions(+)

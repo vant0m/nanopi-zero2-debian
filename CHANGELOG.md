@@ -25,6 +25,9 @@ All notable changes to this project are documented here. The format follows
   check, to be sent as one series. Since 7.4-rc1 the kernel no longer asks
   for `Assisted-by:`; the series says in its cover letter how the patches
   were made. Our patches keep the tag.
+- `0001` and `0005` [sent upstream](https://lore.kernel.org/linux-rockchip/20261205-zero2-dts-v1-0-eb08c4eb5ab3@protonmail.ch/) on 2026-12-05, as one series of
+  two to Heiko Stuebner's `for-next`: their `Upstream-Status:` is now
+  `Submitted`.
 
 ## [0.1.1] — 2026-12-04
 

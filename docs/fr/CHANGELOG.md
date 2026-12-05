@@ -27,6 +27,9 @@ Les changements notables du projet sont consignés ici. Le format suit
   être envoyés en une série. Depuis la 7.4-rc1, le noyau ne demande plus
   `Assisted-by:` ; la série dit dans sa lettre de présentation comment les
   patches ont été faits. Nos patches gardent la balise.
+- `0001` et `0005` [envoyés en amont](https://lore.kernel.org/linux-rockchip/20261205-zero2-dts-v1-0-eb08c4eb5ab3@protonmail.ch/) le 2026-12-05, en une série de
+  deux sur la branche `for-next` de Heiko Stuebner : leur
+  `Upstream-Status:` est désormais `Submitted`.
 
 ## [0.1.1] — 2026-12-04
 

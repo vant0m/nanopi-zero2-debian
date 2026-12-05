@@ -56,7 +56,8 @@ console, sees the microSD, the eMMC (`mmc list`) and the Ethernet link.
   - **A console without a debug UART** ([ADR 0004](adr/0004-a-console-without-a-debug-uart.md)):
     USB serial gadget on the USB-C port (`ttyGS0`), UART0 as `/dev/console`,
     netconsole, `panic=10`.
-- [x] Patch: `0001` PCIe and the M.2 slot (`Upstream-Status: Pending`).
+- [x] Patch: `0001` PCIe and the M.2 slot (~~`Upstream-Status: Pending`~~
+  `Submitted` on 2026-12-05, see J5).
 - [x] First board test: the kernel stopped before the LED driver. A ramoops
   region inside the memory BL31 keeps was removed (packages `7.3.7-2`), but
   the second test stopped the same way.
@@ -176,8 +177,9 @@ manual step.
 
 - [x] The M.2/PCIe patch passes `checkpatch.pl --strict` and the DT binding
   check (`kernel/test/dtbs-check.sh`, run by the CI).
-- [ ] Send it, with `0005`, as one series of two to Heiko Stuebner's
-  `for-next`: tested on ZP2 (the link comes up, the card's driver loads,
+- [x] Send it, with `0005`, as one series of two to Heiko Stuebner's
+  `for-next`: [sent on 2026-12-05](https://lore.kernel.org/linux-rockchip/20261205-zero2-dts-v1-0-eb08c4eb5ab3@protonmail.ch/), awaiting review.
+  Before that: tested on ZP2 (the link comes up, the card's driver loads,
   a scan finds 17 networks). Read in `for-next` on 2026-12-05: neither
   change is there. Since [`fdb087806e`](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=fdb087806e)
   (7.4-rc1), what the Zero2 shares with other NanoPi boards is in
@@ -204,11 +206,13 @@ manual step.
   `7.3.7-6`), so ours is not sent. Built; not yet tested on a board.
   Alexis Lothoré hit the same warning on a NanoPi Zero2 and sent a fix on
   2026-11-22; Ulf Hansson [answered](https://lore.kernel.org/linux-rockchip/CAPx+jO8+WAK+W8BVOSJVHoLEvQUUr0-d7gEEK+yNwhJH5skYUw@mail.gmail.com/) that `c671660ea0af` covers it.
-- [ ] The microSD's sample phase (`0005`): tested on ZP1 and ZP2 with C1,
-  which uses it, and on ZP1 with C2, which tunes its own phase; send it
+- [x] The microSD's sample phase (`0005`): tested on ZP1 and ZP2 with C1,
+  which uses it, and on ZP1 with C2, which tunes its own phase; sent
   with `0001` (above), with a `Fixes:` tag naming
   [`b944112abef4`](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=b944112abef4), the commit that added the Zero2 with
   SDR104.
+- [ ] The series' review: answer it, send a v2 if asked; once both
+  patches are in a kernel we build, drop `0001` and `0005`.
 - [x] The root partition by PARTUUID rather than by label
   ([ADR 0005](adr/0005-the-root-partition-by-partuuid.md)): each image draws
   one, each copy another at its first boot, so the microSD and the eMMC

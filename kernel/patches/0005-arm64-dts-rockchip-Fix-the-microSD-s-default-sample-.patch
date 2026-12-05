@@ -26,7 +26,7 @@ tuning finds failing phases, is not affected: it still picks its own
 phase (242 and 245 degrees) and reads 1 GiB at 58 to 60 MB/s.
 
 Assisted-by: LLM
-Upstream-Status: Pending
+Upstream-Status: Submitted https://lore.kernel.org/linux-rockchip/20261205-zero2-dts-v1-0-eb08c4eb5ab3@protonmail.ch/
 ---
  arch/arm64/boot/dts/rockchip/rk3528-nanopi-zero2.dts | 1 +
  1 file changed, 1 insertion(+)

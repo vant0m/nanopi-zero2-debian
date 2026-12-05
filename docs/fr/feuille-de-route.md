@@ -58,7 +58,8 @@ console série, et voit la microSD, l'eMMC (`mmc list`) et le lien Ethernet.
   - **Une console sans UART de debug** ([ADR 0004](../adr/0004-a-console-without-a-debug-uart.md)) :
     gadget série USB sur le port USB-C (`ttyGS0`), l'UART0 comme
     `/dev/console`, netconsole, `panic=10`.
-- [x] Patch : `0001` PCIe et port M.2 (`Upstream-Status: Pending`).
+- [x] Patch : `0001` PCIe et port M.2 (~~`Upstream-Status: Pending`~~
+  `Submitted` le 2026-12-05, voir J5).
 - [x] Premier test sur la carte : le noyau s'est arrêté avant le pilote des
   LEDs. Une zone ramoops dans la mémoire que garde BL31 a été retirée
   (paquets `7.3.7-2`), mais le deuxième test s'est arrêté de la même façon.
@@ -201,8 +202,9 @@ sans étape manuelle.
 - [x] Le patch M.2/PCIe passe `checkpatch.pl --strict` et la vérification
   des bindings du device tree (`kernel/test/dtbs-check.sh`, lancée par la
   CI).
-- [ ] L'envoyer, avec `0005`, en une série de deux sur la branche
-  `for-next` de Heiko Stuebner : testé sur ZP2 (le lien monte, le pilote de
+- [x] L'envoyer, avec `0005`, en une série de deux sur la branche
+  `for-next` de Heiko Stuebner : [envoyée le 2026-12-05](https://lore.kernel.org/linux-rockchip/20261205-zero2-dts-v1-0-eb08c4eb5ab3@protonmail.ch/), en
+  attente de relecture. Avant cela : testé sur ZP2 (le lien monte, le pilote de
   la carte se charge, un scan trouve 17 réseaux). Lu dans `for-next` le
   2026-12-05 : aucune des deux modifications n'y est. Depuis
   [`fdb087806e`](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=fdb087806e) (7.4-rc1), ce que la Zero2 partage avec
@@ -232,11 +234,14 @@ sans étape manuelle.
   testé sur une carte. Alexis Lothoré a eu le même avertissement sur une
   NanoPi Zero2 et envoyé un correctif le 2026-11-22 ; Ulf Hansson a
   [répondu](https://lore.kernel.org/linux-rockchip/CAPx+jO8+WAK+W8BVOSJVHoLEvQUUr0-d7gEEK+yNwhJH5skYUw@mail.gmail.com/) que `c671660ea0af` le couvre.
-- [ ] La phase d'échantillonnage de la microSD (`0005`) : testée sur ZP1
+- [x] La phase d'échantillonnage de la microSD (`0005`) : testée sur ZP1
   et ZP2 avec C1, qui s'en sert, et sur ZP1 avec C2, qui règle sa propre
-  phase ; l'envoyer avec `0001` (ci-dessus), avec une balise `Fixes:` qui
+  phase ; envoyée avec `0001` (ci-dessus), avec une balise `Fixes:` qui
   nomme [`b944112abef4`](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=b944112abef4), le commit qui a ajouté la Zero2
   avec le SDR104.
+- [ ] La relecture de la série : y répondre, envoyer une v2 si on la
+  demande ; quand les deux patches seront dans un noyau que nous
+  compilons, retirer `0001` et `0005`.
 - [x] La partition racine par son PARTUUID plutôt que par son étiquette
   ([ADR 0005](../adr/0005-the-root-partition-by-partuuid.md)) :
   chaque image en tire un, chaque copie un autre à son premier démarrage ;
