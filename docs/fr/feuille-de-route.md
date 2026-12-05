@@ -223,8 +223,14 @@ sans étape manuelle.
   domaine reçoit toujours `GENPD_FLAG_NO_STAY_ON`, et un domaine qui attend
   fait toujours échouer tout le probe), et le fil n'a plus de message
   depuis le 2026-04-28. Le 2026-11-22, Alexis Lothoré a signalé une
-  [SError on usb2phy defer](https://lore.kernel.org/linux-rockchip/?q=s%3A%22SError+on+usb2phy+defer%22) sur la même liste ; pas encore lu, ce
-  peut être le même crash.
+  [SError on usb2phy defer](https://lore.kernel.org/linux-rockchip/?q=s%3A%22SError+on+usb2phy+defer%22) sur la même liste. Lu le
+  2026-12-05 : le même crash, sur une NanoPi Zero2 en 7.3.5. Le probe du
+  PHY USB 2.0 attend, genpd met alors `PD_VO` au repos, un domaine sans
+  interrupteur d'alimentation, et l'accès suivant échoue ; le nôtre
+  échouait quand genpd mettait au repos les domaines inutilisés au
+  démarrage. Son contournement garde `PD_VO` toujours allumé ; `0002` ne
+  met au repos aucun domaine sans interrupteur, comme le propose le fil de
+  mars. Pas de réponse après deux semaines.
 - [x] ~~`0004` seul~~ : le même avertissement de `clk_put()` a été corrigé
   en amont par Yao Zi dans [`c671660ea0af`](https://git.kernel.org/pub/scm/linux/kernel/git/ulfh/linux-pm.git/commit/?id=c671660ea0af)
   (« pmdomain: rockchip: Only put clocks that have been successfully

@@ -196,8 +196,13 @@ manual step.
   without a power switch, every domain still gets `GENPD_FLAG_NO_STAY_ON`,
   and a domain that defers still fails the whole probe), and the thread
   has had no message since 2026-04-28. On 2026-11-22 Alexis Lothoré
-  reported an [SError on usb2phy defer](https://lore.kernel.org/linux-rockchip/?q=s%3A%22SError+on+usb2phy+defer%22) on the same list; not read
-  yet, it may be the same crash.
+  reported an [SError on usb2phy defer](https://lore.kernel.org/linux-rockchip/?q=s%3A%22SError+on+usb2phy+defer%22) on the same list. Read
+  on 2026-12-05: the same crash, on a NanoPi Zero2 with 7.3.5. The USB 2.0
+  PHY's probe defers, genpd then idles `PD_VO`, a domain without a power
+  switch, and the next access faults; ours faulted when genpd idled the
+  unused domains at boot. His workaround keeps `PD_VO` always on; `0002`
+  never idles any domain without a power switch, as the March thread
+  proposes. No reply after two weeks.
 - [x] ~~`0004` on its own~~: the same `clk_put()` warning was fixed upstream
   by Yao Zi in [`c671660ea0af`](https://git.kernel.org/pub/scm/linux/kernel/git/ulfh/linux-pm.git/commit/?id=c671660ea0af)
   ("pmdomain: rockchip: Only put clocks that have been successfully
