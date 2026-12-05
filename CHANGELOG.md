@@ -19,6 +19,12 @@ All notable changes to this project are documented here. The format follows
   on a board.
 - Roadmap: the power-domain crash is still unfixed in Ulf Hansson's `next`
   branch (read in its code on 2026-12-05), so `0002` and `0003` stay.
+- Roadmap: `0001` (PCIe) and `0005` (the microSD's sample phase), rebased
+  onto Heiko Stuebner's `for-next`, where the common NanoPi parts now have
+  their own `.dtsi`, pass `checkpatch.pl --strict` and the DT binding
+  check, to be sent as one series. Since 7.4-rc1 the kernel no longer asks
+  for `Assisted-by:`; the series says in its cover letter how the patches
+  were made. Our patches keep the tag.
 
 ## [0.1.1] — 2026-12-04
 

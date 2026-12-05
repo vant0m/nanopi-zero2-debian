@@ -176,8 +176,17 @@ manual step.
 
 - [x] The M.2/PCIe patch passes `checkpatch.pl --strict` and the DT binding
   check (`kernel/test/dtbs-check.sh`, run by the CI).
-- [ ] Send it: tested on ZP2 (the link comes up, the card's driver loads,
-  a scan finds 17 networks).
+- [ ] Send it, with `0005`, as one series of two to Heiko Stuebner's
+  `for-next`: tested on ZP2 (the link comes up, the card's driver loads,
+  a scan finds 17 networks). Read in `for-next` on 2026-12-05: neither
+  change is there. Since [`fdb087806e`](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=fdb087806e)
+  (7.4-rc1), what the Zero2 shares with other NanoPi boards is in
+  `rk3528-nanopi.dtsi`; both nodes stay in `rk3528-nanopi-zero2.dts`, the
+  slot and the phase being the Zero2's own. Rebased there, the series
+  passes `checkpatch.pl --strict` and the DT binding check. The kernel
+  dropped the `Assisted-by:` tag in 7.4-rc1
+  ([`1e035297ff`](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=1e035297ff)): the series says in its cover letter
+  how the patches were made.
 - [ ] Power domains (`0002`, `0003`): a `Tested-by:` on the
   [upstream thread](https://lore.kernel.org/linux-rockchip/?q=s%3A%22skip+QoS+operations+for+idle-only+domains%22). Read in
   Ulf Hansson's `next` branch on 2026-12-05: neither fix proposed there is
@@ -192,7 +201,10 @@ manual step.
   branches). Our `0004` is now that commit (`Backport`, packages
   `7.3.7-6`), so ours is not sent. Built; not yet tested on a board.
 - [ ] The microSD's sample phase (`0005`): tested on ZP1 and ZP2 with C1,
-  which uses it, and on ZP1 with C2, which tunes its own phase; send it.
+  which uses it, and on ZP1 with C2, which tunes its own phase; send it
+  with `0001` (above), with a `Fixes:` tag naming
+  [`b944112abef4`](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=b944112abef4), the commit that added the Zero2 with
+  SDR104.
 - [x] The root partition by PARTUUID rather than by label
   ([ADR 0005](adr/0005-the-root-partition-by-partuuid.md)): each image draws
   one, each copy another at its first boot, so the microSD and the eMMC

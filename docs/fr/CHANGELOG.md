@@ -20,6 +20,13 @@ Les changements notables du projet sont consignés ici. Le format suit
 - Feuille de route : le crash des domaines d'alimentation n'est toujours pas
   corrigé dans la branche `next` d'Ulf Hansson (lu dans son code le
   2026-12-05), donc `0002` et `0003` restent.
+- Feuille de route : `0001` (PCIe) et `0005` (la phase d'échantillonnage
+  de la microSD), rebasés sur la branche `for-next` de Heiko Stuebner, où
+  les parties communes des NanoPi ont désormais leur propre `.dtsi`,
+  passent `checkpatch.pl --strict` et la vérification des bindings, pour
+  être envoyés en une série. Depuis la 7.4-rc1, le noyau ne demande plus
+  `Assisted-by:` ; la série dit dans sa lettre de présentation comment les
+  patches ont été faits. Nos patches gardent la balise.
 
 ## [0.1.1] — 2026-12-04
 

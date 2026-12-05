@@ -201,8 +201,18 @@ sans étape manuelle.
 - [x] Le patch M.2/PCIe passe `checkpatch.pl --strict` et la vérification
   des bindings du device tree (`kernel/test/dtbs-check.sh`, lancée par la
   CI).
-- [ ] L'envoyer : testé sur ZP2 (le lien monte, le pilote de la carte se
-  charge, un scan trouve 17 réseaux).
+- [ ] L'envoyer, avec `0005`, en une série de deux sur la branche
+  `for-next` de Heiko Stuebner : testé sur ZP2 (le lien monte, le pilote de
+  la carte se charge, un scan trouve 17 réseaux). Lu dans `for-next` le
+  2026-12-05 : aucune des deux modifications n'y est. Depuis
+  [`fdb087806e`](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=fdb087806e) (7.4-rc1), ce que la Zero2 partage avec
+  d'autres cartes NanoPi est dans `rk3528-nanopi.dtsi` ; les deux nœuds
+  restent dans `rk3528-nanopi-zero2.dts`, le connecteur et la phase étant
+  propres à la Zero2. Rebasée là, la série passe `checkpatch.pl --strict`
+  et la vérification des bindings. Le noyau a abandonné la balise
+  `Assisted-by:` dans la 7.4-rc1 ([`1e035297ff`](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=1e035297ff)) : la
+  série dit dans sa lettre de présentation comment les patches ont été
+  faits.
 - [ ] Domaines d'alimentation (`0002`, `0003`) : un `Tested-by:` sur le
   [fil amont](https://lore.kernel.org/linux-rockchip/?q=s%3A%22skip+QoS+operations+for+idle-only+domains%22). Lu dans la
   branche `next` d'Ulf Hansson le 2026-12-05 : aucun des correctifs
@@ -220,7 +230,9 @@ sans étape manuelle.
   testé sur une carte.
 - [ ] La phase d'échantillonnage de la microSD (`0005`) : testée sur ZP1
   et ZP2 avec C1, qui s'en sert, et sur ZP1 avec C2, qui règle sa propre
-  phase ; l'envoyer.
+  phase ; l'envoyer avec `0001` (ci-dessus), avec une balise `Fixes:` qui
+  nomme [`b944112abef4`](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=b944112abef4), le commit qui a ajouté la Zero2
+  avec le SDR104.
 - [x] La partition racine par son PARTUUID plutôt que par son étiquette
   ([ADR 0005](../adr/0005-the-root-partition-by-partuuid.md)) :
   chaque image en tire un, chaque copie un autre à son premier démarrage ;
