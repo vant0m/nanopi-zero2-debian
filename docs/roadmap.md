@@ -189,7 +189,7 @@ manual step.
   dropped the `Assisted-by:` tag in 7.4-rc1
   ([`1e035297ff`](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=1e035297ff)): the series says in its cover letter
   how the patches were made.
-- [ ] Power domains (`0002`, `0003`): a `Tested-by:` on the
+- [x] Power domains (`0002`, `0003`): a `Tested-by:` on the
   [upstream thread](https://lore.kernel.org/linux-rockchip/?q=s%3A%22skip+QoS+operations+for+idle-only+domains%22). Read in
   Ulf Hansson's `next` branch on 2026-12-05: neither fix proposed there is
   in (`rockchip_pd_power()` still sends the idle request for domains
@@ -202,7 +202,23 @@ manual step.
   switch, and the next access faults; ours faulted when genpd idled the
   unused domains at boot. His workaround keeps `PD_VO` always on; `0002`
   never idles any domain without a power switch, as the March thread
-  proposes. No reply after two weeks.
+  proposes. No reply after two weeks. Read again on 2026-12-08, in Linus
+  Torvalds's tree (7.4-rc6) and in linux-next (`next-20261208`): still
+  neither fix. The same day,
+  [we replied](https://lore.kernel.org/linux-pm/G8-TLDaldDaTO-Pj_cGftoKbL9bUhh-e__rNgwAlmWy84F9ns8v3MogyunVsnY5_wiv1O-9SuMzX8dUjJbZM6fuvhrNhClKBcxgygxM0w9o=@protonmail.ch/)
+  to Daniel Bozeman's last message, with Alexis Lothoré in Cc: since
+  7.2-rc1 the upstream Zero2 device tree enables the USB 2.0 host with
+  its PHY supply on GPIO4
+  ([`ff660109f412`](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=ff660109f412)),
+  the setup the March series is for, and 7.3.7 with that device tree
+  crashes at boot; both fixes boot our boards (each with `0003`); with
+  either, `PD_GPU` is never registered and the GPU driver fails to probe;
+  and a `Tested-by:` for Daniel's two patches as rebased on 7.3.7. Sent
+  from Proton, which cannot set `In-Reply-To`: lore lists it under the
+  thread's "loose matches on Subject". The copy for linux-rockchip waits
+  for the list's moderator ("suspicious header"); linux-pm has it.
+- [ ] Power domains: follow the thread, carry whichever fix is merged in
+  place of `0002` and `0003`, and drop it once our kernel has it.
 - [x] ~~`0004` on its own~~: the same `clk_put()` warning was fixed upstream
   by Yao Zi in [`c671660ea0af`](https://git.kernel.org/pub/scm/linux/kernel/git/ulfh/linux-pm.git/commit/?id=c671660ea0af)
   ("pmdomain: rockchip: Only put clocks that have been successfully

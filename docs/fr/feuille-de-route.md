@@ -215,7 +215,7 @@ sans étape manuelle.
   `Assisted-by:` dans la 7.4-rc1 ([`1e035297ff`](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=1e035297ff)) : la
   série dit dans sa lettre de présentation comment les patches ont été
   faits.
-- [ ] Domaines d'alimentation (`0002`, `0003`) : un `Tested-by:` sur le
+- [x] Domaines d'alimentation (`0002`, `0003`) : un `Tested-by:` sur le
   [fil amont](https://lore.kernel.org/linux-rockchip/?q=s%3A%22skip+QoS+operations+for+idle-only+domains%22). Lu dans la
   branche `next` d'Ulf Hansson le 2026-12-05 : aucun des correctifs
   proposés sur ce fil n'y est (`rockchip_pd_power()` envoie toujours la
@@ -230,7 +230,26 @@ sans étape manuelle.
   échouait quand genpd mettait au repos les domaines inutilisés au
   démarrage. Son contournement garde `PD_VO` toujours allumé ; `0002` ne
   met au repos aucun domaine sans interrupteur, comme le propose le fil de
-  mars. Pas de réponse après deux semaines.
+  mars. Pas de réponse après deux semaines. Relu le 2026-12-08, dans
+  l'arbre de Linus Torvalds (7.4-rc6) et dans linux-next
+  (`next-20261208`) : toujours aucun des deux correctifs. Le même jour,
+  [nous avons répondu](https://lore.kernel.org/linux-pm/G8-TLDaldDaTO-Pj_cGftoKbL9bUhh-e__rNgwAlmWy84F9ns8v3MogyunVsnY5_wiv1O-9SuMzX8dUjJbZM6fuvhrNhClKBcxgygxM0w9o=@protonmail.ch/)
+  au dernier message de Daniel Bozeman, avec Alexis Lothoré en copie :
+  depuis la 7.2-rc1, le device tree amont de la Zero2 active l'hôte
+  USB 2.0, dont le PHY est alimenté par GPIO4
+  ([`ff660109f412`](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=ff660109f412)),
+  le cas que vise la série de mars, et la 7.3.7 avec ce device tree
+  plante au démarrage ; les deux correctifs font démarrer nos cartes
+  (chacun avec `0003`) ; avec l'un comme avec l'autre, `PD_GPU` n'est
+  jamais enregistré et le pilote du GPU échoue ; et un `Tested-by:` pour
+  les deux patchs de Daniel, tels que portés sur la 7.3.7. Envoyé depuis
+  Proton, qui ne sait pas renseigner `In-Reply-To` : lore le classe dans
+  les « loose matches on Subject » du fil. La copie pour linux-rockchip
+  attend le modérateur de la liste (« suspicious header ») ; linux-pm
+  l'a déjà.
+- [ ] Domaines d'alimentation : suivre le fil, porter le correctif qui
+  sera fusionné à la place de `0002` et `0003`, puis le retirer quand
+  notre noyau l'aura.
 - [x] ~~`0004` seul~~ : le même avertissement de `clk_put()` a été corrigé
   en amont par Yao Zi dans [`c671660ea0af`](https://git.kernel.org/pub/scm/linux/kernel/git/ulfh/linux-pm.git/commit/?id=c671660ea0af)
   (« pmdomain: rockchip: Only put clocks that have been successfully
