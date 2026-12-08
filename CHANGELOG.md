@@ -35,6 +35,10 @@ All notable changes to this project are documented here. The format follows
   that the default phase also applies to High Speed, tested at 270°.
   Both after Sashiko's AI review of v1. The DT binding check passes; not
   yet tested on a board.
+- Kernel packages `7.3.7-8`: Heiko Stuebner applied `0001` and `0005` as
+  they were sent, for Linux 7.5 ([`dcd7267d63f2`](https://git.kernel.org/pub/scm/linux/kernel/git/mmind/linux-rockchip.git/commit/?id=dcd7267d63f2), [`263af02de48b`](https://git.kernel.org/pub/scm/linux/kernel/git/mmind/linux-rockchip.git/commit/?id=263af02de48b)). They are now those commits
+  (`Backport`), so `0001` uses `pciem1_pins` again, as upstream does: the
+  PERST# change of `7.3.7-7` is dropped.
 
 ## [0.1.1] — 2026-12-04
 

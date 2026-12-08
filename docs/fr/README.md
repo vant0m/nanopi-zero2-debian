@@ -240,7 +240,7 @@ Pour tester sur une carte : [mise-au-point.md](mise-au-point.md).
 | --------------- | ---------------------------------- | --------------------------------------------- |
 | `LINUX_VERSION` | `7.3.7`                            | Version du noyau, branche stable 7.3.y        |
 | `LINUX_COMMIT`  | `c75c928b…`                        | Commit sur lequel le tag `v7.3.7` doit pointer |
-| `LINUX_PKG_REVISION` | `7`                           | Révision Debian de nos paquets noyau (`7.3.7-7`) |
+| `LINUX_PKG_REVISION` | `8`                           | Révision Debian de nos paquets noyau (`7.3.7-8`) |
 | `UBOOT_VERSION` | `v2026.10`                         | Tag d'U-Boot                                  |
 | `UBOOT_COMMIT`  | `55084065…`                        | Commit sur lequel le tag doit pointer         |
 | `RKBIN_COMMIT`  | `3e288fe8…`                        | Commit de rkbin d'où viennent les deux binaires |

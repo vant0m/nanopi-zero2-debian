@@ -203,8 +203,8 @@ sans étape manuelle.
   des bindings du device tree (`kernel/test/dtbs-check.sh`, lancée par la
   CI).
 - [x] L'envoyer, avec `0005`, en une série de deux sur la branche
-  `for-next` de Heiko Stuebner : [envoyée le 2026-12-05](https://lore.kernel.org/linux-rockchip/20261205-zero2-dts-v1-0-eb08c4eb5ab3@protonmail.ch/), en
-  attente de relecture. Avant cela : testé sur ZP2 (le lien monte, le pilote de
+  `for-next` de Heiko Stuebner : [envoyée le 2026-12-05](https://lore.kernel.org/linux-rockchip/20261205-zero2-dts-v1-0-eb08c4eb5ab3@protonmail.ch/),
+  appliquée le 2026-12-07 (ci-dessous). Avant cela : testé sur ZP2 (le lien monte, le pilote de
   la carte se charge, un scan trouve 17 réseaux). Lu dans `for-next` le
   2026-12-05 : aucune des deux modifications n'y est. Depuis
   [`fdb087806e`](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=fdb087806e) (7.4-rc1), ce que la Zero2 partage avec
@@ -245,26 +245,24 @@ sans étape manuelle.
   phase ; envoyée avec `0001` (ci-dessus), avec une balise `Fixes:` qui
   nomme [`b944112abef4`](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=b944112abef4), le commit qui a ajouté la Zero2
   avec le SDR104.
-- [ ] La relecture de la série : y répondre, envoyer une v2 si on la
-  demande ; quand les deux patches seront dans un noyau que nous
-  compilons, retirer `0001` et `0005`. La relecture par IA de Sashiko a
-  relevé un point sur chaque patch de la v1, justes tous les deux, aucun
-  n'étant un bug vu sur les cartes :
+- [x] La relecture de la série : Heiko Stuebner a appliqué la v1 telle
+  quelle le 2026-12-07, dans `v7.5-armsoc/dts64`, donc pour Linux 7.5 :
+  [`dcd7267d63f2`](https://git.kernel.org/pub/scm/linux/kernel/git/mmind/linux-rockchip.git/commit/?id=dcd7267d63f2) et [`263af02de48b`](https://git.kernel.org/pub/scm/linux/kernel/git/mmind/linux-rockchip.git/commit/?id=263af02de48b). Nos `0001` et `0005` sont désormais ces commits
+  (`Backport`, paquets `7.3.7-8`). La relecture par IA de Sashiko avait
+  relevé un point sur chaque patch de la v1, aucun n'étant un bug vu sur
+  les cartes :
   - `0001` : `pciem1_pins` configure PERST# pour la fonction du
-    contrôleur, alors que le pilote la pilote en GPIO (ça marche parce
-    que demander le GPIO repasse la broche en GPIO ; la Radxa E20C fait
-    pareil). Désormais configurée en GPIO, comme sur la NanoPi R28S et
-    l'ArmSoM Sige1, et CLKREQ# et WAKE# laissées telles quelles : le
-    pilote garde CLKREQ# active sans `supports-clkreq` et n'utilise pas
-    WAKE#. Paquets `7.3.7-7` ; la vérification des bindings passe ; à
-    tester sur ZP2 avant la v2.
+    contrôleur, alors que le pilote la pilote en GPIO ; ça marche parce
+    que demander le GPIO repasse la broche en GPIO, et la Radxa E20C fait
+    pareil. ~~Configurée en GPIO dans `7.3.7-7`~~ : retiré dans
+    `7.3.7-8`, pour garder ce qu'il y a en amont. Pas envoyé en patch de
+    suite.
   - `0005` : la phase par défaut sert aussi dans les modes sans réglage
-    automatique, jusqu'au High Speed. Déjà testé : en High Speed, 1 Gio
-    lu sans erreur à 90° et à 270°. Le message le dit désormais.
+    automatique, jusqu'au High Speed ; testé là à 90° et à 270°.
 
-  La v2 attend une semaine après la v1, comme le demande
-  `submitting-patches.rst`, pour y mettre aussi les remarques des
-  relecteurs.
+  ~~La v2 attend une semaine après la v1~~ : pas besoin de v2.
+- [ ] Retirer `0001` et `0005` quand notre noyau les aura (Linux 7.5, ou
+  une branche stable qui prend `0005` pour sa balise `Fixes:`).
 - [x] La partition racine par son PARTUUID plutôt que par son étiquette
   ([ADR 0005](../adr/0005-the-root-partition-by-partuuid.md)) :
   chaque image en tire un, chaque copie un autre à son premier démarrage ;

@@ -38,6 +38,10 @@ Les changements notables du projet sont consignés ici. Le format suit
   Speed, testé à 270°. Les deux après la relecture par IA de Sashiko de
   la v1. La vérification des bindings passe ; pas encore testé sur une
   carte.
+- Paquets noyau `7.3.7-8` : Heiko Stuebner a appliqué `0001` et `0005`
+  tels qu'envoyés, pour Linux 7.5 ([`dcd7267d63f2`](https://git.kernel.org/pub/scm/linux/kernel/git/mmind/linux-rockchip.git/commit/?id=dcd7267d63f2), [`263af02de48b`](https://git.kernel.org/pub/scm/linux/kernel/git/mmind/linux-rockchip.git/commit/?id=263af02de48b)). Ce sont désormais ces
+  commits (`Backport`) : `0001` utilise de nouveau `pciem1_pins`, comme en
+  amont, et le changement de PERST# de `7.3.7-7` est retiré.
 
 ## [0.1.1] — 2026-12-04
 

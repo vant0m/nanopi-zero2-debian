@@ -178,7 +178,7 @@ manual step.
 - [x] The M.2/PCIe patch passes `checkpatch.pl --strict` and the DT binding
   check (`kernel/test/dtbs-check.sh`, run by the CI).
 - [x] Send it, with `0005`, as one series of two to Heiko Stuebner's
-  `for-next`: [sent on 2026-12-05](https://lore.kernel.org/linux-rockchip/20261205-zero2-dts-v1-0-eb08c4eb5ab3@protonmail.ch/), awaiting review.
+  `for-next`: [sent on 2026-12-05](https://lore.kernel.org/linux-rockchip/20261205-zero2-dts-v1-0-eb08c4eb5ab3@protonmail.ch/), applied on 2026-12-07 (below).
   Before that: tested on ZP2 (the link comes up, the card's driver loads,
   a scan finds 17 networks). Read in `for-next` on 2026-12-05: neither
   change is there. Since [`fdb087806e`](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=fdb087806e)
@@ -216,23 +216,22 @@ manual step.
   with `0001` (above), with a `Fixes:` tag naming
   [`b944112abef4`](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=b944112abef4), the commit that added the Zero2 with
   SDR104.
-- [ ] The series' review: answer it, send a v2 if asked; once both
-  patches are in a kernel we build, drop `0001` and `0005`. Sashiko's AI
-  review of v1 raised one point on each patch, both right, neither a
-  bug seen on the boards:
+- [x] The series' review: Heiko Stuebner applied v1 as it was on
+  2026-12-07, in `v7.5-armsoc/dts64`, so for Linux 7.5: [`dcd7267d63f2`](https://git.kernel.org/pub/scm/linux/kernel/git/mmind/linux-rockchip.git/commit/?id=dcd7267d63f2) and
+  [`263af02de48b`](https://git.kernel.org/pub/scm/linux/kernel/git/mmind/linux-rockchip.git/commit/?id=263af02de48b). Our `0001` and `0005` are now those commits (`Backport`, packages
+  `7.3.7-8`). Sashiko's AI review of v1 had raised one point on each
+  patch, neither a bug seen on the boards:
   - `0001`: `pciem1_pins` muxes PERST# to the controller's own function,
-    while the driver drives it as a GPIO (it works because requesting the
-    GPIO switches the pin to GPIO; the Radxa E20C does the same). Now
-    muxed as a GPIO, as on the NanoPi R28S and the ArmSoM Sige1, and
-    CLKREQ# and WAKE# left alone: the driver keeps CLKREQ# asserted
-    without `supports-clkreq` and does not use WAKE#. Packages `7.3.7-7`;
-    the DT binding check passes; to test on ZP2 before v2.
+    while the driver drives it as a GPIO; it works because requesting the
+    GPIO switches the pin to GPIO, and the Radxa E20C does the same.
+    ~~Muxed as a GPIO in `7.3.7-7`~~: dropped in `7.3.7-8`, to carry what
+    upstream has. Not sent as a follow-up.
   - `0005`: the default phase is also used in the modes that are not
-    tuned, up to High Speed. Already tested: High Speed reads 1 GiB
-    without an error at 90° and at 270°. The message now says so.
+    tuned, up to High Speed; tested there at 90° and at 270°.
 
-  v2 waits a week after v1, as `submitting-patches.rst` asks, so that the
-  reviewers' comments go in it too.
+  ~~v2 waits a week after v1~~: no v2 was needed.
+- [ ] Drop `0001` and `0005` once our kernel has them (Linux 7.5, or a
+  stable branch that takes `0005` for its `Fixes:` tag).
 - [x] The root partition by PARTUUID rather than by label
   ([ADR 0005](adr/0005-the-root-partition-by-partuuid.md)): each image draws
   one, each copy another at its first boot, so the microSD and the eMMC
